@@ -45,8 +45,8 @@ export const SCREENS: Screen[] = [
   { menu: 'EPC 상품조회', ver: '0.1', screen: '상세', file: 'epc-detail.html', date: '2026-11-23' },
   { menu: 'EPC 상품조회', ver: '0.1', screen: '목록', file: 'epc-list.html', date: '2026-10-31' },
 
-  { menu: '상품 전시 관리', ver: '0.3.1', screen: '목록·등록', file: 'product-v031.html', date: '2026-11-25' },
-  { menu: '상품 전시 관리', ver: '0.3', screen: '목록·등록', file: 'product-v030.html', date: '2026-11-11' },
+  { menu: '상품 전시 관리', ver: '0.3.1', screen: '목록·등록', file: 'product-v031.html', date: '2026-11-26' },
+  { menu: '상품 전시 관리', ver: '0.3', screen: '목록·등록', file: 'product-v030.html', date: '2026-11-26' },
   { menu: '상품 전시 관리', ver: '0.2.4', screen: '목록·등록', file: 'product-v024.html', date: '2026-11-03' },
   { menu: '상품 전시 관리', ver: '0.2.3', screen: '목록·등록', file: 'product-v023.html', date: '2026-11-02' },
   { menu: '상품 전시 관리', ver: '0.2.2', screen: '목록·등록', file: 'product-v022.html', date: '2026-10-27' },

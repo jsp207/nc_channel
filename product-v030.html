@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet" />
     <style data-mode="edit">
-      /* 상품 전시 관리 v0.3 (product-v024.html v0.2.4 복사본 · ref/product-admin-prototype-v30.html 검토 → 연관 및 유사 상품: 사용 여부 · 수급 라디오) · 이전: 상품 전시 관리 v0.2.4 (product-v023.html v0.2.3 복사본 · ref/product-admin-prototype-v024.html 주문 구성 방식 · 주문 추가 코너 반영, 주문 구성안 = 주문 프로세스 관리 v0.2.3(order5-create.html) 목록) · 화면 스타일은 product-v013.html과 맞춘다 */
+      /* 상품 전시 관리 v0.3 (11-26: 이전 v0.3 · v0.3.1 · v0.3.2를 합쳐 v0.3으로 관리 · 목록 · 등록 한 파일) · 이전 v0.3.2 작업분 (product-v031.html v0.3.1 복사본 · 공통 속성(BSS Override) · 노출 채널 안에 채널별 노출 제어(가입유형 · 할부 · 바로픽업/도착 · 기프트/티다팩) 추가) · 이전: 상품 전시 관리 v0.3.1 (product-v030.html v0.3 복사본 · 공통 / 통합 앱 전용 영역 구분, 노출 채널 위치 변경, 주문 프로세스 연동 단순화 + 채널 관리 항목 노출 체크) · 이전: 상품 전시 관리 v0.3 (product-v024.html v0.2.4 복사본 · ref/product-admin-prototype-v30.html 검토 → 연관 및 유사 상품: 사용 여부 · 수급 라디오) · 이전: 상품 전시 관리 v0.2.4 (product-v023.html v0.2.3 복사본 · ref/product-admin-prototype-v024.html 주문 구성 방식 · 주문 추가 코너 반영, 주문 구성안 = 주문 프로세스 관리 v0.2.3(order5-create.html) 목록) · 화면 스타일은 product-v013.html과 맞춘다 */
       [hidden]{display:none!important}
       #v-edit .builder{grid-template-columns:340px minmax(0,1fr);border-top:0;padding-top:0}
       #v-edit>.toolbar{margin-bottom:24px}
@@ -147,6 +147,10 @@
       .mv button:disabled{opacity:.25;cursor:default}
       .mv svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
       .ad{border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0}
+      /* v0.3.2: 고정형 · 선택형 설정은 감싸는 테두리 없이 */
+      #sb-method .ae.single .ad{border:0;border-radius:0;padding:0}
+      /* v0.3.2: '고정형 설정 · 선택형 설정' 소제목 대신 간격만 둔다 */
+      #sb-method .ae-gap{height:20px}
       .dash-add{display:flex;width:100%;justify-content:center;border-style:dashed;color:var(--accent)}
       /* PO 카드 (EPC 읽기 전용 값) */
       .poc{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px;background:var(--bg)}
@@ -405,6 +409,26 @@
       .ph-title{font-size:16px;font-weight:700;line-height:1.4;word-break:keep-all}
       .ph-title.ph-empty{color:var(--ph-mu)}
       .ph-mp{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;font-weight:600}
+      .mp-gray{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:var(--surface,#F5F6F8);font-size:12px;line-height:1.6;color:var(--muted)}
+      tr.dis{opacity:.5;cursor:not-allowed}
+      .mp-off{display:block;font-size:11px;color:var(--muted);font-weight:400}
+      .mpo{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0 0 8px;padding:12px 14px;border:1px solid #E8ECEF;border-radius:10px;background:#fff;font:inherit;font-size:13px;color:#1A1A1A;text-align:left;cursor:pointer}
+      .mpo b{font-weight:600}
+      .mpo small{display:block;margin-top:2px;font-size:11px;color:var(--ph-mu)}
+      .mpo em{margin-left:6px;padding:1px 5px;border-radius:4px;background:#EEEAFE;color:#3617CE;font-size:10px;font-style:normal;font-weight:600}
+      .mpo .ck{flex:none;width:18px;height:18px;border:1px solid #C9CED4;border-radius:50%}
+      .mpo.on{border-color:#3617CE;box-shadow:inset 0 0 0 1px #3617CE}
+      .mpo.on .ck{border-color:#3617CE;background:#3617CE radial-gradient(circle,#fff 0 3px,transparent 4px)}
+      .mp-empty{padding:18px 12px;border:1px dashed #E8ECEF;border-radius:10px;font-size:12px;color:var(--ph-mu);text-align:center}
+      .mp-btn{width:100%;margin-top:8px;padding:10px;border:1px solid #E8ECEF;border-radius:10px;background:#fff;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+      .mp-fam{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:13px}
+      .mp-fam em{padding:1px 6px;border-radius:4px;background:#F1F3F5;color:#454F59;font-size:10px;font-style:normal}
+      .mp-bnf p{margin:0 0 6px;font-size:13px;line-height:1.6;color:#454F59}
+      .mp-gd p{margin:0 0 4px;font-size:12px;line-height:1.6;color:var(--ph-mu)}
+      .mp-gd ol{margin:0;padding-left:18px;font-size:12px;line-height:1.8;color:#454F59}
+      .mp-gdbtns{display:flex;gap:6px;margin-top:10px}
+      .mp-gdbtns span{flex:1;padding:9px 6px;border:1px solid #E8ECEF;border-radius:8px;font-size:12px;font-weight:600;text-align:center}
+      .mp-noplan{padding:28px 12px;border-radius:10px;background:#F1F3F5;font-size:12px;color:var(--ph-mu);text-align:center}
       .ph-mp span{padding:1px 6px;border-radius:4px;background:var(--accent,#4320d4);color:#fff;font-size:10px;font-weight:600}
       .ph-ded{display:flex;flex-direction:column;gap:2px;padding-top:6px;border-top:1px dashed var(--ph-ln)}
       .ph-ded span{font-weight:600}.ph-ded small{font-size:10px;color:var(--ph-mu)}
@@ -625,7 +649,7 @@
       .itabs small.ok{color:var(--ok)}
       /* 탭 줄 오른쪽 끝 버튼 (전시 정보: EPC 정보 불러오기) */
       .itabs-r{margin-left:auto;align-self:center;padding-bottom:4px}
-      .itabs .itabs-r .btn{height:32px;margin:0;padding:0 12px;border:1px solid #d9d2fb;border-radius:8px;background:linear-gradient(135deg,#f4f1ff,#e9e4ff);color:var(--accent);font-size:12px;font-weight:600}
+      .itabs .itabs-r .btn{height:32px;min-height:0;margin:0;padding:0 12px;border:1px solid #d9d2fb;border-radius:8px;background:linear-gradient(135deg,#f4f1ff,#e9e4ff);color:var(--accent);font-size:12px;font-weight:600}
       .itabs .itabs-r .btn:disabled{opacity:.5;cursor:not-allowed}
       .dh .cntx{min-width:0;text-align:left}
       .itabs small.warn{color:var(--warn)}
@@ -907,6 +931,54 @@
       .ordoff{margin-top:14px}
       .ordoff .row{margin:0 0 12px}
       .ordoff .row:last-child{margin-bottom:0}
+      /* ===== v0.3.1: 공통 · 통합 앱 전용 영역 구분 ===== */
+      /* 노출 채널 섹션이 두 영역의 경계. 위(공통) = 모든 채널, 아래(통합 앱 전용) = 통합 APP · WEB에만 적용 */
+      .zone-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;font-size:12px;line-height:1.6;color:var(--muted)}
+      .zone-tag{flex:none;padding:2px 9px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:-.1px}
+      .zone.common .zone-tag{background:var(--surface);color:var(--text);border:1px solid var(--line-strong)}
+      /* 통합 APP · WEB을 고르지 않으면 영역 전체를 흐리게 두고 입력을 막는다(값은 남는다) */
+      /* 노출 채널: 채널별 적용 범위를 체크박스 옆에 붙인다 */
+      .chg{display:flex;flex-wrap:wrap;gap:8px}
+      /* 줄 배치: 전체 / 통합 APP · 통합 WEB / T-gate · 스마트플래너 · BSS */
+      .chg-rows{display:flex;flex-direction:column;gap:8px}
+      .chc{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border:1px solid var(--line-strong);border-radius:8px;background:var(--bg);font-size:13px;cursor:pointer}
+      .chc:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+      .chc input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
+      .chc small{padding:0 6px;border-radius:4px;font-size:10px;font-weight:600;line-height:1.7;white-space:nowrap}
+      .chc small.a{background:var(--accent);color:#fff}
+      .chc small.c{background:var(--surface);color:var(--muted);border:1px solid var(--line)}
+      .chc.all{font-weight:600}
+      /* 주문 프로세스 연동: 연결한 프로세스 카드 · 채널 관리 항목 노출 체크 */
+      .op-plan-tx .op-name{display:inline-flex;align-items:center;gap:6px;padding:0;border:0;background:none;font:inherit;font-size:16px;font-weight:700;color:var(--text);text-align:left;cursor:pointer}
+      .op-plan-tx .op-name:hover{color:var(--accent);text-decoration:underline}
+      .op-plan-tx .op-name svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+      .op-scope{margin:10px 0 0;font-size:12px;color:var(--muted)}
+      .chx{margin-top:24px}
+      .chx .sub-h{margin:0 0 6px}
+      .chx-src{margin:0 0 12px;font-size:12px;color:var(--muted)}
+      .chx-src b{color:var(--text);font-weight:600}
+      .chx .ft-l small{display:block;margin-top:2px;font-size:11px;color:var(--muted)}
+      .chx .ft-l small.warn{color:var(--warn)}
+      .chx .axchip small{font-size:10px;font-weight:400;color:var(--muted)}
+      .chx .axchip.on small{color:var(--accent)}
+      .chx .axchip:not(.on){color:var(--muted);border-style:dashed}
+      .chx-empty{padding:14px 16px;border:1px dashed var(--line-strong);border-radius:8px;font-size:12px;color:var(--muted)}
+      /* ===== v0.3.2: 공통 속성 · 채널별 노출 제어 ===== */
+      .at-bss{padding-left:0;display:flex;align-items:center;gap:8px}
+      .at-sep{color:var(--muted);font-size:12px;margin:0 2px}
+      .itabs .ch-each{align-self:center;margin-left:12px;padding-bottom:4px}
+      /* 노출 채널: 테두리 상자 없이 체크박스만 */
+      #sb-ch .chc,#sb-ch .chc:has(input:checked){min-height:0;padding:0;border:0;background:none}
+      #sb-ch .chg{gap:20px}
+      .ch-res{display:grid;gap:4px;font-size:13px}
+      .ch-res div{display:flex;gap:12px}
+      .ch-res b{min-width:130px;font-weight:600}
+      .ch-res span{color:var(--muted)}
+      .axchip.ch-fix{cursor:default}
+      #chsetBox .ft-v>.row{margin-bottom:0}
+      .ch-mon{display:grid;gap:8px}
+      .ch-mrow{display:flex;align-items:center;gap:12px}
+      .ch-mrow b{min-width:64px;font-size:13px;font-weight:600}
     </style>
   </head>
   <body>
@@ -927,6 +999,7 @@
       </section>
     </aside>
     <div id="form">
+      <div class="zone common" id="zoneCommon">
       <div class="step" id="sec-kind">
         <header><b>전시 유형</b><span class="req">필수</span><span class="st"><span class="chip" id="st-kind"></span></span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
         <div class="body" id="sb-kind"></div>
@@ -939,10 +1012,15 @@
         <header><b>고객 선택 방식</b><span class="req">필수</span><span class="st"><span class="chip" id="st-method"></span></span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
         <div class="body" id="sb-method"></div>
       </div>
-      <!-- 전시 설정: 전시 채널. v0.2.4: 가입 유형 · 할부 · 배송 · T기프트 · 티다팩 섹션은 뺐다(주문 프로세스에서 가져와 정할 예정) -->
-      <div class="step" id="sec-ch">
-        <header><b>전시 설정</b><span class="req">필수</span><span class="st"><span class="chip" id="st-ch"></span></span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
+      <!-- v0.3.1 노출 채널: 전시 정보 위. 통합 APP · WEB을 고를 때만 맨 아래 통합 앱 전용 영역이 나타난다 -->
+      <div class="step ch-step" id="sec-ch">
+        <header><b>노출 채널</b><span class="req">필수</span><span class="st"><span class="chip" id="st-ch"></span></span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
         <div class="body" id="sb-ch"></div>
+      </div>
+      <!-- v0.3.2 채널별 노출 제어: 노출 채널 섹션 바로 아래. 통합 APP · WEB을 고를 때만 보인다 -->
+      <div class="step" id="sec-chset">
+        <header><b>통합 APP · 통합 WEB 전용 노출</b><span class="req">필수</span><span class="st"><span class="chip" id="st-chset"></span></span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
+        <div class="body" id="sb-chset"><div id="chsetBox"></div></div>
       </div>
       <!-- 기본 정보 · 상세 설명: 콘텐츠 정보와 같은 목록 + 상세 구성. 처음에는 기본 정보 -->
       <div class="step" id="sec-info">
@@ -955,6 +1033,21 @@
         <header><b>콘텐츠 정보</b><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
         <div class="body" id="sb-extra"></div>
       </div>
+      <!-- v0.3.2 MP 상품 전시 전용 안내 영역: 머리줄 스위치로 노출 ON/OFF. 다른 전시 유형에서는 숨긴다 -->
+      <div class="step" id="sec-gcs">
+        <header><b>상담 안내</b><label class="switch hsw" title="노출"><input type="checkbox" data-gd="gcs" aria-label="상담 안내 노출"><span aria-hidden="true"></span></label><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
+        <div class="body" id="sb-gcs"></div>
+      </div>
+      <div class="step" id="sec-gshop">
+        <header><b>지점 · 대리점 방문 안내</b><label class="switch hsw" title="노출"><input type="checkbox" data-gd="gshop" aria-label="지점 · 대리점 방문 안내 노출"><span aria-hidden="true"></span></label><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
+        <div class="body" id="sb-gshop"></div>
+      </div>
+      <div class="step" id="sec-ggov">
+        <header><b>정부24 · 복지로 홈페이지 신청</b><label class="switch hsw" title="노출"><input type="checkbox" data-gd="ggov" aria-label="정부24 · 복지로 홈페이지 신청 노출"><span aria-hidden="true"></span></label><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
+        <div class="body" id="sb-ggov"></div>
+      </div>
+      </div>
+      <!-- v0.3.2: 통합 앱 전용 영역(노출 채널에 따라 숨김)은 쓰지 않는다. 구매 후기 · 전문가 리뷰 · 연관 및 유사 상품 · 주문 프로세스 연동은 항상 노출 -->
       <div class="step" id="sec-review">
         <header><b>구매 후기</b><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
         <div class="body" id="sb-review"></div>
@@ -968,12 +1061,21 @@
         <header><b>연관 및 유사 상품</b><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
         <div class="body" id="sb-rel"><div id="sb-sim"></div><div id="relList"></div></div>
       </div>
+      <!-- v0.3.2 T기프트 · 티다팩 재적용: 단말기 연결 시 T기프트, 요금제 연결 시 티다팩. 목록은 EPC에서 조회한다(CVM 아님) -->
+      <div class="step" id="sec-gift">
+        <header><b>T기프트</b><span class="cond">단말기 연결 시</span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
+        <div class="body" id="sb-gift"></div>
+      </div>
+      <div class="step" id="sec-td">
+        <header><b>티다팩</b><span class="cond">요금제 연결 시</span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
+        <div class="body" id="sb-td"></div>
+      </div>
       <div class="step" id="sec-order">
-        <header><b>주문 프로세스 연동</b><label class="switch hsw" title="주문 받기"><input type="checkbox" id="odOn" aria-label="주문 받기"><span aria-hidden="true"></span></label><span class="ord-sw" id="odOnT"></span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
+        <header><b>주문 프로세스 연동</b><span class="req" id="odReq" hidden>필수</span><label class="switch hsw" id="odSw" title="주문 받기"><input type="checkbox" id="odOn" aria-label="주문 받기"><span aria-hidden="true"></span></label><span class="ord-sw" id="odOnT"></span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
         <div class="body" id="sb-order"></div>
       </div>
-      <!-- v0.2.4: 연결한 주문 프로세스의 컨테이너 · 코너 (order5-create.html '컨테이너·코너 설정' 카드와 같은 구성 · 아코디언) -->
-      <section class="o5card" id="ctnSecs" aria-label="컨테이너·코너 설정" hidden></section>
+      <!-- v0.3.1: 컨테이너 · 코너 설정은 뺐다(주문 프로세스 관리에서 확인). 미리보기 코드가 참조하므로 빈 자리만 둔다 -->
+      <section id="ctnSecs" hidden></section>
     </div>
   </div>
   <!-- 하단 고정 1라인: 검사 요약·연결 상품 수 + 저장 버튼. 라인을 누르면 바텀시트로 섹션별 검사(O/X) 상세가 펼쳐진다 -->

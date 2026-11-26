@@ -3,6 +3,10 @@
 // - 목록 · 등록을 한 파일로 합쳤다. 화면 선택은 src/page-product-v031.ts · src/unify.ts, 목록 스크립트는 src/display-list2.ts
 // - 11-25 시안 반영: 섹션 머리줄(상태 배지 → 필수 배지, 제목 옆), 전시 유형 표, 연결 상품 표 열 · 버튼 위치, 공제항목 반영 행 제외,
 //   타이틀 표, 대상 상품 없음 안내, 노출 채널 표기(전시 채널 · 통합 App · 통합 Web · T-Gate)
+// - 11-26: v0.3.3 작업분(display-create-v33.ts, 11-25 미커밋)을 v0.3.1에 합쳤다. 바뀐 점:
+//   · 혜택 선택형 요금제(0청년 후속, 멤버십 VIP 등): 연결한 요금제의 EPC 요금프로그램그룹(MP)을 T기프트 · 티다팩처럼 자동으로 불러와 노출을 제어한다(연결 상품 섹션 아래)
+//     혜택별 노출 여부 · 노출 순서만 정하고, 혜택 정보 · 유효기간 · 고객 선택 개수(min~max)는 EPC 값 그대로. 기간 밖 혜택은 자동 숨김
+//     노출 혜택 수가 EPC 최소 선택 개수보다 적으면 연결 상품 섹션을 '확인 필요'로 둔다. 채널별로는 노출 서비스의 '혜택 선택'으로 켜고 끈다
 // 이전 v0.3.2 작업분 (display-create-v32.ts였던 내용). 바뀐 점:
 // - 전시 정보 이미지: 모바일 · 데스크탑 구분을 없애고 v0.2.0(product-v020.html)처럼 대표이미지(1장) · 추가이미지(최대 4장)로 나눈다
 // - 공통 속성(노출 채널 섹션 안, 노출 채널 표 아래 · 채널별 탭 위. 읽기 전용이라 별도 섹션 없이 병합): 자상품 그룹명 · SIM 구분 · 유심 필수구매 · 사전예약 · 색상/용량(보기) · 약정(상담신청 대상은 제외).
@@ -185,7 +189,7 @@ function openEdit(id,mode){
  // v0.3.2 MP 상품 전시: 값 정리 · 제공 혜택 문구 · 콘텐츠 정보 기본 항목
  mpNorm(E,false); delete E.bnf; syncMpExtras(); PVMP=mpPvDef();
  cur=E.areas[0]&&E.areas[0].id; curX=E.extras[0]&&E.extras[0].id; curI='basic'; PV={}; PVTAB='order'; PVPILL=false; PVX.clear(); pvLast=''; RTE_SRC.desc=RTE_SRC.note=RTE_SRC.xtx=false; XD=null;
- syncSingle(); syncBenefitsV(E);
+ syncSingle(); syncBenefitsV(E); syncPlanBnf(E);
  // 처음 열 때(새로고침 포함)는 모든 섹션을 펼친다. 섹션마다 따로 접고 편다
  $$('#v-edit .step').forEach(s=>setFold(s,true,true)); tabIdx=0;
  renderEditing(); renderAll(); showView('edit');
@@ -347,11 +351,12 @@ function rAttr(){
 // - 기프트 · 티다팩: 채널별 노출 여부만. 목록과 노출 순서는 전체 채널 공통
 const JOINS=['번호이동','기기변경','신규가입'];
 const INST=['일시불',...CH_GROUPS.find(g=>g.k==='inst').vals.filter(v=>v!=='일시불').sort((a,b)=>parseInt(a)-parseInt(b))];
-const SVC=[['order','바로주문'],['gift','T기프트'],['td','티다팩']];
+const SVC=[['order','바로주문'],['gift','T기프트'],['td','티다팩'],['bnf','혜택 선택']];
 // 배송방식: 연결 상품(LV3)이 가진 배송 유형을 채널 순서대로 모은 값 중에서 고른다(일반배송 · 행복배송 · 바로도착 · 바로픽업 등)
 const shipOpts=()=>(chUnion().find(g=>g.k==='ship')||{vals:[]}).vals;
 // 바로주문은 채널 고유 상품 속성으로 단말(휴대폰)이 연결됐을 때만 쓴다
-const svcOf=d=>SVC.filter(([k])=>k!=='order'||devPOs(d).length>0);
+// 혜택 선택은 혜택 선택형 요금제(EPC 요금프로그램그룹이 있는 요금제)가 연결됐을 때만 쓴다
+const svcOf=d=>SVC.filter(([k])=>(k!=='order'||devPOs(d).length>0)&&(k!=='bnf'||bnfGroups(d).length>0));
 const CH_KEYS=['grp','stock','join','months','ship','svc'];
 const needPP=d=>connPOs(d).some(p=>p.lv3==='휴대폰형'||p.type==='요금제');
 // 채널 제어 대상: 통합 APP · 통합 WEB
@@ -360,7 +365,7 @@ const ctlChs=d=>d.channels.filter(c=>APP_CH.includes(c));
 function epcCh(d,ch){
  const m=['일시불','12개월','24개월','30개월','36개월'];
  return {grp:epcModel(d),stock:{t:'common',qty:''},join:['번호이동','기기변경'],
-  months:{번호이동:m.slice(),기기변경:m.slice(),신규가입:m.slice()},ship:shipOpts(),svc:{order:'Y',gift:'Y',td:'Y'}};
+  months:{번호이동:m.slice(),기기변경:m.slice(),신규가입:m.slice()},ship:shipOpts(),svc:{order:'Y',gift:'Y',td:'Y',bnf:'Y'}};
 }
 const chOv=(d,ch)=>{ const s=d.chset=d.chset||{}; if(!s[ch]||!s[ch].ov) s[ch]={ov:{}}; return s[ch].ov; };
 const chOf=(d,ch)=>{ const B=epcCh(d,ch), ov=chOv(d,ch); return Object.fromEntries(CH_KEYS.map(k=>[k,k in ov?ov[k]:B[k]])); };
@@ -441,6 +446,41 @@ function pvChHidden(k,v){
  return false;
 }
 
+// ---------- 0-3. 혜택 선택형 요금제 (v0.3.3) ----------
+// 연결 상품 중 EPC 요금프로그램그룹(mpg)이 있는 요금제의 혜택(MP)을 자동으로 불러온다. 순서 = E.planBnf 순서(그룹 안에서만 바꾼다)
+// 저장 값: E.planBnf = [{key:'PO id|MP id', show}]
+// MP 상품 전시: 연결한 MP가 혜택 선택형 요금제(MP_DEMO의 bg = {po, g})면 그 그룹 1개를 쓴다
+const bnfGroups=d=>{ if(d.kind==='mp'){ const b=(mpDemo(d.mp)||{}).bg, p=b&&poBy(b.po), g=p&&(p.mpg||[]).find(x=>x.id===b.g); return g?[{po:p,g,keys:g.mps.map(m=>p.id+'|'+m.id)}]:[]; }
+ return d.kind!=='po'?[]:connPOs(d).filter(p=>p.mpg).flatMap(p=>p.mpg.map(g=>({po:p,g,keys:g.mps.map(m=>p.id+'|'+m.id)}))); };
+const bnfMp=k=>{ const [po,id]=k.split('|'); for(const g of poBy(po)?.mpg||[]){ const m=g.mps.find(x=>x.id===id); if(m) return m; } };
+const bnfSt=m=>TODAY<m.from?'예정':TODAY>m.to?'종료':'진행중';
+function syncPlanBnf(d){ const keys=bnfGroups(d).flatMap(x=>x.keys), list=(d.planBnf||[]).filter(x=>keys.includes(x.key));
+ keys.filter(k=>!list.some(x=>x.key===k)).forEach(k=>list.push({key:k,show:true})); d.planBnf=list; }
+const bnfLive=(d,keys)=>(d.planBnf||[]).filter(x=>keys.includes(x.key)&&x.show&&bnfSt(bnfMp(x.key))==='진행중');
+const bnfIssues=d=>bnfGroups(d).flatMap(({po,g,keys})=>{ const n=bnfLive(d,keys).length; return n<g.min?[`${po.name} ${g.name}: 고객이 ${g.min}개를 골라야 하는데 노출 중인 혜택이 ${n}개예요`]:[]; });
+function bnfHtml(){
+ const G=bnfGroups(E); if(!G.length) return '';
+ const ST={진행중:'ok',예정:'',종료:''};
+ return `<div class="sec-h bnf-top"><b>혜택 선택형 요금제</b><span class="chip acc">EPC 연동</span></div>
+ <p class="bnf-hint">${E.kind==='mp'?'연결한 MP의 EPC 요금프로그램그룹 혜택을 불러왔어요.':'연결한 요금제의 EPC 요금프로그램그룹(MP)을 불러왔어요.'} 노출할 혜택과 순서만 정하고, 혜택 정보와 고객 선택 개수는 EPC 값을 그대로 써요. 유효기간 밖의 혜택은 자동으로 숨겨요.</p>
+ ${G.map(({po,g,keys})=>{ const list=E.planBnf.filter(x=>keys.includes(x.key)), n=bnfLive(E,keys).length;
+  return `<div class="bnf-g"><div class="bnf-h"><b>${esc(po.name)} · ${esc(g.name)}</b><span class="chip">고객 선택 ${g.min}~${g.max}개</span><span class="chip ${n>=Math.max(1,g.min)?'ok':'warn'}">노출 ${n} / ${keys.length}</span></div>
+  <div class="cl"><table><thead><tr><th>순서</th><th>MP ID</th><th>혜택명</th><th>혜택 내용</th><th>원천 서비스 코드</th><th>유효기간</th><th>상태</th><th>노출</th></tr></thead><tbody>
+  ${list.map((x,i)=>{ const m=bnfMp(x.key), st=bnfSt(m), auto=st!=='진행중';
+   return `<tr class="${x.show&&!auto?'':'bnf-off'}"><td><span class="mv"><button type="button" data-bup="${x.key}" ${i===0?'disabled':''} aria-label="${esc(m.name)} 위로">${svg(IC.up)}</button><button type="button" data-bdn="${x.key}" ${i===list.length-1?'disabled':''} aria-label="${esc(m.name)} 아래로">${svg(IC.down)}</button></span></td>
+    <td>${m.id}</td><td><b>${esc(m.name)}</b></td><td>${esc(m.desc)}</td><td>${m.svc}</td><td>${m.from} ~ ${m.to}</td><td><span class="chip ${ST[st]}">${st}</span></td>
+    <td>${auto?'<span class="bnf-auto">자동 숨김</span>':`<label class="chkl"><input type="checkbox" data-bsh="${x.key}" ${x.show?'checked':''}>노출</label>`}</td></tr>`; }).join('')}
+  </tbody></table></div>${n<g.min?`<div class="er">고객이 ${g.min}개를 골라야 해요. 노출할 혜택을 ${g.min-n}개 더 켜세요</div>`:n===0?'<p class="bnf-hint">노출 중인 혜택이 없어 고객 화면에 이 혜택 선택 영역이 나오지 않아요</p>':''}</div>`; }).join('')}`;
+}
+function bindBnf(){
+ const re=()=>{ rConn(); refresh(); };
+ const move=(k,dir)=>{ const G=bnfGroups(E).find(x=>x.keys.includes(k)), L=E.planBnf.filter(x=>G.keys.includes(x.key)), i=L.findIndex(x=>x.key===k), j=i+dir;
+  if(j<0||j>=L.length) return; [L[i],L[j]]=[L[j],L[i]]; let c=0; E.planBnf=E.planBnf.map(x=>G.keys.includes(x.key)?L[c++]:x); re(); };
+ $$('#sb-conn [data-bup]').forEach(b=>b.addEventListener('click',()=>move(b.dataset.bup,-1)));
+ $$('#sb-conn [data-bdn]').forEach(b=>b.addEventListener('click',()=>move(b.dataset.bdn,1)));
+ $$('#sb-conn [data-bsh]').forEach(x=>x.addEventListener('change',()=>{ const it=E.planBnf.find(y=>y.key===x.dataset.bsh); it.show=x.checked; re(); toast(`${bnfMp(it.key).name} 혜택을 ${x.checked?'노출해요':'숨겨요'}`); }));
+}
+
 // ---------- 1. 전시 유형 ----------
 // v0.3: PO/MP(기본) · MP 상품 전시(원천 PO + 고정 MP, 정책서 07 MP 고정 전시) · PS 상품 전시(T우주 SKU 단위 PS 소개)
 // v0.3.2 MP 상품 전시(스펙: MP 상품 전시 섹션별 동작 · FO 미리보기)
@@ -448,7 +488,7 @@ function pvChHidden(k,v){
 //  노출 채널 = 체크 박스만(공통 속성 숨김) · 채널별 설정 숨김 · 전시 정보 = 대표 이미지 선택, 오퍼링 문구 탭 → 제공 혜택 문구
 //  콘텐츠 정보 = MP 기본 항목 8개 · 구매 후기 · 전문가 리뷰 · 연관 상품 = 기본 N · 주문 프로세스 연동 = 필수, ON 잠금, MP용 프로세스만
 //  값: E.mp = MP ID(MP_DEMO), E.orderPlan = MP_PROCS 항목 + mpProc:true
-const KIND_NTC={mp:'EPC의 MP 상품(혜택 · 할인) 1개를 연결해 전시합니다. MP는 고객이 보유한 회선에 가입합니다.<br>고객이 고르는 항목(결합 유형, 회선, 할인 방식, 약정 등)은 주문 프로세스의 주문 코너에서 설정합니다.',
+const KIND_NTC={mp:'EPC의 MP 상품(혜택 · 할인) 1개를 연결해 전시합니다. MP는 고객이 보유한 회선에 가입합니다.<br>고객이 고르는 항목(결합 유형, 회선, 할인 방식, 약정 등)은 주문 프로세스의 주문 코너에서 설정합니다.<br>혜택 선택형 요금제(0청년, T멤버십 VIP 등)를 연결하면 EPC의 혜택 목록을 불러와 노출할 혜택과 순서를 정합니다.',
  ps:'전시 콘텐츠 등록용입니다. PS(SKU 단위) 1개만 불러오고, 전시 설정 · 전시 정보 · 이미지 · 콘텐츠 정보(상품 고시 등)만 입력해요. 고객 선택 방식 · 구매 후기 · 전문가 리뷰 · 연관 및 유사 상품 · 주문 프로세스 연동은 쓰지 않아요.'};
 // 시연 MP 목록(EPC 연동 전 예시값). bnf = EPC 상품 속성의 제공 혜택(상품을 연결하면 미리보기 '제공 혜택'에 자동 노출). desc는 [EPC 정보 불러오기]로 설명을 채울 때 쓴다(시연값)
 const MP_DEMO=[
@@ -457,7 +497,11 @@ const MP_DEMO=[
  {id:'MP-0003',bnf:['기본료 · 통화료 감면'],ver:'v1.0',name:'복지 요금 감면',target:'이동전화 요금제 보유 고객',from:'',to:'',sale:'판매중',cat:'요금 감면',desc:'복지 대상 고객 요금 감면'},
  {id:'MP-0004',bnf:['월 요금 할인','데이터 추가 제공'],ver:'v1.0',name:'군 장병 요금 할인',target:'이동전화 요금제 보유 고객',from:'',to:'',sale:'판매중',cat:'요금 감면',desc:'군 복무 장병 요금 할인'},
  {id:'MP-0005',bnf:['휴대폰 요금 할인'],ver:'v1.0',name:'구 가족 결합(종료)',target:'이동전화 요금제 보유 고객',from:'2024-01-01',to:'2025-12-31',sale:'판매종료',cat:'결합',desc:'판매 종료된 가족 결합'}];
+// v0.3.3 혜택 선택형 요금제(0청년, T멤버십 VIP 등): EPC 요금제의 요금프로그램그룹(mpg)을 MP 1개로 불러온다. bg = {po, g}
+//  연결하면 연결 상품 아래에 그룹 안 혜택 목록이 나오고 노출 · 순서를 정한다. 제공 혜택(bnf)은 노출 중인 혜택명으로 채운다
+PO.filter(p=>p.mpg).forEach(p=>p.mpg.forEach(g=>MP_DEMO.push({id:g.id,bnf:[],ver:p.ver,name:`${p.name} ${g.name}`,target:`${p.name} 가입 고객 · 혜택 ${g.min}~${g.max}개 선택`,from:'',to:'',sale:p.sale==='판매중'?'판매중':'판매종료',cat:'혜택 선택',desc:`${p.name} 고객이 고르는 ${g.name}`,bg:{po:p.id,g:g.id}})));
 const mpDemo=id=>MP_DEMO.find(x=>x.id===id);
+const mpBnfNames=m=>!m?[]:m.bg?bnfGroups(E).flatMap(({keys})=>bnfLive(E,keys).map(x=>bnfMp(x.key).name)):m.bnf;
 const mpPeriod=m=>m.from?`${m.from} ~ ${m.to}`:'상시';
 // MP용 주문 프로세스(시연값). flow = 미리보기 코너 구성
 const MP_PROCS=[
@@ -516,7 +560,7 @@ function rKind(){
  // v0.3.1(11-25 시안): 다른 섹션과 같은 표(왼쪽 항목명 · 오른쪽 입력)
  $('#sb-kind').innerHTML=`<div class="ftbl">${seoRow('무엇을 전시하나요?',null,`<span class="srch-radio" role="radiogroup" aria-label="전시 유형">${T.map(([k,l])=>`<label><input type="radio" name="dKind" value="${k}" ${E.kind===k?'checked':''}>${l}</label>`).join('')}</span>`)}</div>
  ${!KIND_NTC[E.kind]?'':ntc('',KIND_NTC[E.kind]).replace('class="ntc ','style="margin:12px 0 0" class="ntc ')}`;
- $$('#sb-kind input[name=dKind]').forEach(r=>r.addEventListener('change',()=>{ const k=r.value; if(k===E.kind) return; if((E.conn.length||E.mp)&&!confirm('전시 유형을 바꾸면 연결 상품과 고객 선택 방식이 초기화됩니다. 바꿀까요?')){ rKind(); return; } E.kind=k; E.conn=[]; E.mp=''; E.areas=k!=='ps'?[newArea('','fixed')]:[]; E.method='fixed'; psReset(E); if(isMpPlan(E.orderPlan)&&k!=='mp') E.orderPlan=null; mpNorm(E,true); syncMpExtras(); syncPtype(); cur=E.areas[0]&&E.areas[0].id; PV={}; syncConnTpls(); syncBenefitsV(E); renderAll(); }));
+ $$('#sb-kind input[name=dKind]').forEach(r=>r.addEventListener('change',()=>{ const k=r.value; if(k===E.kind) return; if((E.conn.length||E.mp)&&!confirm('전시 유형을 바꾸면 연결 상품과 고객 선택 방식이 초기화됩니다. 바꿀까요?')){ rKind(); return; } E.kind=k; E.conn=[]; E.mp=''; E.areas=k!=='ps'?[newArea('','fixed')]:[]; E.method='fixed'; psReset(E); if(isMpPlan(E.orderPlan)&&k!=='mp') E.orderPlan=null; mpNorm(E,true); syncMpExtras(); syncPtype(); cur=E.areas[0]&&E.areas[0].id; PV={}; syncConnTpls(); syncBenefitsV(E); syncPlanBnf(E); renderAll(); }));
 }
 
 // ---------- 2. 연결 상품 ----------
@@ -531,7 +575,8 @@ function rConn(){
  const head=po?['EPC ID','버전','보기','LV2','버전','Product Spec','LV3','상세']:['EPC 상품 ID','버전','EPC 상품명','PS Spec','유효기간','판매 상태','상세'];
  $('#sb-conn').innerHTML=`<div class="bh">연결한 상품<span>총 <b>${E.conn.length}</b>건</span></div>
  <div class="cn-tbl"><table><thead><tr>${head.map((h,i)=>`<th${i===2?' class="l"':''}>${h}</th>`).join('')}</tr></thead><tbody>${rows||`<tr class="none"><td colspan="${head.length}">${po?'연결 상품을 추가하세요.':'상품 추가로 전시할 PS 상품 1개를 연결하세요'}</td></tr>`}</tbody></table></div>
- <div class="cn-foot"><button type="button" class="btn" id="connReset" ${E.conn.length?'':'disabled'}>초기화</button>${po?'<button type="button" class="btn primary" id="connAdd">상품 추가</button>':`<span title="${E.conn.length?PS_ONE:''}"><button type="button" class="btn primary" id="connAdd" ${E.conn.length?'disabled':''}>상품 추가</button></span>`}</div>`;
+ <div class="cn-foot"><button type="button" class="btn" id="connReset" ${E.conn.length?'':'disabled'}>초기화</button>${po?'<button type="button" class="btn primary" id="connAdd">상품 추가</button>':`<span title="${E.conn.length?PS_ONE:''}"><button type="button" class="btn primary" id="connAdd" ${E.conn.length?'disabled':''}>상품 추가</button></span>`}</div>${po?bnfHtml():''}`;
+ if(po) bindBnf();
  $('#connAdd').addEventListener('click',po?openConnModal:openPsModal);
  // 초기화: 연결한 상품을 모두 해제하고 구성 영역 배정·옵션 매핑에서도 뺀다
  $('#connReset').addEventListener('click',()=>{ if(!E.conn.length) return; E.conn=[]; if(po) E.areas.forEach(a=>{ a.pos=[]; a.map={}; }); onConnChange(); toast('연결 상품을 초기화했어요'); });
@@ -547,7 +592,8 @@ function rConnMp(){
  $('#sb-conn').innerHTML=`<div class="bh">연결한 상품<span>총 <b>${m?1:0}</b>건</span></div>
  <div class="cn-tbl"><table><thead><tr><th>EPC 상품 ID</th><th>버전</th><th class="l">EPC 상품명</th><th>MP Spec</th><th>유효기간</th><th>판매 상태</th><th>상세</th></tr></thead><tbody>${m?`<tr><td>${m.id}</td><td>${m.ver}</td><td class="l"><b>${esc(m.name)}</b></td><td>${esc(m.target)}</td><td>${mpPeriod(m)}</td><td><span class="chip ${m.sale==='판매중'?'ok':''}">${m.sale}</span></td><td><span class="cn-acts"><button type="button" class="btn sm" id="mpView">보기</button><button type="button" class="btn sm" id="mpUn">연결 해제</button></span></td></tr>`
  :'<tr class="none"><td colspan="7">상품 추가로 전시할 MP 상품 1개를 연결하세요</td></tr>'}</tbody></table></div>
- <div class="cn-foot"><button type="button" class="btn" id="connReset" ${m?'':'disabled'}>초기화</button><span title="${m?MP_ONE:''}"><button type="button" class="btn primary" id="connAdd" ${m?'disabled':''}>상품 추가</button></span></div>`;
+ <div class="cn-foot"><button type="button" class="btn" id="connReset" ${m?'':'disabled'}>초기화</button><span title="${m?MP_ONE:''}"><button type="button" class="btn primary" id="connAdd" ${m?'disabled':''}>상품 추가</button></span></div>${bnfHtml()}`;
+ bindBnf();
  const clear=msg=>{ E.mp=''; onConnChange(); toast(msg); };
  $('#connAdd').addEventListener('click',()=>{ if(mpDemo(E.mp)){ toast(MP_ONE); return; } openMpModal(); });
  $('#connReset').addEventListener('click',()=>{ if(m) clear('연결 상품을 초기화했어요'); });
@@ -622,6 +668,8 @@ const secState=d=>{ const S=sectionState(d); S.expert={st:d.expert?'on':'off',e:
  if(d.kind!=='ps'&&!appScope(d)) APP_SECS.forEach(k=>S[k]={st:'na',e:[]});
  GUIDE_KEYS.forEach(k=>S[k]=d.kind!=='mp'?{st:'na',e:[]}:{st:(d.mpGuide||{})[k]===false?'off':'on',e:[]});
  if(d.kind==='mp') mpState(d,S);
+ // v0.3.3 혜택 선택형 요금제: 노출 혜택 수가 EPC 최소 선택 개수보다 적으면 확인 필요
+ if(d.kind!=='ps'){ const e=bnfIssues(d); if(e.length) S.conn={st:'warn',e:[...S.conn.e,...e]}; }
  return S; };
 // MP 상품 전시 검사: 연결 MP 1개 · 고객 선택 방식은 읽기 전용(필수 아님) · 대표 이미지 선택 · 제공 혜택 문구 · 주문 프로세스 필수
 function mpState(d,S){
@@ -634,7 +682,7 @@ function mpState(d,S){
 }
 const blockingV=d=>{ const S=secState(d); return SECS.filter(([k])=>isReq(k,S)&&(S[k].st==='todo'||S[k].st==='warn')).flatMap(([k,l])=>S[k].e.length?S[k].e.map(x=>[k,l,x]):[[k,l,'입력이 필요해요']]); };
 const lv3Text=()=>lv3Combo().join(' + ');
-function onConnChange(){ syncSingle(); PV={}; syncPtype(); syncBenefitsV(E); const n=syncConnTpls(); rConn(); rMethod(); rAttr(); rChset(); rBasic(); rDesc(); rSearch(); rRel(); rGift(); rTd(); rOrder(); refresh(); return n; }
+function onConnChange(){ syncSingle(); PV={}; syncPtype(); syncBenefitsV(E); syncPlanBnf(E); const n=syncConnTpls(); rConn(); rMethod(); rAttr(); rChset(); rBasic(); rDesc(); rSearch(); rRel(); rGift(); rTd(); rOrder(); refresh(); return n; }
 
 // ---------- 3. 고객 선택 방식 ----------
 const curArea=()=>E.areas.find(a=>a.id===cur);
@@ -1764,7 +1812,7 @@ function drawMpRows(){
  const L=MP_DEMO.filter(m=>(a.s==='전체'||m.sale===a.s)&&(!q||[m.name,m.id].some(v=>v.toLowerCase().includes(q))));
  $('#cmCnt').textContent=`${L.length}건`;
  $('#cmRows').innerHTML=L.map(m=>{ const on=CM.sel===m.id, off=m.sale!=='판매중';
-  return `<tr class="${on?'on':''} ${off?'dis':''}" data-row="${m.id}" ${off?`title="${MP_SALE_MSG}" aria-disabled="true"`:''}><td class="c"><input type="radio" name="mpPick" data-p="${m.id}" ${on?'checked':''} ${off?'disabled':''} aria-label="${esc(m.name)} 선택"></td><td>${m.id}</td><td class="nm">${esc(m.name)}${off?`<small class="mp-off">${MP_SALE_MSG}</small>`:''}</td><td>${esc(m.target)}</td><td>${mpPeriod(m)}</td><td><span class="sale-chip">${m.sale}</span></td></tr>`; }).join('')
+  return `<tr class="${on?'on':''} ${off?'dis':''}" data-row="${m.id}" ${off?`title="${MP_SALE_MSG}" aria-disabled="true"`:''}><td class="c"><input type="radio" name="mpPick" data-p="${m.id}" ${on?'checked':''} ${off?'disabled':''} aria-label="${esc(m.name)} 선택"></td><td>${m.id}</td><td class="nm">${esc(m.name)}${m.bg?' <span class="chip acc">혜택 선택</span>':''}${off?`<small class="mp-off">${MP_SALE_MSG}</small>`:''}</td><td>${esc(m.target)}</td><td>${mpPeriod(m)}</td><td><span class="sale-chip">${m.sale}</span></td></tr>`; }).join('')
   ||'<tr class="empty-row"><td colspan="6">검색 결과가 없어요</td></tr>';
  const sync=()=>{ const m=mpDemo(CM.sel); $('#mo').disabled=!m||m.sale!=='판매중'; };
  const pick=id=>{ const m=mpDemo(id); if(!m||m.sale!=='판매중'){ toast(MP_SALE_MSG); return; } CM.sel=id; $$('#cmRows tr[data-row]').forEach(tr=>{ const on=tr.dataset.row===id; tr.classList.toggle('on',on); tr.querySelector('input').checked=on; }); sync(); };
@@ -2079,7 +2127,7 @@ function mpCorners(flow){
 }
 function mpPagePv(stop){
  if(!PVMP) PVMP=mpPvDef();
- const pl=isMpPlan(E.orderPlan)?E.orderPlan:null, m=mpDemo(E.mp), B=m?m.bnf:[];
+ const pl=isMpPlan(E.orderPlan)?E.orderPlan:null, m=mpDemo(E.mp), B=mpBnfNames(m);
  const xs=E.extras.filter(x=>x.show&&!x.fresh&&(x.mode==='link'||x.txt.trim()));
  const benefit=`<div class="ph-sec" data-pa="benefit"><div class="ph-h">제공 혜택</div>${B.length?`<div class="mp-bnf">${B.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`:'<div class="pvempty sm">MP를 연결하면 EPC 상품 속성의 혜택이 여기에 보인다</div>'}</div>`;
  const order=`<i class="ph-tabmark" data-pa="flow" aria-hidden="true"></i>`+(pl?mpCorners(pl.flow):'<div class="ph-gap"></div><div class="ph-sec"><div class="mp-noplan">주문 프로세스를 연결하면 주문 단계가 표시됩니다</div></div>');
