@@ -45,6 +45,7 @@ export const SCREENS: Screen[] = [
   { menu: 'EPC 상품조회', ver: '0.1', screen: '상세', file: 'epc-detail.html', date: '2026-11-23', note: '읽기 전용, 공제항목 반영 ON/OFF만 수정' },
   { menu: 'EPC 상품조회', ver: '0.1', screen: '목록', file: 'epc-list.html', date: '2026-10-31' },
 
+  { menu: '상품 전시 관리', ver: '0.3.3', screen: '등록', file: 'product-v033.html', date: '2026-11-25', note: '혜택 선택형 요금제: EPC 요금프로그램그룹(MP) 불러와 노출 제어' },
   { menu: '상품 전시 관리', ver: '0.3.2', screen: '등록', file: 'product-v032.html', date: '2026-11-19', note: '공통 속성 BSS Override, 채널별 노출 제어(가입유형 · 할부 · 기프트/티다팩)' },
   { menu: '상품 전시 관리', ver: '0.3.1', screen: '등록', file: 'product-v031.html', date: '2026-11-18', note: '공통 · 통합 앱 전용 영역 구분, 채널 관리 항목 노출 체크' },
   { menu: '상품 전시 관리', ver: '0.3', screen: '등록', file: 'product-v030.html', date: '2026-11-11', note: '연관 및 유사 상품 수급 방식' },

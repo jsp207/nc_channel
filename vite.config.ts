@@ -29,6 +29,7 @@ export default defineConfig({
         productV030: 'product-v030.html',
         productV031: 'product-v031.html',
         productV032: 'product-v032.html',
+        productV033: 'product-v033.html',
         displayList2: 'display-list2.html',
         payment1: 'payment1.html',
         payMerchant: 'payment-merchant.html',
