@@ -411,6 +411,7 @@
       .ph-title{font-size:16px;font-weight:700;line-height:1.4;word-break:keep-all}
       .ph-title.ph-empty{color:var(--ph-mu)}
       .ph-mp{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;font-weight:600}
+      .mp-noimg{padding:14px 0;font-size:12px;color:var(--muted);text-align:center}
       .mp-gray{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:var(--surface,#F5F6F8);font-size:12px;line-height:1.6;color:var(--muted)}
       tr.dis{opacity:.5;cursor:not-allowed}
       .mp-off{display:block;font-size:11px;color:var(--muted);font-weight:400}
@@ -1005,6 +1006,7 @@
       .cn-tbl th{padding:12px 10px;background:var(--surface);border-bottom:1px solid var(--line);font-weight:600;color:#1A1A1A;text-align:center;white-space:nowrap}
       .cn-tbl td{padding:10px;border-bottom:1px solid var(--line);text-align:center;color:#1A1A1A}
       .cn-tbl :is(th,td).l{text-align:left}
+      .cn-tbl .cn-ded{justify-content:center;gap:12px}
       .cn-tbl tr.none td{padding:30px 10px;color:var(--muted)}
       .cn-tbl .lk{padding:0;border:0;background:none;font:inherit;font-weight:600;color:#1A1A1A;text-align:left;cursor:pointer}
       .cn-tbl .lk:hover{color:var(--accent);text-decoration:underline}
@@ -1151,7 +1153,7 @@
 
 <!-- 상품 전시 관리 v0.3.1: 목록과 등록을 한 파일에서 관리한다. 화면 구성은 아래 HTML에서 직접 수정하세요.
      화면 선택 src/page-product-v031.ts · src/unify.ts (파라미터 없음 = 목록, ?view=new = 등록, ?id=N = 상세)
-     등록 스크립트 src/display-create-v31.ts · 목록 스크립트 src/display-list2.ts · 목록 마크업은 아래 <template data-list="main"> · <template data-list="body"> -->
+     등록 스크립트 src/display-create-v31.ts · 목록 스크립트 src/display-list3.ts · 목록 마크업은 아래 <template data-list="main"> · <template data-list="body"> -->
 <!-- 전시 등록/수정 -->
 <section data-mode="edit" class="view on" id="v-edit">
   <div class="toolbar"><h1 id="editTitle">전시등록</h1><button type="button" class="btn" id="goList" style="margin-left:auto">전시 목록 보기</button></div>
@@ -1197,19 +1199,6 @@
       <div class="step" id="sec-extra">
         <header><b>콘텐츠 정보</b><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
         <div class="body" id="sb-extra"></div>
-      </div>
-      <!-- v0.3.2 MP 상품 전시 전용 안내 영역: 머리줄 스위치로 노출 ON/OFF. 다른 전시 유형에서는 숨긴다 -->
-      <div class="step" id="sec-gcs">
-        <header><b>상담 안내</b><label class="switch hsw" title="노출"><input type="checkbox" data-gd="gcs" aria-label="상담 안내 노출"><span aria-hidden="true"></span></label><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
-        <div class="body" id="sb-gcs"></div>
-      </div>
-      <div class="step" id="sec-gshop">
-        <header><b>지점 · 대리점 방문 안내</b><label class="switch hsw" title="노출"><input type="checkbox" data-gd="gshop" aria-label="지점 · 대리점 방문 안내 노출"><span aria-hidden="true"></span></label><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
-        <div class="body" id="sb-gshop"></div>
-      </div>
-      <div class="step" id="sec-ggov">
-        <header><b>정부24 · 복지로 홈페이지 신청</b><label class="switch hsw" title="노출"><input type="checkbox" data-gd="ggov" aria-label="정부24 · 복지로 홈페이지 신청 노출"><span aria-hidden="true"></span></label><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
-        <div class="body" id="sb-ggov"></div>
       </div>
       </div>
       <!-- v0.3.2: 통합 앱 전용 영역(노출 채널에 따라 숨김)은 쓰지 않는다. 구매 후기 · 전문가 리뷰 · 연관 및 유사 상품 · 주문 프로세스 연동은 항상 노출 -->
@@ -1298,13 +1287,12 @@
   <div class="pb-bulk" id="bulkBar" aria-label="일괄 작업">
     <span class="pb-bulk-count" id="selCount" aria-live="polite">선택 0건</span>
     <span class="pb-sep" aria-hidden="true"></span>
-    <button class="btn sm" type="button" data-bulk="appr">상태 변경</button>
+    <!-- 11-29: 전시여부 · 전시기간 · 구매 후기 · 전문가 리뷰. 상태 · 전시 채널 · 노출순위 일괄 변경과 선택 삭제는 뺐다 -->
     <button class="btn sm" type="button" data-bulk="disp">전시여부 변경</button>
-    <button class="btn sm" type="button" data-bulk="ch">전시 채널 변경</button>
     <button class="btn sm" type="button" data-bulk="period">전시기간 변경</button>
-    <button class="btn sm" type="button" data-bulk="rank">노출순위 변경</button>
+    <button class="btn sm" type="button" data-bulk="review">구매 후기 변경</button>
+    <button class="btn sm" type="button" data-bulk="expert">전문가 리뷰 변경</button>
     <span class="pb-sep" aria-hidden="true"></span>
-    <button class="btn sm pb-danger" type="button" id="bulkDelete">선택 삭제</button>
     <button class="btn sm pb-ghost" type="button" id="bulkClear">선택 해제</button>
     <div class="pb-bulk-right">
       <select id="pageSize" aria-label="페이지당 건수"><option value="10">10개씩</option><option value="20" selected>20개씩</option><option value="50">50개씩</option></select>
@@ -1312,24 +1300,23 @@
   </div>
   <p class="pb-selall" id="selAllBar" hidden></p>
 
-  <!-- 전시ID를 누르면 같은 파일의 상세 화면(product-v031.html?id=N), [수정]은 목록에서 바로 고치는 팝업. 열 폭은 가로 스크롤 없이 본문 폭에 맞춘다(src/display-list2.css · 목록 스크립트 src/display-list2.ts) -->
+  <!-- 전시ID를 누르면 같은 파일의 상세 화면(product-v031.html?id=N). 11-29: 행은 읽기 전용(상태 · 전시여부 라벨), 노출순위 열 · 수정 · 미리보기는 뺐다. 열 폭은 src/display-list2.css + src/display-list3.css · 목록 스크립트 src/display-list3.ts -->
   <div class="lst-tw"><table class="lst-table" id="listTable">
-    <colgroup><col class="w-chk"><col class="w-id"><col class="w-ver"><col class="w-nm"><col class="w-ch"><col class="w-mt"><col class="w-st"><col class="w-ep"><col class="w-appr"><col class="w-disp"><col class="w-rank"><col class="w-pd"><col class="w-ow"><col class="w-at"><col class="w-mng"></colgroup>
+    <colgroup><col class="w-chk"><col class="w-id"><col class="w-ver"><col class="w-nm"><col class="w-ch"><col class="w-mt"><col class="w-st"><col class="w-ep"><col class="w-appr"><col class="w-disp"><col class="w-pd"><col class="w-ow"><col class="w-at"><col class="w-mng"></colgroup>
     <thead><tr>
       <th class="c"><input type="checkbox" id="chkAll" aria-label="현재 페이지 전체 선택"></th>
-      <th><button type="button" class="pb-sort" data-sort="id">전시ID</button></th>
+      <th>전시ID</th>
       <th>버전</th>
-      <th><button type="button" class="pb-sort" data-sort="name">전시명</button></th>
+      <th>전시명</th>
       <th>전시 채널</th>
       <th>고객 선택 방식</th>
-      <th class="c"><button type="button" class="pb-sort" data-sort="op">운영 상태</button></th>
+      <th class="c">운영 상태</th>
       <th class="c">EPC 상태</th>
-      <th><button type="button" class="pb-sort" data-sort="appr">상태</button></th>
-      <th><button type="button" class="pb-sort" data-sort="disp">전시</button></th>
-      <th class="c"><button type="button" class="pb-sort" data-sort="rank">노출순위</button></th>
-      <th class="c"><button type="button" class="pb-sort" data-sort="from">전시 기간</button></th>
+      <th>상태</th>
+      <th class="c">전시여부</th>
+      <th class="c">전시 기간</th>
       <th class="c">담당자</th>
-      <th class="c"><button type="button" class="pb-sort" data-sort="upd">최종등록(수정)</button></th>
+      <th class="c">최종등록(수정)</th>
       <th class="c">관리</th>
     </tr></thead>
     <tbody></tbody>
@@ -1392,8 +1379,8 @@
       <div class="pb-field">
         <label for="bField">변경 항목</label>
         <select id="bField">
-          <option value="appr">상태</option><option value="disp">전시여부</option>
-          <option value="ch">전시 채널</option><option value="period">전시기간</option><option value="rank">노출순위</option>
+          <option value="disp">전시여부</option><option value="period">전시기간</option>
+          <option value="review">구매 후기</option><option value="expert">전문가 리뷰</option>
         </select>
       </div>
       <div class="pb-field">
@@ -1409,29 +1396,6 @@
     <footer class="pb-dlg-f">
       <button class="btn" type="button" data-close>취소</button>
       <button class="btn primary" type="submit" id="bApply">변경</button>
-    </footer>
-  </form>
-</dialog>
-
-<!-- 수정 팝업: 연결 상품 · 콘텐츠 등 나머지 항목은 등록/수정 화면에서 고친다 -->
-<dialog class="pb-dlg" id="dlgEdit" aria-labelledby="eTitle">
-  <form method="dialog" class="pb-dlg-in" id="eForm">
-    <header class="pb-dlg-h"><h2 id="eTitle">전시 수정</h2><button class="pb-x" type="button" data-close aria-label="닫기">×</button></header>
-    <div class="pb-dlg-b pb-grid2">
-      <div class="pb-field pb-span2"><label for="eName">전시명</label><input type="text" id="eName" required></div>
-      <div class="pb-field"><label for="eArea">전시 유형</label><select id="eArea"><option value="">선택 안 함</option></select></div>
-      <div class="pb-field pb-span2" role="group" aria-labelledby="eChL"><span class="pb-flabel" id="eChL">전시 채널</span><div class="pb-cks" id="eCh"></div></div>
-      <div class="pb-field"><label for="eAppr">상태</label><select id="eAppr"></select></div>
-      <div class="pb-field"><label for="eDisp">전시여부</label><select id="eDisp"><option value="Y">전시</option><option value="N">미전시</option></select></div>
-      <div class="pb-field"><label for="eRank">노출순위</label><input type="text" id="eRank" inputmode="numeric"></div>
-      <div class="pb-field"><label for="eFrom">전시 시작일</label><input type="date" id="eFrom"></div>
-      <div class="pb-field"><label for="eTo">전시 종료일 <small>(비우면 상시)</small></label><input type="date" id="eTo"></div>
-      <p class="pb-err pb-span2" id="eErr" aria-live="polite"></p>
-    </div>
-    <footer class="pb-dlg-f">
-      <a class="pb-link pb-full" id="eFull" href="#">등록/수정 화면에서 전체 수정</a>
-      <button class="btn" type="button" data-close>취소</button>
-      <button class="btn primary" type="submit">저장</button>
     </footer>
   </form>
 </dialog>
@@ -1463,17 +1427,6 @@
   </div>
 </dialog>
 
-<!-- 확인 팝업 (삭제 등) -->
-<dialog class="pb-dlg pb-dlg-sm" id="dlgConfirm" aria-labelledby="cTitle">
-  <form method="dialog" class="pb-dlg-in">
-    <header class="pb-dlg-h"><h2 id="cTitle">확인</h2></header>
-    <div class="pb-dlg-b"><p id="cMsg" class="pb-cmsg"></p></div>
-    <footer class="pb-dlg-f">
-      <button class="btn" value="cancel">취소</button>
-      <button class="btn primary" value="ok" id="cOk">확인</button>
-    </footer>
-  </form>
-</dialog>
 
 <div class="toast pb-toast" id="toast" role="status"><span id="toastMsg"></span><button type="button" id="toastUndo" hidden>되돌리기</button></div>
 </template>
