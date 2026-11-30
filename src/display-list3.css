@@ -1,0 +1,16 @@
+/* 상품 전시 목록 v0.3.1 (src/display-list3.ts): display-list2.css 위에 11-29 변경분만 더한다.
+   열 14개 = 선택 · 전시ID · 버전 · 전시명 · 전시 채널 · 고객 선택 방식 · 운영 상태 · EPC 상태 · 상태 · 전시여부 · 전시 기간 · 담당자 · 최종등록(수정) · 관리 */
+
+/* 노출순위 열을 빼고 관리는 복사 버튼 1개라 좁힌다. 남는 폭은 전시명이 쓴다 */
+#listTable col.w-appr{width:76px}#listTable col.w-disp{width:68px}#listTable col.w-mng{width:64px}
+@media(max-width:1800px){#listTable col.w-appr{width:64px}#listTable col.w-disp{width:58px}#listTable col.w-mng{width:56px}}
+
+/* 상태(승인) · 전시여부: 읽기 전용 라벨 */
+#listTable td.dl-appr{font-weight:500}
+#listTable td.dl-appr.s-draft{color:var(--muted)}#listTable td.dl-appr.s-req{color:var(--warn)}#listTable td.dl-appr.s-done{color:var(--ok)}#listTable td.dl-appr.s-reject{color:var(--bad)}
+#listTable td.dl-disp{color:var(--muted)}
+#listTable td.dl-disp.on{color:var(--text,#1A1A1A);font-weight:500}
+
+/* 일괄 변경 팝업: 값 아래 안내 · 제외 행 */
+.pb-val .pb-vhint{display:block;flex-basis:100%;margin-top:6px;color:var(--muted);font-size:12px;line-height:1.5}
+.pb-preview td.skip{color:var(--muted)}
