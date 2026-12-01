@@ -7,6 +7,11 @@
 //   · 전시여부: '전시'로 바꿀 때 승인완료가 아닌 전시는 제외한다. '미전시'는 모두 바꾼다
 //   · 구매 후기 · 전문가 리뷰: PO 상품 전시만 바꾼다(MP · PS 상품 전시는 쓰지 않는 항목이라 제외)
 // - 엑셀(CSV) 일괄 등록 · 수정 · 내려받기는 v0.3과 같다(11-29 결정: 그대로 둠)
+// 12-01 SB(상품 전시 목록) 반영
+// - 제목 · 브레드크럼 = 상품 전시 목록. 조회 조건 2줄, 전시 유형 · 담당팀 조건 제외
+// - 일괄 변경: 선택 툴바 대신 조회 결과 오른쪽 위 [항목 선택 상자 + 일괄 변경] 버튼 → 일괄 변경 팝업
+// - 열: EPC 상태 제외, 상태 → 승인 상태(배지), 전시 여부 Y/N, 담당자 이름(사번), 최종 등록(수정) 일시, 관리 → 복사
+// - 하단: 다건 승인 요청 · 엑셀 다운로드(왼쪽), 페이지 번호(가운데), 등록(오른쪽). 엑셀 양식 다운로드 · 엑셀 일괄 등록 · 수정 버튼은 SB에 없어 뺐다
 // 데이터는 같은 저장소(display-data.ts), 운영 상태 규칙은 display-rules.ts를 함께 쓴다.
 import { isUnified, SELF } from "./unify";
 import "./style.css";
@@ -29,15 +34,23 @@ const EDIT_URL = id => isUnified() ? `${SELF()}${id ? `?id=${id}` : '?view=new'}
 
 // ---------- 기준값 ----------
 // 승인 절차: 임시저장 → 승인요청 → 승인완료 또는 반려
-const APPR = { draft: '임시저장', req: '승인요청', done: '승인완료', reject: '반려' };
+const APPR = { draft: '임시저장', req: '승인 요청', done: '승인 완료', reject: '승인 반려' };
+// 승인 상태 배지 색: 임시저장 회색 · 승인 요청 파랑 · 승인 완료 초록 · 승인 반려 빨강
+const APPR_CLS = { draft: 'off', req: 'req', done: 'ok', reject: 'bad' };
+// 운영 상태 표시 이름(SB): 예정 → 전시 예정, 종료 → 전시 종료
+const OP_LB = { '예정': '전시 예정', '종료': '전시 종료' };
+const opLabel = v => OP_LB[v] || v;
 const DISP = { Y: '전시', N: '미전시' };
-const FIELD = { disp: '전시여부', period: '전시기간', review: '구매 후기', expert: '전문가 리뷰' };
+const FIELD = { disp: '전시 여부', period: '전시 기간', review: '구매 후기', expert: '전문가 리뷰' };
 const USE = { Y: '사용', N: '미사용' };
 const APPR_KEYS = Object.keys(APPR);
 const OPS = ['예정', '전시중', '종료', '미전시', '작성중'];
-const METHODS = ['고정형', '선택형(목록)', '선택형(옵션)', '복합형'];
+const METHODS = ['고정형', '선택형', '복합형'];
 // 고객 선택 방식: 상품 판매(PO) 전시만 있고, 선택형은 첫 영역이 옵션 선택이면 옵션, 아니면 목록
-const methodName = d => d.kind === 'ps' ? '-' : d.method === 'complex' ? '복합형' : d.method === 'fixed' ? '고정형' : d.areas[0]?.mode === 'opt' ? '선택형(옵션)' : '선택형(목록)';
+// 12-01 SB: 선택형은 목록 · 옵션 구분 없이 '선택형'
+const methodName = d => d.kind === 'ps' ? '-' : d.method === 'complex' ? '복합형' : d.method === 'fixed' ? '고정형' : '선택형';
+// 전시 채널: 모든 채널이면 '전체', 아니면 첫 채널 외 N
+const chLabel = x => x.channels.length && CHS.every(c => x.channels.includes(c)) ? '전체' : chText(x);
 // 담당자는 이름만 보인다 (김담당(P123458) → 김담당)
 const personName = s => String(s || '').replace(/\s*\(.*\)$/, '');
 const pad = n => String(n).padStart(2, '0');
@@ -86,8 +99,8 @@ function commit() { if (!saveList()) toast('브라우저 저장소를 쓸 수 �
 
 // ---------- 상태 ----------
 // 조회 기간 기본값: 최근 90일 ~ 올해 말 (등록일/수정일 기준)
-const ST_DEF = () => ({ key: 'all', q: '', dateType: 'upd', from: addDays(TODAY, -90), to: TODAY.slice(0, 4) + '-12-31', op: '', ch: '', area: '', appr: '', disp: '', method: '', owner: '', team: '' });
-const st = { ...ST_DEF(), sort: 'upd', dir: 'desc', page: 1, size: 20 };
+const ST_DEF = () => ({ key: 'name', q: '', dateType: 'upd', from: addDays(TODAY, -90), to: TODAY.slice(0, 4) + '-12-31', op: '', ch: '', area: '', appr: '', disp: '', method: '', owner: '', team: '' });
+const st = { ...ST_DEF(), sort: 'upd', dir: 'desc', page: 1, size: 10 };
 const selected = new Set();
 
 function filtered() {
@@ -114,7 +127,7 @@ function sorted(list) {
 const fill = (sel, list, label = x => x) => list.forEach(x => sel.appendChild(new Option(label(x), x)));
 
 // 조회 조건은 [조회]를 눌러야 반영된다.
-const FILTERS = { fKey: 'key', fQ: 'q', fDate: 'dateType', fFrom: 'from', fTo: 'to', fSt: 'op', fCh: 'ch', fArea: 'area', fAppr: 'appr', fDisp: 'disp', fMethod: 'method', fOwner: 'owner', fTeam: 'team' };
+const FILTERS = { fKey: 'key', fQ: 'q', fDate: 'dateType', fFrom: 'from', fTo: 'to', fSt: 'op', fCh: 'ch', fAppr: 'appr', fDisp: 'disp', fMethod: 'method', fOwner: 'owner' };
 function applyFilter() {
   Object.entries(FILTERS).forEach(([id, k]) => st[k] = $('#' + id).value.trim());
   if (st.from && st.to && st.from > st.to) [st.from, st.to] = [st.to, st.from];
@@ -134,14 +147,12 @@ $('#lFilter').addEventListener('reset', e => { e.preventDefault(); resetFilter()
 
 // 선택 상자: 운영 상태 · 상태 · 전시여부는 항목마다 건수를 보여 준다. 담당자 · 담당팀은 지금 있는 값으로 채운다. 고른 값은 [조회] 때 반영한다.
 const OPTS = {
-  fSt: { k: 'op', opts: () => OPS.map(v => [v, v]), count: true },
+  fSt: { k: 'op', opts: () => OPS.map(v => [v, opLabel(v)]), count: true },
   fCh: { k: 'ch', opts: () => CHS.map(v => [v, v]) },
-  fArea: { k: 'area', opts: () => SVCS.map(v => [v, v]) },
   fAppr: { k: 'appr', opts: () => APPR_KEYS.map(k => [k, APPR[k]]), count: true },
-  fDisp: { k: 'disp', opts: () => [['Y', '전시'], ['N', '미전시']], count: true },
+  fDisp: { k: 'disp', opts: () => [['Y', 'Y'], ['N', 'N']], count: true },
   fMethod: { k: 'method', opts: () => METHODS.map(v => [v, v]) },
-  fOwner: { k: 'owner', opts: () => [...new Set(rowsAll().map(d => d.owner))].sort().map(v => [v, personName(v)]) },
-  fTeam: { k: 'team', opts: () => [...new Set(rowsAll().map(d => d.team))].sort().map(v => [v, v]) },
+  fOwner: { k: 'owner', opts: () => [...new Set(rowsAll().map(d => d.owner))].sort().map(v => [v, v]) },
 };
 function renderOptions() {
   const all = rowsAll();
@@ -152,10 +163,10 @@ function renderOptions() {
     sel.value = cur;
   });
 }
-$('#pageSize').addEventListener('change', e => { st.size = +e.target.value; st.page = 1; render(); });
+// 12-01 SB: 페이지당 건수 선택은 뺐다(10건 고정)
 
 // ---------- 목록 ----------
-const COLS_N = 14;
+const COLS_N = 13;
 function periodHtml(d) {
   if (!d.from) return '-';
   // 한 줄로 보이고, 종료 · 예약은 태그 대신 글자색으로 구분한다(마우스를 올리면 문구)
@@ -163,22 +174,21 @@ function periodHtml(d) {
   return `<span${st ? ` class="dl-pd-${st[0]}" title="${st[1]}"` : ''}>${dotD(d.from)} ~ ${d.to ? dotD(d.to) : '기한없음'}</span>`;
 }
 function rowHtml(d) {
-  const on = selected.has(d.id), x = d._d, m = meta(x), [os, oc] = opState(x), ep = epcState(x);
+  const on = selected.has(d.id), x = d._d, m = meta(x), [os, oc] = opState(x);
   return `<tr data-id="${d.id}" class="${on ? 'sel' : ''}">
     <td class="c"><input type="checkbox" class="rowChk" ${on ? 'checked' : ''} aria-label="${esc(d.name)} 선택"></td>
     <td><a class="lid" href="${EDIT_URL(x.id)}" title="등록/수정 화면에서 열기">${d.id}</a></td>
-    <td>V${m.ver}</td>
-    <td class="dl-name" title="${esc(d.name)}${d.area ? ` · ${esc(d.area)}` : ''}"><b>${esc(d.name) || '이름 없음'}</b>${d.area ? ` <small>${esc(d.area)}</small>` : ''}</td>
-    <td title="${esc(d.ch.join(', '))}">${esc(chText(x))}</td>
-    <td title="${esc(d.method)}">${esc(d.method)}</td>
-    <td class="c"><span class="lb ${oc}">${os}</span></td>
-    <td class="c">${ep ? `<span class="lb ${ep[1]}">${esc(ep[0])}</span>` : '-'}</td>
-    <td class="dl-appr s-${d.appr}">${APPR[d.appr]}</td>
-    <td class="c dl-disp ${d.disp === 'Y' ? 'on' : ''}">${DISP[d.disp]}</td>
+    <td>${m.ver}</td>
+    <td class="dl-name" title="${esc(d.name)}">${esc(d.name) || '이름 없음'}</td>
+    <td title="${esc(d.ch.join(', '))}">${esc(chLabel(x))}</td>
+    <td>${esc(d.method)}</td>
+    <td class="c"><span class="lb ${oc}">${opLabel(os)}</span></td>
+    <td class="c"><span class="lb ${APPR_CLS[d.appr]}">${APPR[d.appr]}</span></td>
+    <td class="c">${d.disp}</td>
     <td class="c pb-period">${periodHtml(d)}</td>
-    <td class="c" title="${esc(d.owner)} · ${esc(d.team)}">${esc(personName(d.owner))}</td>
-    <td class="c" title="${esc(d.by)} · ${esc(d.upd)}">${dotD(d.upd.slice(0, 10))}</td>
-    <td class="c"><div class="dl-mng"><button class="lbtn" type="button" data-act="copy">복사</button></div></td>
+    <td class="c" title="${esc(d.team)}">${esc(d.owner)}</td>
+    <td class="c" title="${esc(d.by)}">${dotD(d.upd)}</td>
+    <td class="c"><button class="lbtn" type="button" data-act="copy">복사</button></td>
   </tr>`;
 }
 // 페이지 번호는 10개까지 보이고, 넘치면 … 뒤에 마지막 페이지
@@ -225,9 +235,6 @@ window.addEventListener('storage', e => {
 // ---------- 선택 ----------
 function renderSelection(rows = currentRows(), list = filtered()) {
   const n = selected.size;
-  $('#selCount').textContent = `선택 ${n}건`;
-  $('#bulkBar').classList.toggle('on', n > 0);
-  $$('#bulkBar [data-bulk], #bulkClear').forEach(b => b.disabled = n === 0);
   const pageSel = rows.filter(d => selected.has(d.id)).length;
   const all = $('#chkAll');
   all.checked = rows.length > 0 && pageSel === rows.length;
@@ -251,7 +258,6 @@ $('#chkAll').addEventListener('change', e => {
   currentRows().forEach(d => e.target.checked ? selected.add(d.id) : selected.delete(d.id));
   render();
 });
-$('#bulkClear').addEventListener('click', () => { selected.clear(); render(); });
 
 // ---------- 행 안의 개별 작업 ----------
 const tbody = $('#listTable tbody');
@@ -271,7 +277,7 @@ tbody.addEventListener('click', e => {
   if (b.dataset.act === 'copy') {
     // 전시 전체를 복사하고 임시저장 · 미전시 · V1로 만든다. 대표 전시 지정은 가져오지 않는다
     const c = clone(d._d);
-    Object.assign(c, { id: nextDisplayId(), name: d.name + ' (복사)', show: false, rep: [], ver: 1, appr: 'draft', updatedAt: nowStamp(), editor: EDITOR });
+    Object.assign(c, { id: nextDisplayId(), name: d.name + ' (복사)', show: false, rep: [], ver: 1, appr: 'draft', updatedAt: nowStamp(), editor: EDITOR }); delete c.hist; // 변경/승인 이력은 복사하지 않는다
     DISPLAYS.splice(DISPLAYS.indexOf(d._d) + 1, 0, c); commit();
     const cid = dispId(c.id);
     flashIds.add(cid); render();
@@ -298,19 +304,19 @@ function restore(snaps) {
 // ---------- 일괄 변경 팝업 ----------
 // 11-29: 수정 팝업은 뺐다(전시ID를 누르면 상세 화면). 일괄 변경 항목 = 전시여부 · 전시기간 · 구매 후기 · 전문가 리뷰
 // 항목마다 바꿀 수 없는 전시는 미리보기에 사유를 보여 주고 변경에서 뺀다(skip)
-const fmt = (f, d) => f === 'disp' ? DISP[d.disp] : f === 'period' ? `${d.from} ~ ${d.to || '상시'}` : f === 'review' || f === 'expert' ? USE[d[f]] : String(d[f]);
+const fmt = (f, d) => f === 'disp' ? d.disp : f === 'period' ? `${d.from} ~ ${d.to || '상시'}` : f === 'review' || f === 'expert' ? d[f] : String(d[f]);
 let bulkVal = {};
 const seg = (opts, cur) => `<div class="seg" role="radiogroup">${opts.map(([v, l]) => `<button type="button" role="radio" data-v="${v}" class="${v === cur ? 'on' : ''}" aria-checked="${v === cur}">${l}</button>`).join('')}</div>`;
 const VAL_HINT = {
-  disp: "'전시'로 바꿀 때 승인완료가 아닌 전시는 제외합니다. '미전시'는 모두 바꿉니다.",
+  disp: "Y로 바꿀 때 승인 완료가 아닌 전시는 제외합니다. N은 모두 바꿉니다.",
   period: '시작일과 종료일을 같은 값으로 지정합니다.',
   review: 'PO 상품 전시만 바꿉니다. MP · PS 상품 전시는 구매 후기를 쓰지 않아 제외합니다.',
   expert: 'PO 상품 전시만 바꿉니다. MP · PS 상품 전시는 전문가 리뷰를 쓰지 않아 제외합니다.',
 };
 function valueUi(f) {
   const hint = `<small class="pb-vhint">${VAL_HINT[f]}</small>`;
-  if (f === 'disp') { bulkVal = { v: 'N' }; return seg([['Y', '전시'], ['N', '미전시']], bulkVal.v) + hint; }
-  if (f === 'review' || f === 'expert') { bulkVal = { v: 'Y' }; return seg([['Y', '사용'], ['N', '미사용']], bulkVal.v) + hint; }
+  if (f === 'disp') { bulkVal = { v: 'N' }; return seg([['Y', 'Y'], ['N', 'N']], bulkVal.v) + hint; }
+  if (f === 'review' || f === 'expert') { bulkVal = { v: 'Y' }; return seg([['Y', 'Y'], ['N', 'N']], bulkVal.v) + hint; }
   if (f === 'period') {
     bulkVal = { from: TODAY, to: '', always: true };
     return `<input type="date" id="bFrom" value="${TODAY}" aria-label="시작일"> ~ <input type="date" id="bTo" disabled aria-label="종료일"><label><input type="checkbox" id="bAlways" checked> 상시 (종료일 없음)</label>` + hint;
@@ -327,7 +333,7 @@ function nextValue(f) {
 // 이 전시를 이번 변경에서 빼야 하면 사유를 돌려준다
 function skipReason(f, d) {
   const x = d._d;
-  if (f === 'disp' && bulkVal.v === 'Y' && d.appr !== 'done') return `${APPR[d.appr]} · 승인완료만 전시`;
+  if (f === 'disp' && bulkVal.v === 'Y' && d.appr !== 'done') return `${APPR[d.appr]} · 승인 완료만 전시`;
   if ((f === 'review' || f === 'expert') && x.kind !== 'po') return `${x.kind === 'mp' ? 'MP' : 'PS'} 상품 전시 · 해당 없음`;
   return '';
 }
@@ -376,7 +382,31 @@ $('#bVal').addEventListener('input', e => {
   if (t.id === 'bAlways') { bulkVal.always = t.checked; $('#bTo').disabled = t.checked; }
   renderPreview();
 });
-$$('#bulkBar [data-bulk]').forEach(b => b.addEventListener('click', () => { setField(b.dataset.bulk); $('#dlgBulk').showModal(); }));
+// 12-01 SB: 조회 결과 오른쪽 위 [항목 선택 + 일괄 변경]. 선택한 전시가 없거나 항목을 고르지 않으면 안내만 한다
+$('#bulkGo').addEventListener('click', () => {
+  const f = $('#bulkField').value;
+  if (!selected.size) { toast('일괄 변경할 전시를 목록에서 선택하세요'); return; }
+  if (!f) { toast('일괄 변경 항목을 선택하세요'); $('#bulkField').focus(); return; }
+  setField(f); $('#dlgBulk').showModal();
+});
+
+// ---------- 다건 승인 요청 (12-01 SB) ----------
+// 선택한 전시 중 임시저장 · 승인 반려 상태만 승인 요청으로 바꾼다. 승인 요청 · 승인 완료는 제외(건수 안내)
+// 상세 화면의 [승인요청]과 같이 변경/승인 이력(d.hist)에 1줄을 남긴다. 승인 담당자 · 요청 사유 문구는 시연값
+const APPROVER = '정지솔(SSP12344)';
+$('#btnApprReq').addEventListener('click', () => {
+  if (!selected.size) { toast('승인 요청할 전시를 목록에서 선택하세요'); return; }
+  const list = targets(), ok = list.filter(d => d.appr === 'draft' || d.appr === 'reject'), skip = list.length - ok.length;
+  if (!ok.length) { toast(`선택한 ${list.length}건 모두 승인 요청할 수 없는 상태입니다 (임시저장 · 승인 반려만 가능)`); return; }
+  const before = ok.map(snap), t = nowStamp();
+  ok.forEach(d => {
+    const x = d._d;
+    x.hist = [{ st: '승인 요청', req: EDITOR, rd: t, rs: '전시 승인 요청입니다.', ap: APPROVER, pd: '', pr: '', ver: '' }, ...(Array.isArray(x.hist) ? x.hist : [])];
+    x.appr = 'req'; x.updatedAt = t; x.editor = EDITOR; flashIds.add(d.id);
+  });
+  selected.clear(); commit(); render();
+  toast(`${ok.length}건을 승인 요청했습니다${skip ? ` · ${skip}건 제외(승인 요청 · 승인 완료 상태)` : ''}`, () => restore(before));
+});
 $('#bForm').addEventListener('submit', () => {
   const f = $('#bField').value, list = targets(), v = nextValue(f);
   const changed = list.filter(d => willChange(f, d));
@@ -422,7 +452,7 @@ function downloadTemplate() {
   download('상품전시_일괄등록_양식.csv', toCsv([COLS.map(c => c[1]), GUIDE, ['', 'Galaxy S26 Edge 사전예약', '기기서비스', '통합 APP/통합 WEB', '임시저장', 'N', '1', '2026-11-01', ''], [rowsAll()[0]?.id || '000001', '(수정 예시) 빈 칸은 기존 값 유지', '', '', '승인요청', '', '', '', '']]));
   toast('엑셀 양식을 내려받았습니다. 예시 행은 지우고 작성하세요');
 }
-$('#btnTemplate').addEventListener('click', downloadTemplate);
+$('#btnTemplate')?.addEventListener('click', downloadTemplate);
 $('#uTemplate').addEventListener('click', downloadTemplate);
 $('#btnExport').addEventListener('click', () => {
   const list = selected.size ? sorted(rowsAll().filter(d => selected.has(d.id))) : sorted(filtered());
@@ -517,7 +547,7 @@ async function takeFile(file) {
   $('#uApply').disabled = !pending.length;
   $('#uApply').textContent = ok.length ? `${ok.length}건 반영` : '결과 보기';
 }
-$('#btnUpload').addEventListener('click', () => { resetUpload(); $('#dlgUpload').showModal(); });
+$('#btnUpload')?.addEventListener('click', () => { resetUpload(); $('#dlgUpload').showModal(); });
 $('#uFile').addEventListener('change', e => takeFile(e.target.files[0]));
 const drop = $('#uDrop');
 ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));

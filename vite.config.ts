@@ -85,6 +85,7 @@ export default defineConfig({
         order5Create: 'order5-create.html',
         order6Create: 'order6-create.html',
         order7Create: 'order7-create.html',
+        order8Create: 'order8-create.html',
         orderCornerV21: 'order-corner-v21.html',
         orderCornerV22: 'order-corner-v22.html',
         orderCornerV30: 'order-corner-v30.html',

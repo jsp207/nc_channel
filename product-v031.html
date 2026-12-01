@@ -23,7 +23,26 @@
       /* 상품 전시 관리 v0.3.1 최종 (11-25: v0.3.1 · v0.3.2를 합쳐 v0.3.1로 관리 · 목록 · 등록 한 파일 · 11-25 시안 반영) · 이전 v0.3.2 작업분 (product-v031.html v0.3.1 복사본 · 공통 속성(BSS Override) · 노출 채널 안에 채널별 노출 제어(가입유형 · 할부 · 바로픽업/도착 · 기프트/티다팩) 추가) · 이전: 상품 전시 관리 v0.3.1 (product-v030.html v0.3 복사본 · 공통 / 통합 앱 전용 영역 구분, 노출 채널 위치 변경, 주문 프로세스 연동 단순화 + 채널 관리 항목 노출 체크) · 이전: 상품 전시 관리 v0.3 (product-v024.html v0.2.4 복사본 · ref/product-admin-prototype-v30.html 검토 → 연관 및 유사 상품: 사용 여부 · 수급 라디오) · 이전: 상품 전시 관리 v0.2.4 (product-v023.html v0.2.3 복사본 · ref/product-admin-prototype-v024.html 주문 구성 방식 · 주문 추가 코너 반영, 주문 구성안 = 주문 프로세스 관리 v0.2.3(order5-create.html) 목록) · 화면 스타일은 product-v013.html과 맞춘다 */
       [hidden]{display:none!important}
       #v-edit .builder{grid-template-columns:340px minmax(0,1fr);border-top:0;padding-top:0}
-      #v-edit>.toolbar{margin-bottom:24px}
+      /* 11-30 상단(주문 프로세스 관리 order8-create.html과 같은 모양) */
+      .pg-crumb{display:flex;align-items:center;gap:9px;font-size:11px;color:var(--muted);margin:0 0 10px}
+      .pg-crumb svg{width:10px;height:10px;color:#b2b9c9}
+      .pg-crumb .cur{color:var(--text,#1A1A1A)}
+      .pg-head{display:flex;align-items:center;gap:12px}
+      .pg-head h1{font-size:22px;font-weight:700;letter-spacing:-.65px;line-height:1.5;margin:0}
+      .pg-head .btn{margin-left:auto}
+      .pg-hr{height:1px;background:var(--line);margin:20px 0 24px}
+      .pg-tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin:-6px 0 32px}
+      .pg-tab{position:relative;border:0;background:none;padding:12px 14px;font:inherit;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+      .pg-tab.on{color:var(--accent);font-weight:600;border-color:var(--accent)}
+      .pg-tab .nb{position:absolute;top:2px;right:-2px;width:14px;height:14px;border-radius:50%;background:#ef3b3b;color:#fff;font-size:9px;font-style:normal;font-weight:700;display:grid;place-items:center;line-height:1}
+      #v-edit.hist-on .builder,#v-edit.hist-on #editingBar{display:none}
+      .pg-hist{margin:0 0 96px}
+      .pg-hist td.l{text-align:left}
+      .pg-hist .btn.sm{height:24px;padding:0 12px;border-radius:9999px;font-size:11px}
+      .pg-hist a{color:var(--accent);text-decoration:underline;cursor:pointer}
+      .pg-hempty{text-align:center;color:var(--muted);padding:48px 0;margin:0;border-bottom:1px solid var(--line)}
+      .hst{display:inline-block;min-width:40px;padding:2px 7px;border-radius:4px;font-size:12px;font-weight:500;line-height:1.5;text-align:center}
+      .hst.ok{background:#e0f6e9;color:#1f8a5b}.hst.tmp{background:#eceef3;color:#5c6577}.hst.rej{background:#ffe5e3;color:#d2382b}.hst.can{background:#fff0c2;color:#c47a00}
       .seg{flex-wrap:wrap}
       /* 섹션 접기·펼치기: 헤더를 누르거나 오른쪽 화살표 버튼 */
       .step{scroll-margin-top:20px}
@@ -1047,6 +1066,13 @@
       .dtr input[type=datetime-local]{width:220px}
       .dtr .dt-sep{color:var(--muted)}
       .dtr .chkl{margin-left:8px}
+      /* 12-01: 종료일 없음이면 종료 일시 칸을 비활성 모양으로(날짜 칸 전용 스타일이 비활성 스타일을 덮어쓰던 문제) */
+      #v-edit input[type=datetime-local]:disabled{background:var(--surface);color:var(--muted);cursor:not-allowed;opacity:.7}
+      /* 12-01 복합형 콘텐츠 정보 상품유형 탭: 전시 정보 탭(#infoList)과 같은 모양 */
+      #xTabs.itabs{gap:8px;margin:0 0 16px;border-bottom:0}
+      #xTabs.itabs button{height:36px;margin:0;padding:0 16px;border:1px solid var(--line);border-radius:18px;background:#fff;color:#1A1A1A;font-size:13px;font-weight:500}
+      #xTabs.itabs button.on{border-color:var(--accent);background:var(--accent);color:#fff;font-weight:600}
+      #xTabs.itabs button.on small{color:#fff}
       #infoFoot{margin-top:16px}
       /* 연관 및 유사 상품: 사용 여부 N이어도 '사용 여부' 행은 또렷하게, 수급 · 타이틀 행만 흐리게(rl-dis) */
       #v-edit #sec-rel.off>.body{opacity:1}
@@ -1156,8 +1182,20 @@
      등록 스크립트 src/display-create-v31.ts · 목록 스크립트 src/display-list3.ts · 목록 마크업은 아래 <template data-list="main"> · <template data-list="body"> -->
 <!-- 전시 등록/수정 -->
 <section data-mode="edit" class="view on" id="v-edit">
-  <div class="toolbar"><h1 id="editTitle">전시등록</h1><button type="button" class="btn" id="goList" style="margin-left:auto">전시 목록 보기</button></div>
+  <!-- 11-30: 주문 프로세스 관리(order8-create.html)와 같은 상단 = 브레드크럼 → 제목 → 구분선 → 탭(상세에서만: 상세 정보 · 변경/승인 이력) -->
+  <nav class="pg-crumb" aria-label="현재 위치">홈 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg> 상품 관리 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg> 상품 전시 관리 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg> <span class="cur" id="crCur">전시 등록</span></nav>
+  <div class="pg-head"><h1 id="editTitle">전시 등록</h1><button type="button" class="btn" id="goList">전시 목록 보기</button></div>
+  <div class="pg-hr"></div>
+  <div class="pg-tabs" id="pgTabs" role="tablist" aria-label="전시 상세" hidden><button type="button" class="pg-tab on" role="tab" data-t="info" aria-selected="true">상세 정보</button><button type="button" class="pg-tab" role="tab" data-t="hist" aria-selected="false">변경/승인 이력<i class="nb" id="histNew" hidden>N</i></button></div>
   <div class="editing" id="editingBar"><span id="editingTxt"></span></div>
+  <!-- 변경/승인 이력 탭: 상세 정보(.builder)를 숨기고 이 표를 보인다 -->
+  <section class="pg-hist" id="paneHist" aria-label="변경/승인 이력" hidden>
+    <div class="cn-tbl"><table>
+      <thead><tr><th style="width:48px">번호</th><th>상태</th><th>승인 요청자</th><th>요청 일시</th><th class="l">요청 사유</th><th>승인 담당자</th><th>처리 일시</th><th class="l">처리 사유</th><th>변경내용</th><th>버전</th></tr></thead>
+      <tbody id="hBody"></tbody>
+    </table></div>
+    <p class="pg-hempty" id="hEmpty" hidden>변경/승인 이력이 없습니다.</p>
+  </section>
   <div class="builder">
     <aside class="side">
       <section class="panel pv-panel" aria-label="미리보기">
@@ -1181,7 +1219,7 @@
       </div>
       <!-- v0.3.1 노출 채널: 전시 정보 위. 통합 APP · WEB을 고를 때만 맨 아래 통합 앱 전용 영역이 나타난다 -->
       <div class="step ch-step" id="sec-ch">
-        <header><b>노출 채널</b><span class="st"><span class="chip" id="st-ch"></span></span><span class="req">필수</span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
+        <header><b>전시 채널</b><span class="st"><span class="chip" id="st-ch"></span></span><span class="req">필수</span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
         <div class="body" id="sb-ch"></div>
       </div>
       <!-- v0.3.2 채널별 노출 제어: 노출 채널 섹션 바로 아래. 통합 APP · WEB을 고를 때만 보인다 -->
@@ -1212,7 +1250,7 @@
       </div>
       <!-- v0.3 연관 및 유사 상품: 머리줄 스위치 대신 표 첫 줄 사용 여부(N/Y, 기본 N) · 수급(CVM 데이터 연동 기본 · 운영자 설정) · 타이틀 · 소타이틀 + 노출 결과 -->
       <div class="step" id="sec-rel">
-        <header><b>연관 및 유사 상품</b><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
+        <header><b>연관 및 유사상품</b><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
         <div class="body" id="sb-rel"><div id="sb-sim"></div><div id="relList"></div></div>
       </div>
       <!-- v0.3.2 T기프트 · 티다팩 재적용: 단말기 연결 시 T기프트, 요금제 연결 시 티다팩. 목록은 EPC에서 조회한다(CVM 아님) -->
@@ -1250,84 +1288,76 @@
 <template data-list="main" data-body-class="ul">
 <!-- ===== 1. 메인 목록 ===== -->
 <section class="view on" id="v-list">
-  <div class="breadcrumb" aria-label="현재 위치">홈 <span aria-hidden="true">›</span> 상품 관리 <span aria-hidden="true">›</span> <strong>상품 전시 관리</strong></div>
-  <h1 class="lst-title">상품 전시 관리</h1>
+  <div class="breadcrumb" aria-label="현재 위치">홈 <span aria-hidden="true">›</span> 상품 관리 <span aria-hidden="true">›</span> <strong>상품 전시 목록</strong></div>
+  <h1 class="lst-title">상품 전시 목록</h1>
 
-  <!-- 조회 조건: [조회]를 눌러야 결과에 반영된다. 항목(라벨 + 입력)은 세로 구분선으로 나누고, 버튼은 마지막 줄 오른쪽 -->
+  <!-- 12-01 SB: 조회 조건 2줄. 1줄 = 검색어 · 조회 기간 · 전시 채널, 2줄 = 고객 선택 방식 · 운영 상태 · 승인 상태 · 전시 여부 · 담당자 + 버튼. 전시 유형 · 담당팀 조건은 뺐다. [조회]를 눌러야 결과에 반영된다 -->
   <form class="lst-filter" id="lFilter" autocomplete="off">
     <div class="lf-row">
       <span class="lf-g">
         <label class="lf-l" for="fKey">검색어</label>
-        <select id="fKey"><option value="all">전체</option><option value="name">전시명</option><option value="id">전시ID</option></select>
+        <select id="fKey"><option value="name">전시명</option><option value="id">전시 ID</option></select>
         <input type="text" id="fQ" placeholder="검색 항목을 선택 후 검색하세요" aria-label="검색어">
       </span>
       <span class="lf-g">
         <label class="lf-l" for="fDate">조회 기간</label>
-        <select id="fDate" class="sm"><option value="upd">등록일/수정일</option><option value="run">전시 기간</option></select>
+        <select id="fDate"><option value="upd">수정일</option><option value="run">전시 기간</option></select>
         <span class="lf-range"><input type="date" id="fFrom" aria-label="시작일"><span aria-hidden="true">-</span><input type="date" id="fTo" aria-label="종료일"></span>
       </span>
-      <span class="lf-g"><label class="lf-l" for="fSt">운영 상태</label><select id="fSt"></select></span>
-    </div>
-    <div class="lf-row">
       <span class="lf-g"><label class="lf-l" for="fCh">전시 채널</label><select id="fCh"></select></span>
-      <span class="lf-g"><label class="lf-l" for="fArea">전시 유형</label><select id="fArea"></select></span>
-      <span class="lf-g"><label class="lf-l" for="fAppr">상태</label><select id="fAppr"></select></span>
-      <span class="lf-g"><label class="lf-l" for="fDisp">전시여부</label><select id="fDisp"></select></span>
     </div>
     <div class="lf-row">
       <span class="lf-g"><label class="lf-l" for="fMethod">고객 선택 방식</label><select id="fMethod"></select></span>
+      <span class="lf-g"><label class="lf-l" for="fSt">운영 상태</label><select id="fSt"></select></span>
+      <span class="lf-g"><label class="lf-l" for="fAppr">승인 상태</label><select id="fAppr"></select></span>
+      <span class="lf-g"><label class="lf-l" for="fDisp">전시 여부</label><select id="fDisp"></select></span>
       <span class="lf-g"><label class="lf-l" for="fOwner">담당자</label><select id="fOwner"></select></span>
-      <span class="lf-g"><label class="lf-l" for="fTeam">담당팀</label><select id="fTeam"></select></span>
       <span class="lf-acts"><button type="reset" class="btn dark">초기화</button><button type="submit" class="btn primary">조회</button></span>
     </div>
   </form>
-  <h2 class="lst-count">조회 결과 <span>총 <b id="lCount">0</b>건</span></h2>
 
-  <!-- 일괄 작업 툴바: 선택 건이 있을 때만 활성 -->
-  <div class="pb-bulk" id="bulkBar" aria-label="일괄 작업">
-    <span class="pb-bulk-count" id="selCount" aria-live="polite">선택 0건</span>
-    <span class="pb-sep" aria-hidden="true"></span>
-    <!-- 11-29: 전시여부 · 전시기간 · 구매 후기 · 전문가 리뷰. 상태 · 전시 채널 · 노출순위 일괄 변경과 선택 삭제는 뺐다 -->
-    <button class="btn sm" type="button" data-bulk="disp">전시여부 변경</button>
-    <button class="btn sm" type="button" data-bulk="period">전시기간 변경</button>
-    <button class="btn sm" type="button" data-bulk="review">구매 후기 변경</button>
-    <button class="btn sm" type="button" data-bulk="expert">전문가 리뷰 변경</button>
-    <span class="pb-sep" aria-hidden="true"></span>
-    <button class="btn sm pb-ghost" type="button" id="bulkClear">선택 해제</button>
-    <div class="pb-bulk-right">
-      <select id="pageSize" aria-label="페이지당 건수"><option value="10">10개씩</option><option value="20" selected>20개씩</option><option value="50">50개씩</option></select>
+  <!-- 12-01 SB: 조회 결과 제목 오른쪽 = 일괄 변경 항목 선택 상자 + [일괄 변경]. 행을 고르고 항목을 정한 뒤 누르면 일괄 변경 팝업이 열린다 -->
+  <div class="dl-rhead">
+    <h2 class="lst-count">조회 결과 <span><b id="lCount">0</b>건</span></h2>
+    <div class="dl-bulk" aria-label="일괄 변경">
+      <select id="bulkField" aria-label="일괄 변경 항목">
+        <option value="">일괄 변경 항목 선택</option>
+        <option value="disp">전시 여부</option><option value="period">전시 기간</option>
+        <option value="review">구매 후기</option><option value="expert">전문가 리뷰</option>
+      </select>
+      <button class="btn" type="button" id="bulkGo">일괄 변경</button>
     </div>
   </div>
   <p class="pb-selall" id="selAllBar" hidden></p>
 
-  <!-- 전시ID를 누르면 같은 파일의 상세 화면(product-v031.html?id=N). 11-29: 행은 읽기 전용(상태 · 전시여부 라벨), 노출순위 열 · 수정 · 미리보기는 뺐다. 열 폭은 src/display-list2.css + src/display-list3.css · 목록 스크립트 src/display-list3.ts -->
+  <!-- 전시 ID를 누르면 같은 파일의 상세 화면(product-v031.html?id=N). 행은 읽기 전용. 12-01 SB: EPC 상태 열 제외, 관리 → 복사. 열 폭은 src/display-list2.css + src/display-list3.css · 목록 스크립트 src/display-list3.ts -->
   <div class="lst-tw"><table class="lst-table" id="listTable">
-    <colgroup><col class="w-chk"><col class="w-id"><col class="w-ver"><col class="w-nm"><col class="w-ch"><col class="w-mt"><col class="w-st"><col class="w-ep"><col class="w-appr"><col class="w-disp"><col class="w-pd"><col class="w-ow"><col class="w-at"><col class="w-mng"></colgroup>
+    <colgroup><col class="w-chk"><col class="w-id"><col class="w-ver"><col class="w-nm"><col class="w-ch"><col class="w-mt"><col class="w-st"><col class="w-appr"><col class="w-disp"><col class="w-pd"><col class="w-ow"><col class="w-at"><col class="w-mng"></colgroup>
     <thead><tr>
       <th class="c"><input type="checkbox" id="chkAll" aria-label="현재 페이지 전체 선택"></th>
-      <th>전시ID</th>
+      <th>전시 ID</th>
       <th>버전</th>
       <th>전시명</th>
       <th>전시 채널</th>
       <th>고객 선택 방식</th>
       <th class="c">운영 상태</th>
-      <th class="c">EPC 상태</th>
-      <th>상태</th>
-      <th class="c">전시여부</th>
+      <th class="c">승인 상태</th>
+      <th class="c">전시 여부</th>
       <th class="c">전시 기간</th>
       <th class="c">담당자</th>
-      <th class="c">최종등록(수정)</th>
-      <th class="c">관리</th>
+      <th class="c">최종 등록(수정) 일시</th>
+      <th class="c">복사</th>
     </tr></thead>
     <tbody></tbody>
   </table></div>
-  <!-- 페이지 번호(가운데) + 엑셀 작업 · 등록(오른쪽)을 한 줄에 -->
+  <!-- 12-01 SB: 하단 한 줄 = 다건 승인 요청 · 엑셀 다운로드(왼쪽) · 페이지 번호(가운데) · 등록(오른쪽) -->
   <div class="lst-bottom">
+  <div class="lst-foot dl-foot-l">
+    <button class="btn lg" type="button" id="btnApprReq">다건 승인 요청</button>
+    <button class="btn lg" type="button" id="btnExport">엑셀 다운로드</button>
+  </div>
   <nav class="lst-pager" id="pager" aria-label="페이지"></nav>
   <div class="lst-foot">
-    <button class="btn lg" type="button" id="btnTemplate">엑셀 양식 다운로드</button>
-    <button class="btn lg" type="button" id="btnExport">목록 엑셀 다운로드</button>
-    <button class="btn lg" type="button" id="btnUpload">엑셀 일괄 등록·수정</button>
     <button class="btn primary lg" type="button" id="lNew">등록</button>
   </div>
   </div>

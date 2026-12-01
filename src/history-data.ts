@@ -70,6 +70,7 @@ export const SCREENS: Screen[] = [
 
 
   // ── 주문 ──────────────────────────────────────────
+  { menu: '주문 프로세스 관리', ver: '0.3.1', screen: '목록·등록', file: 'order8-create.html', date: '2026-11-30', note: '목록 · 등록 화면 · 코너 추가 팝업 SB 기준 정리' },
   { menu: '주문 프로세스 관리', ver: '0.3', screen: '목록·등록', file: 'order7-create.html', date: '2026-11-09' },
   { menu: '주문 프로세스 관리', ver: '0.2.4', screen: '목록·등록', file: 'order6-create.html', date: '2026-11-05' },
   { menu: '주문 프로세스 관리', ver: '0.2.3', screen: '목록·등록', file: 'order5-create.html', date: '2026-11-02' },
