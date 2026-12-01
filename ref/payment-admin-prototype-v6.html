@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>결제 관리 제안 목업</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Pretendard','Malgun Gothic',sans-serif;background:#EBEEF6;color:#1A1A1A;letter-spacing:-0.2px;min-width:1600px}
+.app{display:flex;min-height:100vh}
+.side{width:248px;flex:none;background:#fff;border-right:1px solid #E8ECEF;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.brand{padding:24px 20px 18px;border-bottom:1px solid #E8ECEF}
+.brand b{display:block;font-size:16px}.brand span{font-size:12px;color:#697582}
+.menu{padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+.menu .grp{font-size:12px;color:#8B949E;padding:12px 12px 6px}
+.menu a{display:block;padding:12px 14px;border-radius:8px;font-size:14px;color:#454F59;cursor:pointer}
+.menu a:hover{background:#F5F6F8}
+.menu a.on{background:#EEEAFD;color:#3617CE;font-weight:700}
+.sfoot{margin-top:auto;padding:16px 20px;border-top:1px solid #E8ECEF;font-size:12px;color:#697582;line-height:1.8}
+.tg{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#1A1A1A;font-weight:600;margin-bottom:8px;cursor:pointer}
+.sw{width:36px;height:20px;border-radius:10px;background:#C4C9CF;position:relative;transition:.2s}
+.sw:after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.notes-on .sw{background:#3617CE}.notes-on .sw:after{left:18px}
+.main{flex:1;padding:20px 24px;min-width:0}
+.card{background:#fff;border-radius:20px;padding:36px 28px 40px}
+.bc{font-size:14px;color:#697582;display:flex;gap:8px;align-items:center}.bc b{color:#1A1A1A;font-weight:400}
+h1{font-size:20px;line-height:28px;font-weight:700;letter-spacing:-0.6px;display:flex;align-items:center;gap:8px}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:20px;border-bottom:1px solid #E8ECEF;margin-top:8px}
+h2{font-size:18px;font-weight:700;margin:36px 0 12px;display:flex;align-items:center;gap:8px}
+h2 .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.cnt{font-size:14px;font-weight:400;color:#454F59}.cnt em{font-style:normal;color:#3617CE;font-weight:600}
+.search{margin-top:24px;background:#F8F9FB;border-radius:12px;padding:24px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.rows{display:flex;flex-direction:column;gap:12px}
+.fields{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.fi{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;color:#454F59;white-space:nowrap}
+select,input[type=text],textarea{height:38px;border:1px solid #C4C9CF;border-radius:6px;background:#fff;padding:0 12px;font-size:14px;color:#1A1A1A;font-family:inherit}
+textarea{height:80px;padding:10px 12px;width:100%;resize:none}
+select{min-width:160px}
+input[type=text]{width:100%}
+input[readonly],textarea[readonly],select:disabled{background:#F1F3F5!important;color:#454F59;border-color:#DCE0E5}
+input::placeholder,textarea::placeholder{color:#B3B9C0}
+.btns{display:flex;gap:8px}
+.btn{height:38px;padding:0 16px;border-radius:6px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;border:1px solid #C4C9CF;background:#fff;color:#454F59;white-space:nowrap;cursor:pointer;font-family:inherit}
+.btn:hover{border-color:#8B949E}
+.btn.p{background:#3617CE;border-color:#3617CE;color:#fff}
+.btn.red{border-color:#F3B4B4;color:#D93636}
+.btn.s{height:28px;padding:0 10px;font-size:12px}
+.btn.big{height:46px;padding:0 22px;font-size:15px;border-radius:10px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+table{width:100%;border-collapse:collapse;font-size:14px}
+.ls th{background:#F1F3F5;font-weight:600;height:44px;padding:0 10px;border-top:1px solid #C4C9CF;white-space:nowrap}
+.ls td{height:52px;padding:6px 10px;border-bottom:1px solid #E8ECEF;white-space:nowrap}
+.ls tr.click{cursor:pointer}.ls tr.click:hover td{background:#F8F9FB}
+.ls tr.same td{background:#FAF9FF}
+.kv{border-top:1px solid #C4C9CF}
+.kv th{width:160px;background:#F8F9FB;color:#454F59;font-weight:500;text-align:left;padding:10px 12px;border-bottom:1px solid #E8ECEF;white-space:nowrap}
+.kv td{padding:10px 12px;border-bottom:1px solid #E8ECEF}
+.L{text-align:left}.C{text-align:center}.R{text-align:right}
+.g{color:#8B949E;font-size:12px}
+.lk{color:#3617CE;text-decoration:underline;cursor:pointer}
+.plus{color:#D93636}.minus{color:#2563EB}
+.bd{display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600;white-space:nowrap}
+.b-ok{background:#E6F6EC;color:#1E8E4E}.b-ng{background:#FDECEC;color:#D93636}.b-wn{background:#FFF4DB;color:#B7791F}.b-nt{background:#EEF0F3;color:#697582}.b-in{background:#EEEAFD;color:#3617CE}
+.mg{display:inline-block;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:600;background:#EEF0F3;color:#697582;margin-left:6px}
+.req{color:#ED3B3E;margin-left:2px}
+.rdo{display:inline-flex;align-items:center;gap:6px;margin-right:16px;font-size:14px;cursor:pointer;white-space:nowrap}
+.rdo input{accent-color:#3617CE;width:16px;height:16px}
+.pg{display:flex;justify-content:center;gap:16px;margin-top:24px;font-size:13px;color:#454F59;align-items:center}
+.pg .on{width:24px;height:24px;border-radius:4px;background:#3617CE;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600}
+.tabs{display:flex;border-bottom:1px solid #C4C9CF;margin-top:24px}
+.tabs>span{padding:12px 24px;font-size:15px;color:#697582;font-weight:500;cursor:pointer}
+.tabs>span.on{color:#3617CE;font-weight:700;border-bottom:2px solid #3617CE;margin-bottom:-1px}
+.chip{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:13px;background:#EEEAFD;color:#3617CE;font-size:12px;font-weight:600;margin:2px 6px 2px 0}
+.empty{text-align:center;color:#8B949E;height:72px}
+.foot{display:flex;justify-content:space-between;margin-top:36px}
+.help{font-size:12px;margin-top:6px;color:#8B949E}
+.help.okc{color:#1E8E4E}.help.info{color:#3617CE}.help.err{color:#ED3B3E}
+.banner{display:flex;gap:10px;background:#F7F5FF;border:1px solid #D5CCFA;border-radius:8px;padding:12px 16px;font-size:13px;color:#3617CE;line-height:1.6;margin-top:14px}
+.banner.w{background:#FFFBF0;border-color:#F2D9A6;color:#8A5A00}
+.mt,.pr,.tbd{display:inline-block;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:700;vertical-align:middle;white-space:nowrap}
+.mt{background:#EEEAFD;color:#3617CE}.pr{background:#FFF4DB;color:#B7791F}.tbd{background:#FDECEC;color:#EF4444}
+.ann{margin-top:10px;border:1px dashed #3617CE;border-radius:8px;padding:11px 16px;font-size:13px;color:#454F59;background:#F7F5FF;line-height:1.65}
+.ann b{color:#3617CE}
+.ann.y{border-color:#D9A23B;background:#FFFBF0}.ann.y b{color:#B7791F}
+.ann.r{border-color:#EF4444;background:#FFF8F8}.ann.r b{color:#EF4444}
+body:not(.notes-on) .ann,body:not(.notes-on) .mt,body:not(.notes-on) .pr,body:not(.notes-on) .tbd,body:not(.notes-on) .popnotes{display:none!important}
+body:not(.notes-on) .sfoot .mt,body:not(.notes-on) .sfoot .pr,body:not(.notes-on) .sfoot .tbd{display:inline-block!important}
+.dim{position:fixed;top:0;right:0;bottom:0;left:248px;background:rgba(26,26,26,.55);display:none;align-items:flex-start;justify-content:center;z-index:50;overflow:auto;padding:40px 0}
+.dim.on{display:flex}
+.pop{background:#fff;border-radius:12px;padding:24px;box-shadow:0 12px 40px rgba(0,0,0,.2);flex:none}
+.pop .ph1{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:700;margin-bottom:4px}
+.pop .x{font-size:24px;color:#697582;cursor:pointer;font-weight:400}
+.pop h2{font-size:16px;margin:22px 0 10px}
+.pf{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
+.popnotes{width:400px;margin-left:24px;flex:none}
+.popnotes .ann{margin-top:0;margin-bottom:10px}
+.alert{position:fixed;inset:0;background:rgba(26,26,26,.35);display:none;align-items:center;justify-content:center;z-index:80}
+.alert.on{display:flex}
+.alert .box{width:440px;background:#fff;border-radius:12px;padding:28px 24px 20px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.alert .tt{font-size:16px;font-weight:700;margin-bottom:8px}
+.alert p{font-size:14px;line-height:1.6;margin-bottom:20px;white-space:pre-line;color:#454F59}
+.alert .f{display:flex;justify-content:flex-end;gap:8px}
+.toast{position:fixed;left:calc(50% + 124px);bottom:40px;transform:translateX(-50%);background:#1A1A1A;color:#fff;padding:12px 20px;border-radius:8px;font-size:14px;display:none;z-index:90}
+.toast.on{display:block}
+.dd{border:1px solid #C4C9CF;border-radius:6px;margin-top:4px;font-size:14px}
+.dd label{padding:8px 12px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.dd label:hover{background:#F8F9FB}
+.dd label.dis{color:#B3B9C0;cursor:not-allowed}
+.dd input{accent-color:#3617CE;width:16px;height:16px}
+.msel{min-height:38px;border:1px solid #C4C9CF;border-radius:6px;padding:4px 10px;display:flex;align-items:center;flex-wrap:wrap}
+.legend{font-size:12px;color:#697582;display:flex;gap:14px;align-items:center}
+.sum{display:flex;gap:12px;margin-top:16px}
+.sum div{flex:1;background:#F8F9FB;border-radius:10px;padding:14px 16px;font-size:13px;color:#697582}
+.sum b{display:block;font-size:18px;color:#1A1A1A;margin-top:4px}
+.brand{position:relative}
+.sbtn{position:absolute;right:12px;top:20px;width:28px;height:28px;border-radius:6px;border:1px solid #E8ECEF;background:#fff;color:#697582;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.sbtn:hover{border-color:#8B949E;color:#1A1A1A}
+.sopen{position:fixed;left:12px;top:16px;z-index:40;width:36px;height:36px;border-radius:8px;border:1px solid #DCE0E5;background:#fff;color:#454F59;font-size:16px;cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.kbd{display:inline-block;padding:0 5px;border:1px solid #DCE0E5;border-bottom-width:2px;border-radius:4px;font-size:11px;color:#454F59;background:#F8F9FB;font-family:inherit}
+body.side-off .side{display:none}
+body.side-off .sopen{display:flex}
+body.side-off .main{padding-left:60px}
+body.side-off .dim{left:0}
+body.side-off .toast{left:50%}
+</style></head>
+<body>
+<div class="app">
+<aside class="side">
+ <div class="brand"><b>결제 관리</b><button class="sbtn" title="사이드바 닫기 ( [ 또는 Ctrl+\ )" onclick="toggleSide()">«</button></div>
+ <nav class="menu" id="menu">
+  <div class="grp">메뉴</div>
+  <a data-m="pg">PG 기준 정보 관리</a>
+  <a data-m="std">가맹점 기준 정보 관리</a>
+  <a data-m="pay">결제 이력 관리</a>
+  <a data-m="rec">거래 내역 대사 관리</a>
+  <a data-m="fee">PG 수수료 조회</a>
+ </nav>
+ <div class="sfoot">
+  <div class="tg" id="tgNotes">제안 메모 표시 <span class="sw"></span></div>
+  <div><span class="mt">회의</span> 회의 결정(11/30 · 12/1)</div>
+  <div><span class="pr">제안</span> 결정 전 추천안</div>
+  <div><span class="tbd">확정 필요</span> 확인 후 결정</div>
+ </div>
+</aside>
+<main class="main" id="main"></main>
+<button class="sopen" title="사이드바 열기 ( [ 또는 Ctrl+\ )" onclick="toggleSide()">☰</button>
+</div>
+<div class="dim" id="dim"></div>
+<div class="alert" id="alert"><div class="box"><div class="tt" id="aT"></div><p id="aP"></p><div class="f" id="aF"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 공통 ================= */
+const $=id=>document.getElementById(id);
+const won=n=>n==null||n===''?'-':Number(n).toLocaleString()+'원';
+const num=n=>n==null?'-':Number(n).toLocaleString();
+const sgn=n=>n==null?'-':(n>0?`<span class="plus">+${num(n)}원</span>`:n<0?`<span class="minus">${num(n)}원</span>`:'0원');
+const now=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}.${z(d.getMonth()+1)}.${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
+const ME='홍길동(P000000)';
+const note=(t,title,txt)=>`<div class="ann ${t==='m'?'':t==='p'?'y':'r'}"><b>${t==='m'?'회의':t==='p'?'제안':'확정 필요'} · ${title}</b> ${txt}</div>`;
+const tag={m:'<span class="mt">회의</span>',p:'<span class="pr">제안</span>',t:'<span class="tbd">확정 필요</span>'};
+const BD={'Y':'b-ok','N':'b-nt','Pass':'b-ok','Fail':'b-ng','미수신':'b-nt','확인대기':'b-wn','반영 대기':'b-wn','결제완료':'b-ok','부분취소':'b-wn','취소완료':'b-nt','결제실패':'b-ng','처리필요':'b-wn','처리완료':'b-ok','미확정':'b-nt','확정':'b-in','전송완료':'b-ok','전송실패':'b-ng','정상':'b-ok','차이발생':'b-ng','확인필요':'b-wn','진행 중':'b-ok','예정':'b-nt','종료':'b-nt','적용중':'b-ok','적용예정':'b-in','반영완료':'b-ok','반영실패':'b-ng','반영대기':'b-wn'};
+const bd=s=>`<span class="bd ${BD[s]||'b-nt'}">${s}</span>`;
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1900);}
+function alertBox(title,txt,btns){$('aT').textContent=title||'';$('aP').textContent=txt||'';$('aF').innerHTML='';(btns||[{t:'확인',p:1}]).forEach(b=>{const x=document.createElement('button');x.className='btn'+(b.p?' p':'')+(b.red?' red':'');x.textContent=b.t;x.onclick=()=>{$('alert').classList.remove('on');b.f&&b.f();};$('aF').appendChild(x);});$('alert').classList.add('on');}
+const warn=(t,p)=>alertBox(t,p);
+const confirmBox=(t,p,ok,okLabel)=>alertBox(t,p,[{t:'취소'},{t:okLabel||'확인',p:1,f:ok}]);
+function openPop(html){$('dim').innerHTML=html;$('dim').classList.add('on');$('dim').scrollTop=0;}
+function closePop(){$('dim').classList.remove('on');$('dim').innerHTML='';}
+const v=id=>($(id)?.value||'').trim();
+const radio=n=>document.querySelector(`input[name="${n}"]:checked`)?.value;
+const checks=n=>[...document.querySelectorAll(`input[name="${n}"]:checked`)].map(x=>x.value);
+function head(path,title,right){return `<div class="bc">${path.map((p,i)=>i===path.length-1?`<b>${p}</b>`:`<span>${p}</span>&gt;`).join('')}</div><div class="hd"><h1>${title}</h1><div>${right||''}</div></div>`;}
+
+/* ================= 데이터 ================= */
+const GEN=['신용카드','휴대폰 결제','계좌이체','가상계좌'];
+const EASY=['카카오페이','네이버페이','토스페이','11 Pay'];
+const BANKS=['신한은행','국민은행','하나은행','우리은행'];
+let PG=[
+ {code:'PG-TOSS',pg:'토스페이먼츠',biz:'120-81-11111',use:'Y',methods:['신용카드','계좌이체','토스페이','카카오페이'],upd:'2026.04.15 17:45',by:'김지훈(P123123)'},
+ {code:'PG-INI',pg:'KG이니시스',biz:'214-86-12345',use:'Y',methods:['신용카드','휴대폰 결제','계좌이체','카카오페이','네이버페이'],upd:'2026.04.15 16:20',by:'이수민(P204511)'},
+ {code:'PG-KCP',pg:'NHN KCP',biz:'211-88-54321',use:'Y',methods:['신용카드','계좌이체','가상계좌','네이버페이'],upd:'2026.04.14 14:10',by:'김지훈(P123123)'},
+ {code:'PG-NICE',pg:'나이스페이먼츠',biz:'105-81-22222',use:'N',methods:['신용카드','가상계좌'],upd:'2026.04.13 15:40',by:'박서연(P118734)'}
+];
+PG.forEach(c=>c.hist=[['등록','PG 기준 정보 등록',c.upd,c.by]]);
+const CAT={'콘텐츠':['전체','이용권','음원'],'구독':['전체','정기결제'],'쇼핑':['전체','상품권','기프티콘'],'단말':['전체','태블릿','액세서리','인증중고폰'],'통신':['전체','요금제']};
+const FE=(pm,fee,vat,ft)=>({pm,ft:ft||'정률',fee,vat:vat||'포함',start:'2026.01.01'});
+let MER=[
+ {mid:'skt_toss_01',pg:'PG-TOSS',name:'T우주_이용권',owner:'에스케이텔레콤',type:'T우주 구독 결제',settle:'에스케이텔레콤',use:'Y',bank:'신한은행',holder:'에스케이텔레콤',acct:'110-123-456789',key:'tk_live_8a1f2c90',
+  pms:[FE('신용카드','3.30'),FE('토스페이','3.30')],cats:['콘텐츠 > 전체'],
+  p:[{name:'토스페이 이용권 3% 할인',ben:'3% 즉시 할인',pm:'토스페이',cat:'콘텐츠 > 전체',per:'2026.01.01 ~ 2026.12.31',st:'진행 중'}],upd:'2026.04.15 17:45',by:'김지훈(P123123)'},
+ {mid:'skt_toss_03',pg:'PG-TOSS',name:'T우주_정기결제',owner:'에스케이텔레콤',type:'T우주 구독 결제',settle:'에스케이텔레콤',use:'Y',bank:'신한은행',holder:'에스케이텔레콤',acct:'110-234-567890',key:'tk_live_3c90d1e4',
+  pms:[FE('신용카드','2.90'),FE('토스페이','2.70')],cats:['구독 > 정기결제'],
+  p:[{name:'정기결제 첫 달 1,000원 할인',ben:'1,000원 즉시 할인',pm:'신용카드',cat:'구독 > 정기결제',per:'2026.02.01 ~ 2026.06.30',st:'예정'}],upd:'2026.04.15 15:18',by:'박담당(P052367)'},
+ {mid:'skt_toss_02',pg:'PG-TOSS',name:'T우주_상품권',owner:'에스케이텔레콤',type:'T우주 구독 결제',settle:'에스케이텔레콤',use:'Y',bank:'하나은행',holder:'에스케이텔레콤',acct:'123-456789-01207',key:'tk_live_77d2a0b3',
+  pms:[FE('계좌이체','1.80')],cats:['쇼핑 > 상품권'],p:[],upd:'2026.04.12 10:20',by:'김지훈(P123123)'},
+ {mid:'INIpayTM01',pg:'PG-INI',name:'T멤버십 커머스',owner:'에스케이텔레콤',type:'T멤버십 커머스 결제',settle:'에스케이텔레콤',use:'Y',bank:'신한은행',holder:'에스케이텔레콤',acct:'110-987-654321',key:'ini_41ab7f20',
+  pms:[FE('카카오페이','2.20'),FE('신용카드','2.50')],cats:['쇼핑 > 기프티콘'],
+  p:[{name:'카카오페이 기프티콘 2% 할인',ben:'2% 즉시 할인',pm:'카카오페이',cat:'쇼핑 > 기프티콘',per:'2026.03.01 ~ 2026.12.31',st:'진행 중'}],upd:'2026.04.15 16:20',by:'이수민(P204511)'},
+ {mid:'INIpayHP07',pg:'PG-INI',name:'T멤버십 휴대폰 결제',owner:'에스케이텔레콤',type:'T멤버십 커머스 결제',settle:'에스케이텔레콤',use:'Y',bank:'신한은행',holder:'에스케이텔레콤',acct:'110-987-654321',key:'ini_0c55e913',
+  pms:[FE('휴대폰 결제','3.50')],cats:['콘텐츠 > 음원'],p:[],upd:'2026.04.14 11:35',by:'박서연(P118734)'},
+ {mid:'INIpayTD02',pg:'PG-INI',name:'TDS 태블릿',owner:'PS&M',type:'TDS 태블릿 판매',settle:'PS&M',use:'Y',bank:'국민은행',holder:'PS&M',acct:'004-22-998877',key:'ini_9e12b7c4',
+  pms:[FE('신용카드','1.90'),FE('계좌이체','1.50')],cats:['단말 > 태블릿'],p:[],upd:'2026.04.12 10:35',by:'박서연(P118734)'},
+ {mid:'KCPacc0301',pg:'PG-KCP',name:'TDS 액세서리',owner:'PS&M',type:'TDS 액세서리 판매',settle:'PS&M',use:'Y',bank:'국민은행',holder:'PS&M',acct:'004-11-223344',key:'kcp_5b6c0d81',
+  pms:[FE('신용카드','2.20','별도'),FE('네이버페이','2.50')],cats:['단말 > 액세서리'],p:[],upd:'2026.04.14 14:10',by:'김지훈(P123123)'},
+ {mid:'KCPacc0302',pg:'PG-KCP',name:'TDS 인증중고폰',owner:'PS&M',type:'TDS 인증중고폰 판매',settle:'PS&M',use:'Y',bank:'국민은행',holder:'PS&M',acct:'004-11-223344',key:'kcp_e7f04a26',
+  pms:[FE('신용카드','2.00')],cats:['단말 > 인증중고폰'],p:[],upd:'2026.04.13 18:05',by:'이수민(P204511)'}
+];
+MER.forEach(m=>m.hist=[['가맹점 등록',`${m.name} (${m.mid}) 등록`,m.upd,m.by]]);
+const pgOf=code=>PG.find(c=>c.code===code);
+const merOf=mid=>MER.find(m=>m.mid===mid);
+const feeTxt=x=>x?(x.ft==='정률'?x.fee+'%':num(x.fee)+'원')+' (VAT '+x.vat+')':'-';
+const OWNERS=()=>[...new Set(MER.map(m=>m.owner))];
+
+let PAY=[
+ ['PGT-000118','2026.10.21 17:45','30418826','토스페이','skt_toss_03','T우주 정기결제 패스 (월)','ORD-261021-001373',9900,0,'결제완료'],
+ ['PGT-000117','2026.10.21 17:45','30418825','토스페이','skt_toss_01','T우주패스 all 12개월 이용권','ORD-261021-001373',239000,39000,'부분취소'],
+ ['PGT-000116','2026.10.21 16:32','71230981','신용카드','KCPacc0301','25W 고속 충전기','ORD-261021-342555',14900,0,'결제완료'],
+ ['PGT-000115','2026.10.21 16:32','71230712','신용카드','KCPacc0301','강화유리 보호필름','ORD-261021-235124',9900,0,'결제완료'],
+ ['PGT-000114','2026.10.21 15:18','55120347','카카오페이','INIpayTM01','스타벅스 1만원 기프티콘','ORD-261021-354613',10000,10000,'취소완료'],
+ ['PGT-000113','2026.10.21 14:07','88234511','신용카드','INIpayTD02','아이패드 에어 11 128GB','ORD-261021-656892',899000,0,'결제완료'],
+ ['PGT-000112','2026.10.21 11:24','-','신용카드','skt_toss_03','T우주 정기결제 패스 (월)','ORD-261021-109632',9900,0,'결제실패'],
+ ['PGT-000111','2026.10.20 18:53','35796536','휴대폰 결제','INIpayHP07','FLO 음원 1개월 이용권','ORD-261020-105496',3000,3000,'취소완료'],
+ ['PGT-000110','2026.10.20 18:53','16895548','신용카드','INIpayTD02','갤럭시 탭 S10 FE','ORD-261020-502759',429000,0,'결제완료'],
+ ['PGT-000109','2026.10.20 18:53','41287730','카카오페이','INIpayTM01','한우 선물세트 모바일 교환권','ORD-261020-907654',189000,0,'결제완료'],
+ ['PGT-000108','2026.10.20 10:05','63409125','신용카드','skt_toss_01','T우주 웨이브 12개월 이용권','ORD-261020-290673',118800,0,'결제완료']
+].map(r=>{const [no,dt,apr,pm,mid,prod,ord,amt,cxl,st]=r;const mer=merOf(mid),pg=pgOf(mer.pg).pg;const coupon=amt>=100000?20000:0,point=amt>=100000?9000:0;
+ const ctr='CTR-'+ord.slice(4,10)+'-'+no.slice(-4);
+ const tx=[['결제 요청',`${pg} 승인 요청`,null,null,null,'-','SYSTEM',dt]];
+ if(st!=='결제실패')tx.push(['PG 승인',`승인 번호 ${apr}`,amt-coupon-point,-point,-coupon,'완료','SYSTEM',dt]);
+ else tx.push(['PG 승인','승인 실패 (잔액 부족)',null,null,null,'실패','SYSTEM',dt]);
+ if(cxl>0)tx.push(['승인 취소',cxl===amt?'전체 취소':'부분 취소',-cxl,null,null,'완료','정관리(P033121)','2026.10.21 18:10']);
+ const reflFail=no==='PGT-000113';
+ if(reflFail)tx.push(['BSS 반영','주문 생성 실패 (BSS 응답 시간 초과)',null,null,null,'실패','SYSTEM',dt]);
+ return {no,ctr,dt,apr,pg,pm,mid,prod,ord,amt,cxl,st,coupon,point,owner:mer.owner,mname:mer.name,pgCode:mer.pg,
+  refl:st==='결제실패'?'-':(reflFail?'반영실패':'반영완료'),failMsg:reflFail?'BSS 주문 생성 응답 시간 초과':'',name:'윤*아',fullName:'윤서아',birth:'90****',masked:true,tx,
+  hist:[['승인',st==='결제실패'?'PG 승인 실패':'PG 승인 완료','시스템',dt]].concat(cxl>0?[['승인취소 결과',cxl===amt?'PG 전체 승인취소 완료':'PG 부분 승인취소 완료','시스템','2026.10.21 18:10']]:[])};});
+const payOf=no=>PAY.find(p=>p.no===no);
+
+const REC_N=300;
+function mkMid(prefix,names,owner){return Array.from({length:REC_N},(_,i)=>{const n=names[i%names.length],g=Math.floor(i/names.length);return {name:g?`${n} ${g+1}`:n,mid:prefix+String(i+1).padStart(3,'0'),cno:owner,way:'API 자동',cnt:15+(i*7)%40,amt:100000+((i*73129)%1900000)};});}
+let REC=[
+ {id:'R1',month:'2026.11',pg:'토스페이먼츠',owner:'에스케이텔레콤',recv:'API 자동 수신',basis:'PG 승인 금액 기준',conf:'미확정',upd:'2026.11.15 17:45',
+  mids:mkMid('skt_toss_',['T우주_이용권','T우주_정기결제','T우주_상품권','T우주 체험판','T월드 부가상품','T월드 선불충전'],'에스케이텔레콤')},
+ {id:'R2',month:'2026.11',pg:'NHN KCP',owner:'PS&M',recv:'엑셀 업로드',basis:'PG 승인 금액 기준',conf:'미확정',upd:'2026.11.15 16:30',
+  mids:mkMid('KCPacc03',['TDS 액세서리','TDS 인증중고폰'],'PS&M')},
+ {id:'R3',month:'2026.11',pg:'KG이니시스',owner:'에스케이텔레콤',recv:'API 자동 수신',basis:'PG 승인 금액 기준',conf:'미확정',upd:'2026.11.15 15:12',
+  mids:mkMid('INIpayTM',['T멤버십 커머스','T멤버십 휴대폰 결제','T멤버십 카카오페이'],'에스케이텔레콤')},
+ {id:'R5',month:'2026.11',pg:'KG이니시스',owner:'PS&M',recv:'API 자동 수신',basis:'PG 승인 금액 기준',conf:'미확정',upd:'2026.11.15 15:20',
+  mids:mkMid('INIpayTD',['TDS 태블릿','TDS 태블릿 계좌이체','TDS 태블릿 간편결제'],'PS&M')},
+ {id:'R4',month:'2026.11',pg:'나이스페이먼츠',owner:'에스케이텔레콤',recv:'API 자동 수신',basis:'PG 승인 금액 기준',conf:'미확정',upd:'2026.11.16 09:00',
+  mids:mkMid('NICEpay',['요금 납부 카드','요금 납부 가상계좌','요금 납부 자동이체'],'에스케이텔레콤')}
+];
+REC.forEach(r=>{r.hist=[];r.mids.forEach((m,i)=>{
+ m.aPg=m.amt;m.aSt='Pass';m.aAt=r.month+'.15 '+String(10+Math.floor(i/60)).padStart(2,'0')+':'+String(i%60).padStart(2,'0');m.aBy='시스템';
+ m.dPg=m.amt;m.dSt='Pass';m.dAt=m.aAt;m.dBy='시스템';
+ if(r.id==='R1'&&(i===1||i===137||i===248)){m.aPg=m.amt-1000;m.aSt='Fail';}
+ if(r.id==='R1'&&(i===4||i===201)){m.dPg=m.amt+10000;m.dSt='Fail';}
+ if(r.id==='R2'){m.dPg=null;m.dSt='미수신';m.dAt='-';m.dBy='-';}
+ if(r.id==='R3'&&i>=250){m.dPg=null;m.dSt='미수신';m.dAt='-';m.dBy='-';}
+});
+ r.hist.push([r.month+'.15 10:10','SYSTEM','자동 대사','승인대사','PG 승인 내역 수신 후 자동 대사']);
+});
+const recOf=id=>REC.find(r=>r.id===id);
+function recCalc(r){const exp=r.mids.reduce((a,m)=>a+m.amt,0);const anyMiss=r.mids.some(m=>m.dPg==null);const got=anyMiss?null:r.mids.reduce((a,m)=>a+m.dPg,0);
+ const aAll=r.mids.every(m=>m.aSt==='Pass'),dAll=r.mids.every(m=>m.dSt==='Pass');
+ const proc=anyMiss?'미수신':(aAll&&dAll?'처리완료':'처리필요');
+ return {exp,got,diff:got==null?null:got-exp,proc,aRes:aAll?'Pass':'Fail',dRes:anyMiss?'미수신':(dAll?'Pass':'Fail')};}
+
+let FEE=[
+ ['에스케이텔레콤','토스페이먼츠','신용카드','T우주_이용권','skt_toss_01',9,49991300,'3.30% (VAT 포함)',1649713,1649713,'정상'],
+ ['에스케이텔레콤','KG이니시스','카카오페이','T멤버십 커머스','INIpayTM01',120,1494400,'2.20% (VAT 포함)',32877,32877,'정상'],
+ ['PS&M','NHN KCP','신용카드','TDS 액세서리','KCPacc0301',39,2587300,'2.20% (VAT 별도)',62615,75015,'차이발생'],
+ ['PS&M','NHN KCP','신용카드','TDS 인증중고폰','KCPacc0302',61,4356200,'2.00% (VAT 포함)',null,null,'확인필요'],
+ ['에스케이텔레콤','KG이니시스','휴대폰 결제','T멤버십 휴대폰 결제','INIpayHP07',60,356200,'3.50% (VAT 포함)',12467,13714,'차이발생'],
+ ['에스케이텔레콤','토스페이먼츠','토스페이','T우주_이용권','skt_toss_01',28,1186800,'3.30% (VAT 포함)',39164,39164,'정상'],
+ ['에스케이텔레콤','토스페이먼츠','계좌이체','T우주_상품권','skt_toss_02',210,1226000,'1.80% (VAT 포함)',22068,22065,'차이발생'],
+ ['에스케이텔레콤','토스페이먼츠','토스페이','T우주_정기결제','skt_toss_03',44,1306800,'2.70% (VAT 포함)',35284,35284,'정상'],
+ ['PS&M','KG이니시스','신용카드','TDS 태블릿','INIpayTD02',35,39048300,'1.90% (VAT 포함)',741918,741918,'정상']
+].map((r,i)=>({id:'F'+i,owner:r[0],pg:r[1],pm:r[2],name:r[3],mid:r[4],cnt:r[5],amt:r[6],rate:r[7],exp:r[8],pgf:r[9],st:r[10],month:'2026.10'}));
+
+/* ================= 라우터 ================= */
+let S={m:'pg',p:'list',id:null,tab:'info',edit:false};
+function goMer(mid){if(!merOf(mid))return warn('','등록된 가맹점 기준 정보가 없습니다.');go('std','detail',mid);}
+function go(m,p,id,extra){S=Object.assign({m,p:p||'list',id:id||null,tab:'info',edit:false},extra||{});closePop();render();window.scrollTo(0,0);}
+function render(){document.querySelectorAll('#menu a').forEach(a=>a.classList.toggle('on',a.dataset.m===S.m));$('main').innerHTML=`<div class="card">${VIEWS[S.m][S.p]()}</div>`;AFTER[S.m+'.'+S.p]&&AFTER[S.m+'.'+S.p]();}
+document.querySelectorAll('#menu a').forEach(a=>a.onclick=()=>go(a.dataset.m));
+$('tgNotes').onclick=()=>document.body.classList.toggle('notes-on');
+function toggleSide(){document.body.classList.toggle('side-off');}
+document.addEventListener('keydown',e=>{
+ const t=e.target,typing=t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable);
+ if((e.ctrlKey||e.metaKey)&&(e.key==='\\'||e.code==='Backslash')){e.preventDefault();toggleSide();return;}
+ if(!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key==='['||e.code==='BracketLeft')){e.preventDefault();toggleSide();}
+});
+const VIEWS={pg:{},std:{},pay:{},rec:{},fee:{}};const AFTER={};
+
+/* ================= 1. PG 기준 정보 관리 ================= */
+let pgFilter={pm:'',use:'',q:''};
+VIEWS.pg.list=()=>{
+ const rows=PG.filter(c=>(!pgFilter.pm||c.methods.includes(pgFilter.pm))&&(!pgFilter.use||c.use===pgFilter.use)&&(!pgFilter.q||c.pg.includes(pgFilter.q)||c.code.includes(pgFilter.q.toUpperCase())));
+ return head(['홈','결제 관리','PG 기준 정보 관리'],'PG 기준 정보 관리')+
+ note('m','메뉴명 · 목적 (12/1 회의)','「PG사 관리」를 「PG 기준 정보 관리」로 바꿈. 채널이 쓰는 PG사의 기준 정보(PG사, PG 코드, 사업자 등록 번호, PG사가 제공하는 결제 수단 전체)만 관리하는 원천 정보. 계약 · MID · 수수료 · 입금 계좌는 가맹점 기준 정보 관리에서 등록')+
+ `<div class="search"><div class="rows"><div class="fields">
+  <div class="fi">결제 수단 <select id="f_pm"><option value="">전체</option>${GEN.concat(EASY).map(p=>`<option ${pgFilter.pm===p?'selected':''}>${p}</option>`).join('')}</select></div>
+  <div class="fi">사용 여부 ${['','Y','N'].map(x=>`<label class="rdo"><input type="radio" name="f_use" value="${x}" ${pgFilter.use===x?'checked':''}>${x||'전체'}</label>`).join('')}</div>
+  <div class="fi">검색어 <select><option>PG사 · PG 코드</option></select><input type="text" id="f_q" style="width:320px" placeholder="검색어를 입력하세요" value="${pgFilter.q}"></div></div></div>
+ <div class="btns"><button class="btn" onclick="pgFilter={pm:'',use:'',q:''};render()">초기화</button><button class="btn p" onclick="pgFilter={pm:v('f_pm'),use:radio('f_use')||'',q:v('f_q')};render()">조회</button></div></div>
+ <h2>조회 결과 <span class="cnt">총 <em>${rows.length}</em>건</span></h2>
+ <table class="ls"><tr><th>PG사</th><th>PG 코드</th><th>사업자 등록 번호</th><th class="L">제공 결제 수단</th><th>가맹점(MID)</th><th>사용 여부</th><th>최근 수정일</th><th>최근 수정자</th></tr>
+ ${rows.length?rows.map(c=>`<tr class="click" onclick="go('pg','detail','${c.code}')"><td class="C">${c.pg}</td><td class="C">${c.code}</td><td class="C">${c.biz||'-'}</td><td>${c.methods.join(', ')}</td><td class="C">${MER.filter(m=>m.pg===c.code).length}건</td><td class="C">${bd(c.use)}</td><td class="C">${c.upd}</td><td class="C">${c.by}</td></tr>`).join(''):'<tr><td colspan="8" class="empty">조회 결과가 없습니다.</td></tr>'}</table>
+ <div class="pg"><span>&lt;</span><span class="on">1</span><span>&gt;</span></div>
+ <div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn p" onclick="go('pg','form',null,{mode:'new'})">PG사 등록</button></div>
+ ${note('m','목록 정리 (12/1 회의)','PG사 1개 = 1행. 계약 번호 · 계약 주체 · 계약 구분 · 입금 계좌 컬럼은 가맹점 기준 정보로 옮겨 뺌. 같은 KG이니시스를 여러 운영사가 계약해도 여기서는 1행이고, 계약별 구분은 가맹점(MID)에서 함')}`;
+};
+function pgForm(mode,c){
+ const ro=mode==='view',isNew=mode==='new';
+ const used=c?[...new Set(MER.filter(m=>m.pg===c.code).flatMap(m=>m.pms.map(x=>x.pm)))]:[];
+ const box=list=>list.map(x=>`<label class="rdo"><input type="checkbox" name="g_m" value="${x}" ${c&&c.methods.includes(x)?'checked':''} ${ro?'disabled':''} ${!ro&&used.includes(x)?'data-used="1"':''} onchange="pgMethodGuard(this)">${x}</label>`).join('');
+ const t=(id,val,ph,lock)=>`<input type="text" id="${id}" value="${val||''}" placeholder="${ro||lock?'':ph}" ${ro||lock?'readonly':''}>`;
+ return `<h2>기본 정보</h2><table class="kv">
+ <tr><th>PG사명<span class="req">*</span></th><td>${t('g_pg',c?.pg,'PG사명을 입력하세요',!isNew)}</td><th>PG 코드<span class="req">*</span></th><td>${t('g_code',c?.code,'PG 코드를 입력하세요',!isNew)}</td></tr>
+ <tr><th>사업자 등록 번호</th><td>${t('g_biz',c?.biz,'000-00-00000')}</td><th>사용 여부<span class="req">*</span></th><td>${['Y','N'].map(x=>`<label class="rdo"><input type="radio" name="g_use" value="${x}" ${(c?.use||'Y')===x?'checked':''} ${ro?'disabled':''}>${x}</label>`).join('')}</td></tr></table>
+ <h2>제공 결제 수단</h2><table class="kv">
+ <tr><th>일반 결제 수단<span class="req">*</span></th><td>${box(GEN)}</td></tr>
+ <tr><th>간편 결제 수단</th><td>${box(EASY)}</td></tr></table>
+ ${note('m','제공 결제 수단 = 풀셋 (12/1 회의)','PG사가 제공하는 결제 수단 전체를 여기 미리 등록해 두고, 가맹점 기준 정보에서 MID별로 이 중 쓸 수단을 체크함. [간편 결제 추가] 버튼은 11/30에 삭제(신규 수단은 개발 요청)')}
+ ${note('m','옮긴 항목 (12/1 회의)','계약 정보(계약 번호 · 계약 주체 · 계약 구분 · 법인 등록 번호)와 입금 · 대사 정보(입금 은행 · 예금주 · 입금 계좌 · 대사 URL)는 가맹점 기준 정보 관리로 옮김')}
+ ${note('t','PG사 정보 항목','고객센터 연락처 등 PG사별로 더 둘 정보가 있는지 확인 필요')}`;
+}
+function pgMethodGuard(el){if(!el.checked&&el.dataset.used){el.checked=true;warn('결제 수단 해제 불가','이 결제 수단을 쓰는 가맹점(MID)이 있어 선택을 해제할 수 없습니다.');}}
+VIEWS.pg.form=()=>{const isNew=S.mode==='new',c=isNew?null:pgOf(S.id);
+ return head(['홈','결제 관리','PG 기준 정보 관리',isNew?'PG사 등록':'PG사 수정'],isNew?'PG사 등록':'PG사 수정')+pgForm(isNew?'new':'edit',c)+
+ `<div class="foot"><button class="btn big" onclick="confirmBox('','작성 중인 내용을 취소하시겠습니까?\\n취소하면 작성 중인 내용이 저장되지 않습니다.',()=>${isNew?"go('pg')":`go('pg','detail','${c?.code}')`})">취소</button><button class="btn p big" onclick="pgSave(${isNew})">저장</button></div>`;};
+function pgSave(isNew){
+ const d={pg:v('g_pg'),code:v('g_code').toUpperCase(),biz:v('g_biz'),use:radio('g_use'),methods:checks('g_m')};
+ if(!d.pg||!d.code||!d.methods.length)return warn('필수 입력 확인','필수 입력 또는 선택 항목을 확인하세요.');
+ if(isNew){
+  if(PG.some(c=>c.code===d.code))return warn('','이미 등록된 PG 코드입니다.');
+  if(PG.some(c=>c.pg===d.pg))return warn('','이미 등록된 PG사입니다.');
+  PG.push(Object.assign(d,{upd:now(),by:ME,hist:[['등록','PG 기준 정보 등록',now(),ME]]}));go('pg','detail',d.code);toast('PG사가 등록되었습니다');return;}
+ confirmBox('수정 저장 안내','PG 기준 정보를 저장하시겠습니까?\n저장 후 상세 화면으로 이동합니다.',()=>{const c=pgOf(S.id);
+  if(c.use==='Y'&&d.use==='N'&&MER.some(m=>m.pg===c.code&&m.use==='Y'))return warn('사용 여부를 변경할 수 없습니다.','사용 중인 가맹점(MID)이 있는 PG사는 사용 여부를 N으로 바꿀 수 없습니다.');
+  const ch=[];if((c.biz||'')!==d.biz)ch.push('사업자 등록 번호');if(c.use!==d.use)ch.push('사용 여부');if([...c.methods].sort().join()!==[...d.methods].sort().join())ch.push('제공 결제 수단');
+  Object.assign(c,{biz:d.biz,use:d.use,methods:d.methods,upd:now(),by:ME});c.hist.push(['수정',ch.length?ch.join(', ')+' 변경':'변경 없음',now(),ME]);go('pg','detail',c.code);toast('PG 기준 정보가 수정되었습니다');},'확인');
+}
+VIEWS.pg.detail=()=>{const c=pgOf(S.id);
+ return head(['홈','결제 관리','PG 기준 정보 관리','PG사 상세'],'PG사 상세')+
+ `<div class="tabs"><span class="${S.tab==='info'?'on':''}" onclick="S.tab='info';render()">상세 정보</span><span class="${S.tab==='hist'?'on':''}" onclick="S.tab='hist';render()">변경 이력</span></div>`+
+ (S.tab==='info'?pgForm('view',c)+`<h2>처리 정보</h2><table class="kv"><tr><th>최근 수정일</th><td>${c.upd}</td><th>최근 수정자</th><td>${c.by}</td></tr></table>
+ <div class="foot"><button class="btn big" onclick="go('pg')">목록</button><div class="btns"><button class="btn big red" onclick="pgDelete('${c.code}')">삭제</button><button class="btn p big" onclick="go('pg','form','${c.code}',{mode:'edit'})">수정</button></div></div>`
+ :histTable(c.hist.slice().reverse(),['유형','변경 내역','변경 일시','처리자'])+`<div class="foot"><button class="btn big" onclick="go('pg')">목록</button></div>`);};
+function pgDelete(code){if(MER.some(m=>m.pg===code))return warn('삭제 불가 안내','이 PG사로 등록된 가맹점(MID)이 있어 삭제할 수 없습니다.');
+ confirmBox('PG사를 삭제하시겠습니까?','PG 기준 정보가 삭제되며 삭제 후 목록 화면으로 이동합니다.',()=>{PG=PG.filter(c=>c.code!==code);go('pg');toast('PG사가 삭제되었습니다');},'삭제');}
+function histTable(rows,cols){return `<h2>조회 결과 <span class="cnt">총 <em>${rows.length}</em>건</span></h2><table class="ls"><tr><th style="width:70px">No.</th>${cols.map((c,i)=>`<th class="${i===1?'L':''}">${c}</th>`).join('')}</tr>${rows.map((r,i)=>`<tr><td class="C">${rows.length-i}</td>${r.map((x,j)=>`<td class="${j===1?'':'C'}">${x}</td>`).join('')}</tr>`).join('')}</table>`;}
+
+/* ================= 2. 가맹점 기준 정보 관리 (MID 기준) ================= */
+let merF={pg:'',owner:'',pm:'',use:'',q:''};
+VIEWS.std.list=()=>{
+ const rows=MER.filter(m=>(!merF.pg||m.pg===merF.pg)&&(!merF.owner||m.owner===merF.owner)&&(!merF.pm||m.pms.some(x=>x.pm===merF.pm))&&(!merF.use||m.use===merF.use)&&(!merF.q||m.mid.toLowerCase().includes(merF.q.toLowerCase())||m.name.includes(merF.q)));
+ return head(['홈','결제 관리','가맹점 기준 정보 관리'],'가맹점 기준 정보 관리',`<span class="lk" style="font-size:14px" onclick="go('pg')">PG 기준 정보 관리로 이동</span> ${tag.t}`)+
+ note('m','MID 기준으로 되돌림 (12/1 회의)','11/30의 「결제 수단 기준 화면 + MID 중복 허용」을 되돌림. 1행 = 가맹점(MID). MID 아래에 결제 수단이 여러 개 붙고, 수수료는 결제 수단별, 입금 계좌 · 인증키 · 허용 카테고리 · 계약 정보는 MID 단위. 메뉴명도 「결제 수단 기준 정보 관리」에서 「가맹점 기준 정보 관리」로 바꿈')+
+ `<div class="search"><div class="rows"><div class="fields">
+  <div class="fi">PG사 <select id="s_pg"><option value="">전체</option>${PG.map(c=>`<option value="${c.code}" ${merF.pg===c.code?'selected':''}>${c.pg}</option>`).join('')}</select></div>
+  <div class="fi">계약 주체 <select id="s_ow"><option value="">전체</option>${OWNERS().map(o=>`<option ${merF.owner===o?'selected':''}>${o}</option>`).join('')}</select></div>
+  <div class="fi">결제 수단 <select id="s_pm"><option value="">전체</option>${GEN.concat(EASY).map(p=>`<option ${merF.pm===p?'selected':''}>${p}</option>`).join('')}</select></div>
+  <div class="fi">사용 여부 ${['','Y','N'].map(x=>`<label class="rdo"><input type="radio" name="s_use" value="${x}" ${merF.use===x?'checked':''}>${x||'전체'}</label>`).join('')}</div></div>
+  <div class="fields"><div class="fi">검색어 <select><option>MID · 가맹점명</option></select><input type="text" id="s_q" style="width:360px" placeholder="검색어를 입력하세요" value="${merF.q}"></div></div></div>
+  <div class="btns"><button class="btn" onclick="merF={pg:'',owner:'',pm:'',use:'',q:''};render()">초기화</button><button class="btn p" onclick="merF={pg:v('s_pg'),owner:v('s_ow'),pm:v('s_pm'),use:radio('s_use')||'',q:v('s_q')};render()">조회</button></div></div>
+ <h2>조회 결과 <span class="cnt">총 <em>${rows.length}</em>건</span></h2>
+ <table class="ls"><tr><th class="L">가맹점명</th><th>MID</th><th>PG사</th><th>계약 주체</th><th class="L">계약 구분</th><th class="L">결제 수단</th><th>허용 카테고리</th><th>프로모션</th><th>사용 여부</th><th>최근 수정일</th><th>최근 수정자</th></tr>
+ ${rows.length?rows.map(m=>`<tr class="click" onclick="go('std','detail','${m.mid}')"><td>${m.name}</td><td class="C">${m.mid}</td><td class="C">${pgOf(m.pg)?.pg||'-'}</td><td class="C">${m.owner}</td><td>${m.type||'-'}</td><td>${m.pms.map(x=>x.pm).join(', ')}</td><td class="C">${m.cats.length}건</td><td class="C">${m.p.length?m.p.length+'건':'-'}</td><td class="C">${bd(m.use)}</td><td class="C">${m.upd}</td><td class="C">${m.by}</td></tr>`).join(''):'<tr><td colspan="11" class="empty">조회 결과가 없습니다.</td></tr>'}</table>
+ <div class="pg"><span>&lt;</span><span class="on">1</span><span>&gt;</span></div>
+ <div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn p" onclick="merNew()">가맹점 등록</button></div>
+ ${note('m','목록 순서 (12/1 회의)','가맹점명 · MID를 맨 앞으로. 운영자는 MID 기준으로 보고 관리함')}
+ ${note('t','이동 링크 형태','상단 이동 링크 형태(버튼형 / 링크형)는 CX팀 주간 일괄 요청에 포함')}`;
+};
+let draft=null;
+const MER_L={name:'가맹점명',owner:'계약 주체',type:'계약 구분',settle:'정산 주체',use:'사용 여부',bank:'입금 은행',holder:'예금주',acct:'계좌번호'};
+function merNew(){draft={mid:'',pg:'',name:'',owner:'',type:'',settle:'',use:'Y',bank:'',holder:'',acct:'',key:'',pms:[],cats:[],p:[],hist:[]};go('std','form',null,{mode:'new',edit:true});}
+VIEWS.std.form=()=>merScreen(true);
+VIEWS.std.detail=()=>{if(!S.edit)draft=JSON.parse(JSON.stringify(merOf(S.id)));return merScreen(S.edit);};
+function merScreen(ed){
+ const isNew=S.mode==='new',d=draft,pg=d.pg?pgOf(d.pg):null;
+ const title=isNew?'가맹점 등록':S.edit?'가맹점 수정':'가맹점 상세';
+ let h=head(['홈','결제 관리','가맹점 기준 정보 관리',title],title);
+ if(!isNew)h+=`<div class="tabs"><span class="${S.tab==='info'?'on':''}" onclick="S.tab='info';render()">상세 정보</span><span class="${S.tab==='hist'?'on':''}" onclick="${S.edit?"warn('','수정 중에는 탭을 바꿀 수 없습니다.')":"S.tab='hist';render()"}">변경 이력</span></div>`;
+ if(!isNew&&S.tab==='hist')return h+histTable(d.hist.slice().reverse(),['유형','변경 내역','변경 일시','처리자'])+`<div class="foot"><button class="btn big" onclick="go('std')">목록</button></div>`;
+ const t=(k,ph,lock)=>`<input type="text" value="${d[k]||''}" placeholder="${ed&&!lock?ph:''}" ${ed&&!lock?'':'readonly'} oninput="draft.${k}=this.value">`;
+ const sel=(k,opts)=>ed?`<select onchange="draft.${k}=this.value"><option value="">선택하세요</option>${opts.map(o=>`<option ${d[k]===o?'selected':''}>${o}</option>`).join('')}</select>`:`<input type="text" value="${d[k]||''}" readonly>`;
+ h+=`<h2>기본 정보</h2><table class="kv">
+ <tr><th>PG사<span class="req">*</span></th><td>${isNew?`<select onchange="merPickPg(this.value)"><option value="">선택하세요</option>${PG.filter(c=>c.use==='Y').map(c=>`<option value="${c.code}" ${d.pg===c.code?'selected':''}>${c.pg}</option>`).join('')}</select>`:`<input type="text" value="${pg?.pg||''}" readonly>`}</td>
+ <th>MID<span class="req">*</span></th><td>${t('mid','PG사가 발급한 MID를 입력하세요',!isNew)}</td></tr>
+ <tr><th>가맹점명<span class="req">*</span></th><td>${t('name','가맹점명(용도)을 입력하세요')}</td><th>사용 여부<span class="req">*</span></th><td>${['Y','N'].map(x=>`<label class="rdo"><input type="radio" name="d_use" value="${x}" ${d.use===x?'checked':''} ${ed?'':'disabled'} onchange="draft.use=this.value">${x}</label>`).join('')} ${tag.t}</td></tr>
+ <tr><th>계약 주체<span class="req">*</span></th><td>${t('owner','계약 주체를 입력하세요')}</td><th>계약 구분</th><td>${t('type','계약 구분을 입력하세요')}</td></tr>
+ <tr><th>정산 주체<span class="req">*</span></th><td colspan="3">${t('settle','정산 주체를 입력하세요')}</td></tr></table>
+ ${note('m','계약 정보는 여기서 (12/1 회의)','계약 주체 · 계약 구분은 PG 기준 정보가 아니라 가맹점(MID)에서 입력. 같은 KG이니시스라도 PS&M · 텔레콤 등 계약 주체마다 MID를 따로 땀. 상세는 MID(유니크)로 조회하고, PG사가 여러 계약을 가져도 MID로 구분')}
+ ${note('t','사용 여부','운영자가 MID를 직접 미사용으로 바꿀 수 있는지 미정. 회의에서는 「일단 두고 막자」는 의견')}
+ <h2>결제 수단 · 수수료</h2><table class="kv"><tr><th>결제 수단<span class="req">*</span></th><td>${pg?pg.methods.map(x=>`<label class="rdo"><input type="checkbox" value="${x}" ${d.pms.some(p=>p.pm===x)?'checked':''} ${ed?'':'disabled'} onchange="merPm(this)">${x}</label>`).join(''):'<span class="g">PG사를 선택하면 PG 기준 정보에 등록된 제공 결제 수단이 나옵니다.</span>'}</td></tr></table>
+ <table class="ls" style="margin-top:8px"><tr><th class="L">결제 수단</th><th>수수료 구분</th><th>수수료</th><th>VAT 기준</th><th>적용 시작일</th></tr>
+ ${d.pms.length?d.pms.map((x,i)=>ed?`<tr><td>${x.pm}</td><td class="C"><select style="min-width:100px" onchange="draft.pms[${i}].ft=this.value"><option ${x.ft==='정률'?'selected':''}>정률</option><option ${x.ft==='정액'?'selected':''}>정액</option></select></td><td class="C"><input type="text" style="width:140px" value="${x.fee}" placeholder="${x.ft==='정률'?'%':'원/건'}" oninput="draft.pms[${i}].fee=this.value"></td><td class="C"><select style="min-width:100px" onchange="draft.pms[${i}].vat=this.value"><option ${x.vat==='포함'?'selected':''}>포함</option><option ${x.vat==='별도'?'selected':''}>별도</option></select></td><td class="C"><input type="text" style="width:140px" value="${x.start}" oninput="draft.pms[${i}].start=this.value"></td></tr>`:`<tr><td>${x.pm}</td><td class="C">${x.ft}</td><td class="C">${x.ft==='정률'?x.fee+'%':num(x.fee)+'원'}</td><td class="C">${x.vat}</td><td class="C">${x.start}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">결제 수단을 선택하세요.</td></tr>'}</table>
+ ${note('m','결제 수단별 수수료 (12/1 회의)','PG사의 제공 결제 수단 중 이 MID에서 쓸 수단을 복수로 체크하면 체크한 만큼 행이 생기고, 결제 수단마다 수수료와 적용 시작일을 입력(예: skt_toss_03은 신용카드 2.90%, 토스페이 2.70%)')}
+ ${note('t','수수료 이력','수수료를 바꿀 때 새 적용 시작일 행을 추가할지, 값만 바꾸고 이력에 남길지 결정 필요. 이 목업은 값을 바꾸고 변경 이력에 남김')}
+ <h2>입금 계좌</h2><table class="kv">
+ <tr><th>입금 은행<span class="req">*</span></th><td>${sel('bank',BANKS)}</td><th>예금주<span class="req">*</span></th><td>${t('holder','예금주를 입력하세요')}</td></tr>
+ <tr><th>계좌번호<span class="req">*</span></th><td colspan="3">${t('acct','계좌번호를 입력하세요')}</td></tr></table>
+ ${note('m','입금 계좌는 MID 단위 (12/1 회의)','결제 수단별로 계좌가 다르지 않아 MID에 하나만 둠')}
+ <h2>허용 카테고리 <span class="r">${ed?`<button class="btn" onclick="catPop()">카테고리 선택</button>`:''}</span></h2>
+ <table class="ls"><tr><th class="L" style="width:45%">LV2</th><th class="L">LV3</th>${ed?'<th style="width:90px">관리</th>':''}</tr>
+ ${d.cats.length?d.cats.map((c,i)=>{const [a,b]=c.split(' > ');return `<tr><td>${a}</td><td>${b}</td>${ed?`<td class="C"><button class="btn s" onclick="draft.cats.splice(${i},1);render()">삭제</button></td>`:''}</tr>`}).join(''):`<tr><td colspan="3" class="empty">선택한 카테고리가 없습니다.</td></tr>`}</table>
+ ${note('m','카테고리는 MID 단위 (12/1 회의)','허용 카테고리는 결제 수단별이 아니라 MID에 붙임. 같은 MID의 결제 수단은 같은 카테고리를 바라봄. 카테고리는 BSS 기준 카테고리 팝업에서 불러옴(전시 카테고리는 아직 설계 전)')}
+ ${note('t','결제 수단 제한 · 카테고리 제외','특정 상품을 특정 결제 수단에서 막아야 하면 MID를 따로 따는 방식으로 대응. 카테고리 중복 · 제외 설정, 개별 · 그룹 상품 지정은 다음 단계 기능으로 준비 중')}
+ <h2>인증 정보</h2><table class="kv"><tr><th>인증키</th><td>${ed?`<input type="text" value="${d.key||''}" placeholder="인증키를 입력하세요" oninput="draft.key=this.value">`:`<input type="text" value="${d.key?d.key.slice(0,4)+'●'.repeat(Math.max(0,d.key.length-4)):''}" readonly>`}</td></tr></table>
+ ${note('m','인증키는 MID 단위 (12/1 회의)','PG 기준 정보가 아니라 MID에 붙임')}
+ ${note('t','대사 정보','대사 방식(API · SFTP · 수동 업로드)이 아직 정해지지 않아 대사 URL 등 대사 정보 입력란은 뺌')}
+ <h2>프로모션</h2>
+ <table class="ls"><tr><th class="L">프로모션명</th><th class="L">혜택</th><th>결제 수단</th><th class="L">대상 카테고리</th><th>적용 기간</th><th>상태</th>${ed?'<th>관리</th>':''}</tr>
+ ${d.p.length?d.p.map((p,i)=>`<tr><td>${p.name}</td><td>${p.ben}</td><td class="C">${p.pm}</td><td>${p.cat}</td><td class="C">${p.per}</td><td class="C">${bd(p.st)}</td>${ed?`<td class="C"><button class="btn s" onclick="merDelP(${i})">삭제</button></td>`:''}</tr>`).join(''):`<tr><td colspan="7" class="empty">등록된 프로모션이 없습니다.</td></tr>`}</table>
+ ${ed?`<div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn p" ${d.pms.length&&d.cats.length?'':'disabled'} onclick="promoPop()">프로모션 등록</button></div>`:''}
+ ${note('m','프로모션','구조 변경과 상관없이 유지. 이 MID의 결제 수단 · 허용 카테고리 안에서 설정')}`;
+ if(isNew)h+=`<div class="foot"><button class="btn big" onclick="confirmBox('등록을 취소하시겠습니까?','입력한 내용은 저장되지 않습니다.',()=>go('std'))">취소</button><button class="btn p big" onclick="merSave()">저장</button></div>`;
+ else if(S.edit)h+=`<div class="foot"><button class="btn big" onclick="confirmBox('수정을 취소하시겠습니까?','변경한 내용은 저장되지 않습니다.',()=>{S.edit=false;render()})">취소</button><button class="btn p big" onclick="merSave()">저장</button></div>`;
+ else h+=`<h2>처리 정보</h2><table class="kv"><tr><th>최근 수정일</th><td>${d.upd}</td><th>최근 수정자</th><td>${d.by}</td></tr></table><div class="foot"><button class="btn big" onclick="go('std')">목록</button><div class="btns"><button class="btn big red" onclick="merDelete('${d.mid}')">삭제</button><button class="btn p big" onclick="S.edit=true;render()">수정</button></div></div>`;
+ return h;
+}
+function merPickPg(code){draft.pg=code;draft.pms=[];render();}
+function merPm(el){const x=el.value;
+ if(el.checked){const z=new Date(),p=n=>String(n).padStart(2,'0');draft.pms.push({pm:x,ft:'정률',fee:'',vat:'포함',start:`${z.getFullYear()}.${p(z.getMonth()+1)}.${p(z.getDate())}`});}
+ else{if(draft.p.some(p=>p.pm===x)){el.checked=true;return warn('결제 수단 해제 불가','이 결제 수단에 연결된 프로모션이 있어 해제할 수 없습니다.\n프로모션을 먼저 삭제하세요.');}draft.pms=draft.pms.filter(p=>p.pm!==x);}
+ render();}
+function merDelP(i){const p=draft.p[i];draft.p.splice(i,1);draft._log=(draft._log||[]).concat([['프로모션 삭제',p.name+' 삭제']]);render();}
+function catPop(){const cur=new Set(draft.cats);
+ openPop(`<div style="display:flex;align-items:flex-start"><div class="pop" style="width:720px"><div class="ph1">카테고리 선택 <span class="x" onclick="closePop()">×</span></div>
+ <div class="g" style="margin:6px 0 12px">BSS 상품 카테고리를 불러옵니다. LV2의 「전체」를 고르면 하위 LV3 전체가 허용됩니다.</div>
+ <table class="ls"><tr><th class="L" style="width:160px">LV2</th><th class="L">LV3</th></tr>
+ ${Object.keys(CAT).map(a=>`<tr><td><b>${a}</b></td><td>${CAT[a].map(b=>`<label class="rdo"><input type="checkbox" name="cp" value="${a} > ${b}" ${cur.has(a+' > '+b)?'checked':''}>${b}</label>`).join('')}</td></tr>`).join('')}</table>
+ <div class="pf"><button class="btn big" onclick="closePop()">취소</button><button class="btn p big" onclick="catSave()">선택</button></div></div>
+ <div class="popnotes">${note('m','BSS 카테고리 팝업 (12/1 회의)','카테고리는 BSS 기준으로 팝업에서 불러옴')}${note('t','팝업 형태','BSS 카테고리 팝업의 실제 구성(트리 · 검색 등)은 BSS 확인 필요')}</div></div>`);}
+function catSave(){let sel=checks('cp');const all=sel.filter(x=>x.endsWith('> 전체')).map(x=>x.split(' > ')[0]);sel=sel.filter(x=>x.endsWith('> 전체')||!all.includes(x.split(' > ')[0]));
+ const added=sel.filter(x=>!draft.cats.includes(x)),removed=draft.cats.filter(x=>!sel.includes(x));draft.cats=sel;
+ if(added.length||removed.length)draft._log=(draft._log||[]).concat([['허용 카테고리 변경',[added.length?'추가 : '+added.join(', '):'',removed.length?'삭제 : '+removed.join(', '):''].filter(Boolean).join(' / ')]]);
+ closePop();render();}
+function promoPop(){
+ openPop(`<div style="display:flex;align-items:flex-start"><div class="pop" style="width:820px"><div class="ph1">프로모션 연동 <span class="x" onclick="closePop()">×</span></div><h2>프로모션 정보</h2><table class="kv">
+ <tr><th>프로모션명<span class="req">*</span></th><td colspan="3"><input type="text" id="q_name" placeholder="프로모션명을 입력하세요"></td></tr>
+ <tr><th>적용 MID</th><td colspan="3"><input type="text" value="${draft.name} (${draft.mid||'MID 미입력'})" readonly></td></tr>
+ <tr><th>결제 수단<span class="req">*</span></th><td><select id="q_pm">${draft.pms.map(x=>`<option>${x.pm}</option>`).join('')}</select></td><th>대상 카테고리<span class="req">*</span></th><td><select id="q_cat">${draft.cats.map(c=>`<option>${c}</option>`).join('')}</select></td></tr>
+ <tr><th>혜택 방식<span class="req">*</span></th><td colspan="3"><label class="rdo"><input type="radio" name="q_b" value="정률" checked>정률 할인</label><label class="rdo"><input type="radio" name="q_b" value="정액">정액 할인</label></td></tr>
+ <tr><th>혜택값<span class="req">*</span></th><td><input type="text" id="q_val" placeholder="0.00"><div class="help">정률 할인은 0.00% 단위로 입력하세요</div></td><th>최대 할인 금액</th><td><input type="text" placeholder="원 단위로 입력하세요"></td></tr>
+ <tr><th>적용 기간<span class="req">*</span></th><td colspan="3"><div style="display:flex;gap:6px;align-items:center"><input type="text" id="q_s" style="width:120px" value="2026.01.01">-<input type="text" id="q_e" style="width:120px" value="2026.12.31"></div></td></tr></table>
+ <div class="pf"><button class="btn big" onclick="closePop()">취소</button><button class="btn p big" onclick="ppSave()">저장</button></div></div>
+ <div class="popnotes">${note('m','적용 대상 = 이 MID','프로모션은 이 MID의 결제 수단 · 허용 카테고리 안에서 고름')}${note('m','혜택값 Placeholder (11/27 리뷰)','소수 둘째 자리까지 입력하므로 0.00 표시')}</div></div>`);}
+function ppSave(){const name=v('q_name'),pm=v('q_pm'),cat=v('q_cat'),val=v('q_val');if(!name||!pm||!cat||!val)return warn('필수 입력 확인','필수 입력 또는 선택 항목을 확인하세요.');
+ draft.p.push({name,ben:radio('q_b')==='정률'?Number(val).toFixed(2).replace(/\.?0+$/,'')+'% 즉시 할인':num(val)+'원 즉시 할인',pm,cat,per:v('q_s')+' ~ '+v('q_e'),st:'예정'});
+ draft._log=(draft._log||[]).concat([['프로모션 등록',`${name} 추가 · ${pm} · ${cat}`]]);closePop();render();toast('프로모션을 표에 추가했습니다. 하단 [저장]을 눌러야 저장됩니다');}
+function merSave(){const d=draft,isNew=S.mode==='new';
+ if(!d.pg||!String(d.mid).trim()||!d.name||!d.owner||!d.settle||!d.bank||!d.holder||!d.acct)return warn('필수 입력 확인','필수 입력 또는 선택 항목을 확인하세요.');
+ d.mid=String(d.mid).trim();
+ if(!/^[A-Za-z0-9_-]+$/.test(d.mid))return warn('','MID는 영문, 숫자, 하이픈(-), 밑줄(_)만 입력할 수 있습니다.');
+ if(isNew&&MER.some(m=>m.mid===d.mid))return warn('','이미 등록된 MID입니다.');
+ if(!d.pms.length)return warn('','결제 수단을 1개 이상 선택하세요.');
+ if(d.pms.some(x=>!String(x.fee).trim()||!String(x.start).trim()))return warn('','결제 수단별 수수료와 적용 시작일을 입력하세요.');
+ if(!d.cats.length)return warn('','허용 카테고리를 1개 이상 선택하세요.');
+ const logs=(d._log||[]).map(l=>[l[0],l[1],now(),ME]);
+ if(isNew){d.hist=[['가맹점 등록',`${d.name} (${d.mid}) 등록`,now(),ME]].concat(logs);delete d._log;d.upd=now();d.by=ME;MER.push(d);go('std','detail',d.mid);toast('가맹점이 등록되었습니다');return;}
+ const o=merOf(d.mid);
+ Object.keys(MER_L).forEach(k=>{if((o[k]||'')!==(d[k]||''))logs.push(['기본 정보 수정',`${MER_L[k]} : ${o[k]||'-'} → ${d[k]||'-'}`,now(),ME]);});
+ d.pms.forEach(x=>{const y=o.pms.find(z=>z.pm===x.pm);if(!y)logs.push(['결제 수단 추가',`${x.pm} · ${feeTxt(x)} · ${x.start}부터`,now(),ME]);else if(y.fee!==x.fee||y.ft!==x.ft||y.vat!==x.vat||y.start!==x.start)logs.push(['수수료 변경',`${x.pm} : ${feeTxt(y)} → ${feeTxt(x)} · ${x.start}부터`,now(),ME]);});
+ o.pms.forEach(y=>{if(!d.pms.some(x=>x.pm===y.pm))logs.push(['결제 수단 해제',y.pm,now(),ME]);});
+ if((o.key||'')!==(d.key||''))logs.push(['인증키 변경','인증키 변경',now(),ME]);
+ d.hist=o.hist.concat(logs);delete d._log;d.upd=now();d.by=ME;MER[MER.findIndex(m=>m.mid===d.mid)]=d;go('std','detail',d.mid);toast('수정 내용이 저장되었습니다');}
+function merDelete(mid){const m=merOf(mid);
+ if(m.p.some(p=>p.st==='진행 중'))return warn('삭제 불가 안내','진행 중인 프로모션이 있어 삭제할 수 없습니다.');
+ if(PAY.some(p=>p.mid===mid))return warn('삭제 불가 안내','결제 이력이 있는 MID는 삭제할 수 없습니다.\n사용 여부를 N으로 바꿔 주세요.');
+ confirmBox('가맹점을 삭제하시겠습니까?','결제 수단 · 수수료 · 허용 카테고리 · 프로모션 정보가 함께 삭제됩니다.',()=>{MER=MER.filter(x=>x.mid!==mid);go('std');toast('가맹점이 삭제되었습니다');},'삭제');}
+/* ================= 3. 결제 이력 관리 ================= */
+let payF={pg:'',pm:'',st:'',q:''},paySel=[];
+VIEWS.pay.list=()=>{const rows=PAY.filter(p=>(!payF.pg||p.pg===payF.pg)&&(!payF.pm||p.pm===payF.pm)&&(!payF.st||p.st===payF.st)&&(!payF.q||p.no.includes(payF.q)||p.ctr.includes(payF.q)||p.ord.includes(payF.q)));
+ return head(['홈','결제 관리','결제 이력 관리'],'결제 이력 관리')+
+ note('m','메뉴 목적 (12/1 회의)','채널에서 발생한 결제를 건별로 쌓아 보여 줌. PG 승인 이력을 보고, 계약(결제) 단위로 취소를 요청하고, 결제는 됐는데 주문이 생성되지 않은 건은 주문 반영을 다시 요청함')+`
+ <div class="search"><div class="rows"><div class="fields">
+  <div class="fi">회원 조회 <select style="width:180px"><option>SKT 이동전화번호</option><option>생년월일+고객명+연락처</option><option>T-ID</option></select><input type="text" style="width:70px" value="010"><input type="text" style="width:80px" value="1234"><input type="text" style="width:80px" value="5678"></div>
+  <div class="fi">결제 일시 <input type="text" style="width:120px" value="2026.10.15">-<input type="text" style="width:120px" value="2026.10.21"></div></div>
+  <div class="fields"><div class="fi">PG사 <select id="y_pg"><option value="">전체</option>${[...new Set(PAY.map(p=>p.pg))].map(x=>`<option ${payF.pg===x?'selected':''}>${x}</option>`).join('')}</select></div>
+  <div class="fi">결제 수단 <select id="y_pm"><option value="">전체</option>${[...new Set(PAY.map(p=>p.pm))].map(x=>`<option ${payF.pm===x?'selected':''}>${x}</option>`).join('')}</select></div>
+  <div class="fi">결제 상태 <select id="y_st"><option value="">전체</option>${['결제완료','부분취소','취소완료','결제실패'].map(x=>`<option ${payF.st===x?'selected':''}>${x}</option>`).join('')}</select></div>
+  <div class="fi">검색어 <select><option>계약 번호</option><option>결제 번호</option><option>주문 번호</option></select><input type="text" id="y_q" style="width:260px" placeholder="검색어를 입력하세요" value="${payF.q}"></div></div></div>
+  <div class="btns"><button class="btn" onclick="payF={pg:'',pm:'',st:'',q:''};render()">초기화</button><button class="btn p" onclick="payF={pg:v('y_pg'),pm:v('y_pm'),st:v('y_st'),q:v('y_q')};paySel=[];render()">조회</button></div></div>
+ <h2>조회 결과 <span class="cnt">총 <em>${rows.length}</em>건</span><span class="r"><button class="btn" onclick="payExcel()">엑셀 다운로드</button></span></h2>
+ <table class="ls"><tr><th><input type="checkbox" onchange="paySel=this.checked?[...document.querySelectorAll('.ychk')].map(x=>x.value):[];render()"></th><th>계약 번호</th><th>결제 번호</th><th>결제 일시</th><th>승인 번호</th><th>PG사</th><th>결제 수단</th><th class="L">가맹점명</th><th>MID</th><th class="L">상품명</th><th class="R">결제 금액</th><th class="R">취소 금액</th><th class="R">총금액</th><th>결제 상태</th><th>관리</th></tr>
+ ${rows.length?rows.map(p=>`<tr class="click" onclick="if(event.target.closest('input,button'))return;go('pay','detail','${p.no}')"><td class="C"><input type="checkbox" class="ychk" value="${p.no}" ${paySel.includes(p.no)?'checked':''} onchange="paySel=this.checked?paySel.concat('${p.no}'):paySel.filter(n=>n!=='${p.no}')"></td><td class="C">${p.ctr}</td><td class="C">${p.no}</td><td class="C">${p.dt}</td><td class="C">${p.apr}</td><td class="C">${p.pg}</td><td class="C">${p.pm}</td><td>${p.mname}</td><td class="C">${p.mid}</td><td>${p.prod}</td><td class="R">${won(p.amt)}</td><td class="R">${p.cxl?'-'+won(p.cxl):'-'}</td><td class="R">${won(p.st==='결제실패'?0:p.amt-p.cxl)}</td><td class="C">${bd(p.st)}</td><td class="C">${['결제완료','부분취소'].includes(p.st)?`<button class="btn s" onclick="cancelPop('${p.no}')">결제 취소</button>`:'-'}</td></tr>`).join(''):'<tr><td colspan="15" class="empty">조회 결과가 없습니다.</td></tr>'}</table>
+ <div class="pg"><span>&lt;</span><span class="on">1</span><span>&gt;</span></div>
+ ${note('m','계약 번호 · 결제 번호 순 (12/1 회의)','CS 문의는 BSS 키로 들어오므로 BSS 계약 번호를 맨 앞에, 그다음 결제 번호를 둠. 결제 번호와 계약 번호는 1:1. 주문 번호는 목록에서 빼고 상세에서 보여 줌(검색어로는 찾을 수 있음)')}
+ ${note('t','계약 번호 형식','BSS 계약 번호 형식 확인 필요. 예시 CTR-YYMMDD-NNNN은 가정')}
+ ${note('m','엑셀 다운로드 (11/30 위클리)','체크 박스로 고른 건만 다운로드. 전체 다운로드가 필요하다는 의견 있음')}
+ ${note('t','선택 없을 때','선택한 행이 없을 때 조회 결과 전체를 받을지 Alert로 막을지 결정 필요. 이 목업은 Alert로 막음')}`;};
+function payExcel(){if(!paySel.length)return warn('','다운로드할 결제 건을 선택하세요.');toast(`선택한 ${paySel.length}건을 엑셀로 다운로드합니다`);}
+VIEWS.pay.detail=()=>{const p=payOf(S.id),mer=merOf(p.mid);const canCxl=p.amt-p.cxl;
+ let h=head(['홈','결제 관리','결제 이력 관리','결제 이력 상세'],'결제 이력 상세')+`<div class="tabs"><span class="${S.tab==='info'?'on':''}" onclick="S.tab='info';render()">상세 정보</span><span class="${S.tab==='hist'?'on':''}" onclick="S.tab='hist';render()">변경 이력</span></div>`;
+ if(S.tab==='hist')return h+histTable(p.hist.slice().reverse(),['유형','변경 내역','담당자','변경 일시'])+`<div class="foot"><button class="btn big" onclick="go('pay')">목록</button></div>`;
+ const sib=PAY.filter(x=>x.ord===p.ord);
+ h+=`<h2>기본 정보</h2><table class="kv">
+ <tr><th>계약 번호</th><td>${p.ctr}</td><th>결제 번호</th><td>${p.no}</td></tr>
+ <tr><th>주문 번호</th><td>${p.ord}</td><th>거래 상태</th><td>${bd(p.st)}</td></tr>
+ <tr><th>승인 번호</th><td>${p.apr}</td><th>결제 일시</th><td>${p.dt}</td></tr>
+ <tr><th>결제 수단</th><td>${p.pm}</td><th>주문 반영 상태</th><td>${p.refl==='-'?'-':bd(p.refl)}${p.refl==='반영실패'?` <span class="g">실패 사유 : ${p.failMsg}</span>`:''}</td></tr></table>
+ <h2>가맹점 정보</h2><table class="kv">
+ <tr><th>가맹점명</th><td>${mer?mer.name:'-'}</td><th>MID</th><td>${p.mid} <button class="btn s" onclick="goMer('${p.mid}')">가맹점 기준 정보 이동</button></td></tr>
+ <tr><th>PG사</th><td>${p.pg} <button class="btn s" onclick="go('pg','detail','${p.pgCode}')">PG 기준 정보 이동</button></td><th>계약 주체</th><td>${p.owner}</td></tr></table>
+ <h2>상품 정보</h2><table class="kv"><tr><th>상품명</th><td>${p.prod}</td><th>주문 금액</th><td>${won(p.amt)} ${tag.t}</td></tr></table>
+ <h2>같은 주문으로 묶인 계약 <span class="cnt">주문 번호 ${p.ord} · 총 <em>${sib.length}</em>건</span></h2>
+ <table class="ls"><tr><th>계약 번호</th><th>결제 번호</th><th>결제 수단</th><th>MID</th><th class="L">상품명</th><th class="R">결제 금액</th><th>결제 상태</th></tr>
+ ${sib.map(x=>x.no===p.no?`<tr style="background:#F7F5FF"><td class="C"><b>${x.ctr}</b> <span class="mg">현재 계약</span></td><td class="C">${x.no}</td><td class="C">${x.pm}</td><td class="C">${x.mid}</td><td>${x.prod}</td><td class="R">${won(x.amt)}</td><td class="C">${bd(x.st)}</td></tr>`:`<tr class="click" onclick="go('pay','detail','${x.no}')"><td class="C"><span class="lk">${x.ctr}</span></td><td class="C">${x.no}</td><td class="C">${x.pm}</td><td class="C">${x.mid}</td><td>${x.prod}</td><td class="R">${won(x.amt)}</td><td class="C">${bd(x.st)}</td></tr>`).join('')}</table>
+ ${note('m','같은 주문 연결 (12/1 회의)','번들로 주문 번호 하나에 계약이 여러 건 묶이면, 같은 주문의 다른 계약을 상세에서 보여 주고 누르면 그 상세로 이동. 예: 주문 ORD-261021-001373 = 이용권 + 정기결제 계약 2건')}
+ ${note('t','주문 금액','주문 하나에 계약이 여러 건이면 「주문 금액」을 이 계약 금액으로 볼지, 주문 전체 금액으로 볼지 결정 필요')}
+ <h2>회원 정보 <span class="r"><button class="btn s" ${p.masked?'':'disabled'} onclick="payUnmask('${p.no}')">마스킹 해제</button></span></h2><table class="kv">
+ <tr><th>회원 구분</th><td>M20231015001 · 통합회원</td><th>이름</th><td>${p.masked?p.name:p.fullName}</td></tr>
+ <tr><th>생년월일</th><td>${p.masked?p.birth:'901029'}</td><th>성별</th><td>${p.masked?'*':'여성'}</td></tr></table>
+ <h2>결제 금액 정보</h2><table class="kv">
+ <tr><th>결제 금액</th><td>${won(p.amt)}</td><th>PG 결제 금액</th><td>${won(p.amt-p.coupon-p.point)}</td></tr>
+ <tr><th>쿠폰 사용</th><td>${won(p.coupon)}</td><th>포인트 사용</th><td>${won(p.point)}</td></tr>
+ <tr><th>승인 취소 금액</th><td>${won(p.cxl)}</td><th>취소 가능 금액</th><td>${p.st==='결제실패'?'0원':won(canCxl)}</td></tr></table>
+ <h2>처리 이력</h2><table class="ls"><tr><th>거래 구분</th><th class="L">PG 정보</th><th class="R">PG 결제</th><th class="R">포인트</th><th class="R">쿠폰</th><th>결제 상태</th><th>처리자</th><th>처리 일시</th></tr>
+ ${p.tx.map(t=>`<tr><td class="C">${t[0]}</td><td>${t[1]}</td><td class="R">${t[2]==null?'-':num(t[2])}</td><td class="R">${t[3]==null?'-':num(t[3])}</td><td class="R">${t[4]==null?'-':num(t[4])}</td><td class="C">${t[5]}</td><td class="C">${t[6]}</td><td class="C">${t[7]}</td></tr>`).join('')}</table>
+ <h2>담당자 정보</h2><table class="kv"><tr><th>담당자명</th><td>김민수</td><th>담당자 ID</th><td>kms1234</td></tr></table>
+ ${note('m','상세 순서 (12/1 회의)','기본 정보(계약 번호 · 주문 번호 · 결제 번호) → 가맹점 정보 → 상품 정보 → 결제 금액 → 처리 이력 순')}
+ ${note('m','[반영 재요청]','결제는 됐는데 주문이 생성되지 않은 건(반영실패)만 켬. 재요청도 실패하면 다시 반영실패가 되고, 반복해서 재요청할 수 있음. 데모에서는 3초 뒤 반영완료로 바뀜')}
+ ${note('t','이동 버튼 형태','[가맹점 기준 정보 이동] · [PG 기준 정보 이동] 버튼 형태(버튼형 / 링크형)는 CX팀 주간 일괄 요청에 포함')}
+ <div class="foot"><button class="btn big" onclick="go('pay')">목록</button><div class="btns"><button class="btn big" ${['반영실패','반영대기'].includes(p.refl)?'':'disabled'} onclick="payReflect('${p.no}')">반영 재요청</button><button class="btn p big" ${['결제완료','부분취소'].includes(p.st)?'':'disabled'} onclick="cancelPop('${p.no}')">결제 취소</button></div></div>`;
+ return h;};
+function payReflect(no){const p=payOf(no);
+ const run=()=>{p.refl='반영대기';p.hist.push(['BSS 반영 재요청','반영 재요청',ME,now()]);render();toast('반영을 다시 요청했습니다. 결과를 받으면 상태가 바뀝니다');
+  setTimeout(()=>{if(p.refl!=='반영대기')return;p.refl='반영완료';p.failMsg='';p.tx.push(['BSS 반영','주문 생성 완료 (반영 재요청)',null,null,null,'완료','SYSTEM',now()]);p.hist.push(['BSS 반영 상태','반영실패 → 반영완료','시스템',now()]);if(S.m==='pay'&&S.id===no)render();toast('BSS 주문 반영이 완료되었습니다');},3000);};
+ if(p.refl==='반영대기')return confirmBox('다시 요청하시겠습니까?','이미 반영 재요청 중인 건입니다.',run,'확인');
+ confirmBox('반영 재요청하시겠습니까?','BSS에 주문 생성을 다시 요청합니다.',run,'확인');}
+function payUnmask(no){confirmBox('회원 정보 마스킹 해제','본인 인증 후 회원 정보를 조회합니다. 해제 이력은 변경 이력에 남습니다.',()=>{const p=payOf(no);p.masked=false;p.hist.push(['회원 정보 마스킹 해제','인증 후 회원 정보 조회',ME,now()]);render();},'인증 후 해제');}
+function cancelPop(no){const p=payOf(no),can=p.amt-p.cxl;
+ openPop(`<div style="display:flex;align-items:flex-start"><div class="pop" style="width:880px"><div class="ph1">결제 취소 <span class="x" onclick="closePop()">×</span></div>
+ <h2>취소 대상</h2><table class="kv">
+ <tr><th>결제 번호</th><td>${p.no}</td><th>PG사 · MID</th><td>${p.pg} / ${p.mid}</td></tr>
+ <tr><th>결제 수단</th><td>${p.pm}</td><th>승인 번호</th><td>${p.apr}</td></tr>
+ <tr><th>계약 번호</th><td>${p.ctr}</td><th>주문 번호</th><td>${p.ord}</td></tr>
+ <tr><th>상품명</th><td colspan="3">${p.prod}</td></tr>
+ <tr><th>결제 일시</th><td>${p.dt}</td><th>상품 금액</th><td>${won(p.amt)}</td></tr>
+ <tr><th>PG 취소 가능 금액</th><td>${won(can)}</td><th>쿠폰 · 포인트 복원</th><td>${won(p.coupon)} · ${won(p.point)} <span class="g">(전체 취소 시)</span></td></tr></table>
+ <h2>취소 정보</h2><table class="kv">
+ <tr><th>취소 유형<span class="req">*</span></th><td><label class="rdo"><input type="radio" name="c_t" value="전체" checked onchange="$('c_amtRow').style.display='none'">전체 취소</label><label class="rdo"><input type="radio" name="c_t" value="부분" onchange="$('c_amtRow').style.display=''">부분 취소</label></td></tr>
+ <tr id="c_amtRow" style="display:none"><th>취소 금액<span class="req">*</span></th><td><input type="text" id="c_amt" style="width:240px" placeholder="금액을 입력해주세요"><div class="help">취소 가능 금액 ${won(can)}을 초과할 수 없습니다.</div></td></tr>
+ <tr><th>취소 사유<span class="req">*</span></th><td>${['고객 요청','중복 결제','상품 문제','기타'].map((x,i)=>`<label class="rdo"><input type="radio" name="c_r" value="${x}" ${i?'':'checked'}>${x}</label>`).join('')}</td></tr>
+ <tr><th>상세 사유</th><td><textarea id="c_memo" placeholder="상세사유를 입력해주세요"></textarea></td></tr></table>
+ <div class="pf"><button class="btn big" onclick="closePop()">닫기</button><button class="btn p big" onclick="cancelDo('${p.no}')">취소 요청</button></div></div>
+ <div class="popnotes">${note('t','부분 취소 범위','부분 취소 여부는 하드 / 소프트 번들에 따라 달라짐. 채널은 소프트 번들 기준으로 봄(별도 논의). 부분 취소 시 쿠폰 · 포인트 복원 기준도 미정')}${note('m','취소 단위 (12/1 회의)','취소는 계약(결제 번호) 단위로 개별 처리. 번들 전체를 한 번에 부분 취소하는 기능은 없음. 같은 주문의 다른 계약은 그대로 유지')}${note('t','결과 미확인','PG 응답이 없을 때 처리는 협의 필요')}</div></div>`);}
+function cancelDo(no){const p=payOf(no),can=p.amt-p.cxl,t=radio('c_t');let a=can;
+ if(t==='부분'){a=Number(v('c_amt').replace(/,/g,''));if(!a)return warn('필수 입력 확인','취소 금액을 입력하세요.');if(a>can)return warn('','취소 가능 금액을 초과할 수 없습니다.');}
+ confirmBox('결제를 취소하시겠습니까?','결제 취소를 진행하면 취소 금액과 거래 상태가 변경됩니다.',()=>{p.cxl+=a;p.st=p.cxl>=p.amt?'취소완료':'부분취소';p.tx.push(['승인 취소',(p.st==='취소완료'?'전체':'부분')+' 취소 · '+radio('c_r'),-a,null,null,'완료',ME,now()]);
+  p.hist.push(['승인취소 요청',(t==='부분'?'부분':'전체')+' 승인취소 요청',ME,now()]);p.hist.push(['승인취소 결과','PG '+(t==='부분'?'부분':'전체')+' 승인취소 완료','시스템',now()]);closePop();render();toast('결제가 취소되었습니다');},'결제 취소');}
+
+/* ================= 4. 거래 내역 대사 관리 ================= */
+let recSel=[],recF={owner:''};
+VIEWS.rec.list=()=>{const rows=REC.filter(r=>!recF.owner||r.owner===recF.owner);
+ return head(['홈','결제 관리','거래 내역 대사 관리'],'거래 내역 대사 관리')+
+ note('m','메뉴 목적 (12/1 회의)','PG사와 직접 계약 · 정산하는 운영사(TDS는 PS&M, 멤버십은 MN서비스 등)가 쓰는 화면. 채널의 결제 이력과 PG사 데이터를 대조해 PG사에서 받을 금액이 맞는지 확인함')+
+ note('t','BSS 통합 관리','BSS에서도 같은 관리가 필요할 수 있어 통합 관리 가능 여부를 BSS가 검토 중. 개발 리뷰에서는 목적과 대상 위주로 간략히 설명')+`
+ <div class="search"><div class="rows"><div class="fields">
+  <div class="fi">대사월 <input type="text" style="width:120px" value="2026.11"></div>
+  <div class="fi">PG사 <select><option>전체</option>${[...new Set(REC.map(r=>r.pg))].map(x=>`<option>${x}</option>`).join('')}</select></div>
+  <div class="fi">계약 주체 <select id="r_ow"><option value="">전체</option>${[...new Set(REC.map(r=>r.owner))].map(x=>`<option ${recF.owner===x?'selected':''}>${x}</option>`).join('')}</select></div>
+  <div class="fi">입금 내역 수집 <select><option>전체</option><option>API 자동 수신</option><option>엑셀 업로드</option></select></div>
+  <div class="fi">처리 상태 <select><option>전체</option><option>처리필요</option><option>미수신</option><option>처리완료</option></select></div></div>
+  <div class="fields"><div class="fi">검색어 <select><option>MID</option></select><input type="text" style="width:260px" placeholder="검색어를 입력하세요"></div></div></div>
+  <div class="btns"><button class="btn" onclick="recF={owner:''};render()">초기화</button><button class="btn p" onclick="recF={owner:v('r_ow')};render()">조회</button></div></div>
+ ${note('t','대사월 컴포넌트','BSS 가이드에 월만 고르는 컴포넌트가 없음. 월 선택 캘린더 제공 여부를 BSS에 문의')}
+ <h2>조회 결과 <span class="cnt">총 <em>${rows.length}</em>건</span><span class="r"><button class="btn" onclick="recExcel()">엑셀 다운로드</button></span></h2>
+ <table class="ls"><tr><th></th><th>대사월</th><th>PG사</th><th>계약 주체</th><th>MID</th><th class="R">입금 예정 금액</th><th class="R">PG 입금 금액</th><th class="R">차이</th><th>처리 상태</th><th>최근 처리 일시</th></tr>
+ ${rows.map(r=>{const k=recCalc(r);return `<tr class="click" onclick="if(event.target.closest('input'))return;go('rec','detail','${r.id}',{tab:'a'})"><td class="C"><input type="checkbox" ${recSel.includes(r.id)?'checked':''} onchange="recSel=this.checked?recSel.concat('${r.id}'):recSel.filter(x=>x!=='${r.id}')"></td><td class="C">${r.month}</td><td class="C">${r.pg}</td><td class="C">${r.owner}</td><td class="C">${r.mids.length}개</td><td class="R">${won(k.exp)}</td><td class="R">${won(k.got)}</td><td class="R">${sgn(k.diff)}</td><td class="C">${bd(k.proc)}</td><td class="C">${r.upd}</td></tr>`}).join('')}</table>
+ <div class="pg"><span>&lt;</span><span class="on">1</span><span>&gt;</span></div>
+ ${note('m','계약 주체 컬럼 (12/1 회의)','계약 주체마다 입금 계좌가 달라 PG사와 MID 사이에 계약 주체 컬럼을 넣고, 행을 대사월 × PG사 × 계약 주체로 나눔(KG이니시스는 에스케이텔레콤 · PS&M 2행). MID는 개수로 묶어 둠. 계약 주체로 검색할 수 있어 권한별로 나눠 보기에도 씀')}
+ ${note('m','목록 엑셀 다운로드','행별 버튼 대신 체크 박스로 고르고 [엑셀 다운로드]로 받음(11/27 리뷰)')}
+ ${note('t','선택 없을 때 · 여러 행','선택한 행이 없을 때와 여러 행을 고를 때 파일 구성 미정. 이 목업은 Alert로 막음')}`;};
+function recExcel(){if(!recSel.length)return warn('','다운로드할 행을 선택하세요.');toast(`선택한 ${recSel.length}건을 엑셀로 다운로드합니다`);}
+VIEWS.rec.detail=()=>{const r=recOf(S.id),k=recCalc(r),A=S.tab!=='d',done=r.conf==='확정';
+ const rows=r.mids,show=rows.slice(0,5);
+ let h=head(['홈','결제 관리','거래 내역 대사 관리','거래 내역 상세'],'거래 내역 상세')+
+ `<div class="tabs"><span class="${A?'on':''}" onclick="S.tab='a';render()">승인대사</span><span class="${!A?'on':''}" onclick="S.tab='d';render()">입금대사</span></div>
+ <h2>기본 정보</h2><table class="kv">
+ <tr><th>대사 월</th><td>${r.month}</td><th>PG사</th><td>${r.pg}</td></tr>
+ <tr><th>계약 주체</th><td>${r.owner}</td><th>대상 MID 수</th><td>${r.mids.length}개</td></tr>
+ <tr><th>입금 내역 수신</th><td>${r.recv}</td><th>정산 확정 기준</th><td>${r.basis}</td></tr>
+ <tr><th>승인대사</th><td>${bd(k.aRes)}</td><th>입금대사</th><td>${bd(k.dRes)}</td></tr>
+ <tr><th>입금 예정 금액</th><td colspan="3">${won(k.exp)}</td></tr></table>
+ <h2>MID별 ${A?'승인':'입금'}대사 <span class="cnt">총 <em>${rows.length}</em>건</span><span class="r">${rows.length>5?`<button class="btn" onclick="recAllPop('${r.id}','${A?'a':'d'}',1)">전체 보기</button>`:''}${A?'':`<button class="btn p" ${done?'disabled':''} onclick="uploadPop('${r.id}')">엑셀 업로드</button>`}</span></h2>
+ <table class="ls"><tr><th class="L">가맹점명</th><th>MID</th><th>대사 방식</th><th class="R">건수</th><th class="R">기준 금액</th><th class="R">${A?'PG 승인 금액':'PG 입금 금액'}</th><th class="R">차이</th><th>상태</th><th>처리 일시</th><th>처리자</th><th>관리</th></tr>
+ ${show.map((m,i)=>{const pgv=A?m.aPg:m.dPg,st=A?m.aSt:m.dSt;return `<tr><td>${m.name}</td><td class="C">${m.mid}</td><td class="C">${A?m.way:(r.recv==='엑셀 업로드'?'엑셀 업로드':m.way)}</td><td class="R">${m.cnt}</td><td class="R">${num(m.amt)}</td><td class="R">${pgv==null?'-':num(pgv)}</td><td class="R">${pgv==null?'-':sgn(pgv-m.amt)}</td><td class="C">${bd(st)}</td><td class="C">${A?m.aAt:m.dAt}</td><td class="C">${A?m.aBy:m.dBy}</td><td class="C"><button class="btn s" ${done||st==='미수신'||st==='반영 대기'?'disabled':''} onclick="statusPop('${r.id}',${i},'${A?'a':'d'}')">상태 변경</button></td></tr>`}).join('')}</table>
+ ${rows.length>5?`<div class="g" style="margin-top:8px">5건까지 보여 줍니다. 나머지 ${num(rows.length-5)}건은 [전체 보기]로 확인하세요.</div>`:''}
+ ${note('m','상세 다운로드 삭제 (12/1 회의)','다른 운영사의 MID 정보가 함께 내려받아질 수 있어 상세의 엑셀 다운로드는 승인대사 · 입금대사 모두 뺌. 입금대사는 엑셀 업로드만 둠')}
+ ${note('m','5행 + 전체 보기','건수가 많아 표는 5행만 보여 주고, [전체 보기]를 누르면 팝업에서 10건씩 조회')}
+ ${!A?note('t','입금 내역 수신','입금 내역을 API로 받을 수 있는지(타사 계좌 입금 내역) 개발 확인 필요. 못 받으면 운영사가 엑셀로 업로드. MID가 다른 데이터를 파일 하나로 올리는 구조라 개발량 협의 필요'):''}
+ ${note('t','상태값 미노출','위클리 「상태값은 노출하지 않음」이 어느 상태를 말하는지 불분명. 이 목업은 현행대로 둠')}
+ <h2>변경 이력</h2><table class="ls"><tr><th>일시</th><th>처리자</th><th>처리 구분</th><th>대사 구분</th><th class="L">변경 내역</th></tr>${r.hist.slice().reverse().map(x=>`<tr><td class="C">${x[0]}</td><td class="C">${x[1]}</td><td class="C">${x[2]}</td><td class="C">${x[3]}</td><td>${x[4]}</td></tr>`).join('')}</table>
+ <div class="foot"><button class="btn big" onclick="go('rec')">목록</button></div>`;
+ return h;};
+function statusPop(id,i,t){const r=recOf(id),m=r.mids[i],cur=t==='a'?m.aSt:m.dSt;
+ openPop(`<div style="display:flex;align-items:flex-start"><div class="pop" style="width:760px"><div class="ph1">대사 상태 변경 <span class="x" onclick="closePop()">×</span></div>
+ <h2>대사 정보</h2><table class="kv"><tr><th>MID</th><td>${m.name} · ${m.mid}</td></tr><tr><th>대사 구분</th><td>${t==='a'?'승인대사':'입금대사'}</td></tr><tr><th>현재 상태</th><td>${bd(cur)}</td></tr></table>
+ <h2>변경 정보</h2><table class="kv"><tr><th>변경 상태<span class="req">*</span></th><td><label class="rdo"><input type="radio" name="st_v" value="Pass" ${cur==='Fail'?'checked':''}>Pass</label><label class="rdo"><input type="radio" name="st_v" value="Fail" ${cur==='Pass'?'checked':''}>Fail</label></td></tr>
+ <tr><th>사유<span class="req">*</span></th><td><input type="text" id="st_r" placeholder="사유를 입력하세요"></td></tr></table>
+ <div class="pf"><button class="btn big" onclick="closePop()">취소</button><button class="btn p big" onclick="statusSave('${id}',${i},'${t}')">저장</button></div></div>
+ <div class="popnotes">${note('t','기능 목적 · 상태 값','대사 상태 변경 기능의 목적, 상태 값 목록(미수신 · 확인대기 · Pass · Fail)은 협의 필요')}${note('p','같은 상태 저장','현재 상태와 같은 값을 고르면 저장을 막음')}</div></div>`);}
+function statusSave(id,i,t){const r=recOf(id),m=r.mids[i],nv=radio('st_v'),rs=v('st_r'),cur=t==='a'?m.aSt:m.dSt;if(!nv||!rs)return warn('필수 입력 확인','필수 입력 또는 선택 항목을 확인하세요.');if(nv===cur)return warn('','현재 상태와 같은 상태입니다.');
+ if(t==='a'){m.aSt=nv;m.aAt=now();m.aBy=ME;}else{m.dSt=nv;m.dAt=now();m.dBy=ME;}r.upd=now();r.hist.push([now(),ME,'상태 변경',t==='a'?'승인대사':'입금대사',`${m.name} ${cur} → ${nv} · ${rs}`]);closePop();render();toast('대사 상태를 변경했습니다');}
+function uploadPop(id){const r=recOf(id);
+ openPop(`<div style="display:flex;align-items:flex-start"><div class="pop" style="width:720px"><div class="ph1">엑셀 업로드 <span class="x" onclick="closePop()">×</span></div>
+ <h2>기본 정보</h2><table class="kv"><tr><th>대사 월</th><td>${r.month}</td></tr><tr><th>PG사</th><td>${r.pg} · 대상 MID ${r.mids.length}개</td></tr>
+ <tr><th>엑셀 업로드<span class="req">*</span></th><td><div style="display:flex;gap:8px"><input type="text" id="u_f" placeholder="파일을 업로드하세요" readonly><button class="btn" onclick="$('u_f').value='${r.pg.replace(/\s/g,'')}_입금내역_${r.month.replace('.','')}.xlsx'">파일 선택</button></div><div class="help">업로드 양식 다운로드 · xlsx</div></td></tr></table>
+ <div class="pf"><button class="btn big" onclick="closePop()">취소</button><button class="btn p big" onclick="uploadDo('${id}')">업로드</button></div></div>
+ <div class="popnotes">${note('m','배치 반영 (11/27 리뷰)','API 수신을 지원하지 않는 PG사 대비 기능. 업로드는 요청 후 배치로 반영(즉시 반영 아님). 양식 · 필수값 검증, 업로드 양식 다운로드 제공')}${note('t','오류 허용 기준','1건이라도 반려 / 10건 이상 반려, 배치 주기와 반영 소요 시간 미정')}${note('p','데모 동작','업로드하면 3초 동안 「반영 대기」로 보였다가 입금 금액이 채워짐(배치 반영 흉내)')}</div></div>`);}
+function uploadDo(id){const r=recOf(id);if(!v('u_f'))return warn('필수 입력 확인','파일을 선택하세요.');
+ const run=()=>{r.mids.forEach(m=>{m.dSt='반영 대기';});r.hist.push([now(),ME,'엑셀 업로드','입금대사',v('u_f')+' 업로드 요청']);closePop();render();toast('업로드를 요청했습니다. 배치 반영 후 화면에 반영됩니다');
+  setTimeout(()=>{r.mids.forEach((m,i)=>{m.dPg=i===r.mids.length-1?m.amt-1000:m.amt;m.dSt=m.dPg===m.amt?'Pass':'Fail';m.dAt=now();m.dBy='SYSTEM';});r.upd=now();r.hist.push([now(),'SYSTEM','배치 반영','입금대사','업로드 파일 반영 후 자동 대사']);if(S.m==='rec')render();toast('입금 내역이 반영되었습니다');},3000);};
+ if(r.mids.some(m=>m.dPg!=null))return confirmBox('업로드한 내용으로 바꾸시겠습니까?','이미 입금 내역이 있는 MID가 있습니다.',run,'변경');run();}
+function recAllPop(id,t,page){const r=recOf(id),A=t==='a',rows=r.mids,PS=10,total=Math.ceil(rows.length/PS);page=Math.min(Math.max(1,page),total);
+ const g0=Math.floor((page-1)/10)*10+1,g1=Math.min(g0+9,total);
+ const nav=(p,label,dis)=>`<button class="btn s" ${dis?'disabled':''} onclick="recAllPop('${id}','${t}',${p})">${label}</button>`;
+ const pager=`<div class="pg" style="gap:6px">${nav(1,'«',page===1)}${nav(page-1,'‹',page===1)}${Array.from({length:g1-g0+1},(_,k)=>g0+k).map(p=>p===page?`<span class="on">${p}</span>`:`<span style="width:24px;text-align:center;cursor:pointer" onclick="recAllPop('${id}','${t}',${p})">${p}</span>`).join('')}${nav(page+1,'›',page===total)}${nav(total,'»',page===total)}</div>`;
+ const slice=rows.slice((page-1)*PS,page*PS);
+ openPop(`<div style="display:flex;flex-direction:column;width:1400px"><div class="pop" style="width:1400px">
+ <div class="ph1">MID별 ${A?'승인':'입금'}대사 전체 보기 <span class="x" onclick="closePop()">×</span></div>
+ <div style="display:flex;align-items:center;justify-content:space-between;margin:14px 0 10px"><div class="cnt">${r.month} · ${r.pg} · ${r.owner} · 총 <em>${num(rows.length)}</em>건 <span class="g">(${page} / ${total} 페이지)</span></div></div>
+ <table class="ls"><tr><th style="width:60px">No.</th><th class="L">가맹점명</th><th>MID</th><th>대사 방식</th><th class="R">건수</th><th class="R">기준 금액</th><th class="R">${A?'PG 승인 금액':'PG 입금 금액'}</th><th class="R">차이</th><th>상태</th><th>처리 일시</th><th>처리자</th></tr>
+ ${slice.map((m,k)=>{const pgv=A?m.aPg:m.dPg,st=A?m.aSt:m.dSt;return `<tr><td class="C">${(page-1)*PS+k+1}</td><td>${m.name}</td><td class="C">${m.mid}</td><td class="C">${A?m.way:(r.recv==='엑셀 업로드'?'엑셀 업로드':m.way)}</td><td class="R">${m.cnt}</td><td class="R">${num(m.amt)}</td><td class="R">${pgv==null?'-':num(pgv)}</td><td class="R">${pgv==null?'-':sgn(pgv-m.amt)}</td><td class="C">${bd(st)}</td><td class="C">${A?m.aAt:m.dAt}</td><td class="C">${A?m.aBy:m.dBy}</td></tr>`}).join('')}</table>
+ ${pager}
+ <div class="pf"><button class="btn p big" onclick="closePop()">닫기</button></div></div>
+ <div class="popnotes" style="width:auto;margin:12px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:10px">${note('m','전체 보기 팝업','상세 표는 5행만 보여 주고 전체는 이 팝업에서 10건씩 조회. 조회 전용이라 [상태 변경]은 두지 않음')}${note('m','다운로드 없음 (12/1 회의)','상세와 같은 이유로 팝업에도 엑셀 다운로드를 두지 않음')}${note('t','상태 필터','300건 중 Fail만 골라 보려면 상태 필터가 필요할 수 있음')}</div></div>`);}
+
+/* ================= 5. PG 수수료 조회 ================= */
+let feeF='';
+VIEWS.fee.list=()=>{const rows=FEE.filter(f=>!feeF||f.st===feeF);
+ return head(['홈','결제 관리','PG 수수료 조회'],'PG 수수료 조회')+
+ note('m','메뉴 목적 (12/1 회의)','PG사는 보통 수수료를 뺀 금액을 입금함. 채널 결제 이력으로 계산한 예상 수수료와 PG사 수수료를 비교해 수수료가 맞게 빠졌는지 확인하는 화면. 리뷰에서는 목적 위주로 간략히 설명')+`
+ <div class="search"><div class="rows"><div class="fields">
+  <div class="fi">정산 월 <select><option>2026.10</option><option>2026.09</option></select></div>
+  <div class="fi">PG사 <select><option>전체</option>${[...new Set(FEE.map(f=>f.pg))].map(x=>`<option>${x}</option>`).join('')}</select></div>
+  <div class="fi">계약 주체 <select><option>전체</option>${[...new Set(FEE.map(f=>f.owner))].map(x=>`<option>${x}</option>`).join('')}</select></div>
+  <div class="fi">결제 수단 <select><option>전체</option></select></div>
+  <div class="fi">검증 상태 <select id="e_st"><option value="">전체</option>${['정상','차이발생','확인필요'].map(x=>`<option ${feeF===x?'selected':''}>${x}</option>`).join('')}</select></div></div></div>
+  <div class="btns"><button class="btn" onclick="feeF='';render()">초기화</button><button class="btn p" onclick="feeF=v('e_st');render()">조회</button></div></div>
+ <h2>조회 결과 <span class="cnt">총 <em>${rows.length}</em>건</span><span class="r"><button class="btn" onclick="toast('조회 결과 요약을 엑셀로 다운로드합니다')">엑셀 다운로드</button></span></h2>
+ <table class="ls"><tr><th>PG사</th><th>계약 주체</th><th class="L">가맹점명</th><th>MID</th><th>결제 수단</th><th class="R">거래 건수</th><th class="R">거래 금액</th><th>수수료(VAT)</th><th class="R">예상 수수료</th><th class="R">PG 수수료</th><th class="R">차액</th><th>검증 상태</th></tr>
+ ${rows.map(f=>`<tr class="click" onclick="go('fee','detail','${f.id}')"><td class="C">${f.pg}</td><td class="C">${f.owner}</td><td>${f.name}</td><td class="C">${f.mid}</td><td class="C">${f.pm}</td><td class="R">${f.cnt}</td><td class="R">${won(f.amt)}</td><td class="C">${f.rate}</td><td class="R">${f.exp==null?'미수신':won(f.exp)}</td><td class="R">${f.pgf==null?'미수신':won(f.pgf)}</td><td class="R">${f.exp==null?'-':sgn(f.pgf-f.exp)}</td><td class="C">${bd(f.st)}</td></tr>`).join('')}</table>
+ <div class="pg"><span>&lt;</span><span class="on">1</span><span>&gt;</span></div>
+ ${note('p','행 단위 정리','가맹점 기준 정보가 MID 기준으로 바뀌어 1행 = 정산 월 × MID × 결제 수단. 계약 번호 컬럼은 빼고 계약 주체를 둠')}
+ ${note('m','다운로드 정리 (11/30 위클리)','행별 로우 데이터 다운로드는 빼고, 목록 [엑셀 다운로드]는 조회 결과 요약만 받음')}`;};
+VIEWS.fee.detail=()=>{const f=FEE.find(x=>x.id===S.id);const mer=merOf(f.mid);
+ return head(['홈','결제 관리','PG 수수료 조회','PG 수수료 상세'],'PG 수수료 상세')+`
+ <h2>기본 정보</h2><table class="kv">
+ <tr><th>정산 월</th><td>${f.month}</td><th>PG사 · MID</th><td>${f.pg} · ${f.mid}</td></tr>
+ <tr><th>가맹점명</th><td>${f.name}</td><th>계약 주체</th><td>${f.owner}</td></tr>
+ <tr><th>결제 수단</th><td>${f.pm}</td><th>정산 주체</th><td>${mer?.settle||'-'}</td></tr>
+ <tr><th>계약 요율</th><td>${f.rate}</td><th>검증 상태</th><td>${bd(f.st)}</td></tr></table>
+ <h2>수수료 집계</h2><table class="ls"><tr><th>항목</th><th class="R">예상</th><th class="R">PG 청구</th><th class="R">차이</th></tr>
+ <tr><td class="C">거래 건수</td><td class="R">${f.cnt}</td><td class="R">${f.pgf==null?'미수신':f.cnt}</td><td class="R">${f.pgf==null?'-':0}</td></tr>
+ <tr><td class="C">거래 금액</td><td class="R">${num(f.amt)}</td><td class="R">${f.pgf==null?'미수신':num(f.amt)}</td><td class="R">${f.pgf==null?'-':0}</td></tr>
+ <tr><td class="C">수수료</td><td class="R">${f.exp==null?'-':num(f.exp)}</td><td class="R">${f.pgf==null?'미수신':num(f.pgf)}</td><td class="R">${f.pgf==null?'-':sgn(f.pgf-f.exp)}</td></tr></table>
+ <h2>계약 수수료 이력 <span class="cnt">총 <em>2</em>건</span></h2><table class="ls"><tr><th>적용 대상</th><th>기준값</th><th>적용 시작일</th><th>상태</th><th>정산 월 적용 여부</th></tr>
+ <tr><td class="C">${f.mid} · ${f.pm}</td><td class="C">${f.rate}</td><td class="C">2026.01.01</td><td class="C">${bd('적용중')}</td><td class="C">Y</td></tr>
+ <tr><td class="C">${f.mid} · ${f.pm}</td><td class="C">${(parseFloat(f.rate)+0.3).toFixed(2)}% (VAT 포함)</td><td class="C">2025.07.01</td><td class="C">${bd('종료')}</td><td class="C">N</td></tr></table>
+ ${note('t','정산 월 중간 요율 변경','요율 적용 기간이 정산 월과 하루라도 겹치면 두 요율 모두 Y로 보임. 계산 기준(거래일별 / 월말 요율 하나) 미정')}
+ ${note('m','상세 엑셀 다운로드 (11/30 위클리)','로우 데이터가 아니라 요약(수수료 집계 · 계약 수수료 이력) 형태로 제공')}
+ <div class="foot"><button class="btn big" onclick="go('fee')">목록</button><div class="btns"><button class="btn big" onclick="goMer('${f.mid}')">가맹점 기준 정보 이동</button><button class="btn p big" onclick="toast('수수료 집계 · 계약 수수료 이력을 엑셀로 다운로드합니다')">엑셀 다운로드</button></div></div>`;};
+
+{const h=decodeURIComponent(location.hash.slice(1)).split("/");if(VIEWS[h[0]])S=Object.assign(S,{m:h[0],p:h[1]||"list",id:h[2]||null,tab:h[3]||"info"});}
+render();
+</script>
+</body></html>

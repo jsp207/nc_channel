@@ -46,12 +46,13 @@ export const MENU = [
     // 주문 정책은 메뉴에서 빼고 히스토리 > 주문 > 정책으로 옮겼다
   ] },
   { label: '결제관리', items: [
-    // v0.2.3: 계약 · 결제수단을 PG 관리에서 먼저 등록하므로 PG 관리를 맨 위에 둔다
-    { label: 'PG 관리', icon: 'pg', href: 'payment-pg5.html' },
-    { label: '결제수단 기준정보 관리', icon: 'card', href: 'payment-method5.html' },
-    { label: '결제 이력 관리', icon: 'history', href: 'payment-history5.html' },
-    { label: '결제 거래내역 대사관리', icon: 'reconcile', href: 'payment-recon5.html' },
-    { label: 'PG 수수료 조회', icon: 'fee', href: 'payment-fee5.html' },
+    // v0.4: PG 관리 → PG 기준정보관리로 메뉴명 변경. PG사 · 제공 결제 수단을 먼저 등록하므로 맨 위에 둔다
+    { label: 'PG 기준정보관리', icon: 'pg', href: 'payment-pg6.html' },
+    // v0.4: 결제수단 기준정보 관리 → 가맹점 기준정보관리로 메뉴명 변경 (1행 = 가맹점 MID, ref v6 · 12/1 회의)
+    { label: '가맹점 기준정보관리', icon: 'card', href: 'payment-mer6.html' },
+    { label: '결제 이력 관리', icon: 'history', href: 'payment-history6.html' },
+    { label: '결제 거래내역 대사관리', icon: 'reconcile', href: 'payment-recon6.html' },
+    { label: 'PG 수수료 조회', icon: 'fee', href: 'payment-fee6.html' },
     // 결제 정책서는 메뉴에서 빼고 히스토리 > 결제 > 정책으로 옮겼다
   ] },
 ];

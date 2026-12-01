@@ -36,7 +36,7 @@ export const TABS: { key: Tab; label: string; group: string }[] = [
 export const LEGACY_MENUS: Record<Tab, string[]> = {
   prod: ['번들 관리'],
   order: ['주문 코너 그룹 관리'],
-  pay: [],
+  pay: ['결제수단 기준정보 관리', 'PG 관리'], // v0.4에서 메뉴명 변경(가맹점 기준정보관리 · PG 기준정보관리). v0.2.3 이전 화면은 예전 메뉴명으로 남긴다
   common: [],
 };
 
@@ -93,6 +93,10 @@ export const SCREENS: Screen[] = [
   { menu: '주문 코너 그룹 관리', ver: '0.2.2', screen: '목록·등록', file: 'order-corner-group-v22.html', date: '2026-11-04' },
 
   // ── 결제 ──────────────────────────────────────────
+  { menu: '가맹점 기준정보관리', ver: '0.4', screen: '목록', file: 'payment-mer6.html', date: '2026-12-01', note: '결제수단 기준정보 관리에서 메뉴명 변경, 1행 = 가맹점(MID) (ref v6)' },
+  { menu: '가맹점 기준정보관리', ver: '0.4', screen: '상세', file: 'payment-mer6-detail.html', date: '2026-12-01', note: '상세 정보 · 변경 이력 탭, 기본 정보에 계약번호 추가, 허용 상품 · 결제 수단 영역, 인증 정보 제외' },
+  { menu: '가맹점 기준정보관리', ver: '0.4', screen: '등록·수정', file: 'payment-mer6-form.html', date: '2026-12-01', note: '허용 상품 LV2 · LV3 셀렉트 추가, 프로모션 등록 팝업' },
+
   { menu: '결제수단 기준정보 관리', ver: '0.2.3', screen: '목록', file: 'payment-method5.html', date: '2026-11-21' },
   { menu: '결제수단 기준정보 관리', ver: '0.2.3', screen: '상세', file: 'payment-method5-detail.html', date: '2026-11-21' },
   { menu: '결제수단 기준정보 관리', ver: '0.2.2', screen: '목록', file: 'payment-method4.html', date: '2026-11-03' },
@@ -109,6 +113,8 @@ export const SCREENS: Screen[] = [
   { menu: '결제수단 기준정보 관리', ver: '0.1', screen: '가맹점 상품', file: 'payment-merchant-product.html', date: '2026-10-04' },
   { menu: '결제수단 기준정보 관리', ver: '0.1', screen: '노출 우선순위', file: 'payment-exposure.html', date: '2026-10-04' },
 
+  { menu: '결제 이력 관리', ver: '0.4', screen: '목록', file: 'payment-history6.html', date: '2026-12-01', note: '가맹점(MID) 데이터 연결, 계약번호 칸을 계약 주체로 변경' },
+  { menu: '결제 이력 관리', ver: '0.4', screen: '상세', file: 'payment-history6-detail.html', date: '2026-12-01' },
   { menu: '결제 이력 관리', ver: '0.2.3', screen: '목록', file: 'payment-history5.html', date: '2026-11-21' },
   { menu: '결제 이력 관리', ver: '0.2.3', screen: '상세', file: 'payment-history5-detail.html', date: '2026-11-21' },
   { menu: '결제 이력 관리', ver: '0.2.2', screen: '목록', file: 'payment-history4.html', date: '2026-11-03' },
@@ -118,6 +124,8 @@ export const SCREENS: Screen[] = [
   { menu: '결제 이력 관리', ver: '0.2', screen: '목록', file: 'payment-history2.html', date: '2026-10-13' },
   { menu: '결제 이력 관리', ver: '0.1', screen: '목록', file: 'payment-history.html', date: '2026-10-04' },
 
+  { menu: '결제 거래내역 대사관리', ver: '0.4', screen: '목록', file: 'payment-recon6.html', date: '2026-12-01', note: '가맹점(MID) 데이터 연결, 계약번호 칸을 계약 주체로 변경' },
+  { menu: '결제 거래내역 대사관리', ver: '0.4', screen: '상세', file: 'payment-recon6-detail.html', date: '2026-12-01' },
   { menu: '결제 거래내역 대사관리', ver: '0.2.3', screen: '목록', file: 'payment-recon5.html', date: '2026-11-21' },
   { menu: '결제 거래내역 대사관리', ver: '0.2.3', screen: '상세', file: 'payment-recon5-detail.html', date: '2026-11-23' },
   { menu: '결제 거래내역 대사관리', ver: '0.2.2', screen: '승인대사·입금대사', file: 'payment-recon4.html', date: '2026-11-03' },
@@ -125,11 +133,17 @@ export const SCREENS: Screen[] = [
   { menu: '결제 거래내역 대사관리', ver: '0.2.1', screen: '상세', file: 'payment-recon3-detail.html', date: '2026-11-03' },
   { menu: '결제 거래내역 대사관리', ver: '0.2', screen: '수수료·정산 대사', file: 'payment-reconciliation2.html', date: '2026-10-13' },
 
+  { menu: 'PG 수수료 조회', ver: '0.4', screen: '목록', file: 'payment-fee6.html', date: '2026-12-01', note: '가맹점(MID) 데이터 연결, 계약번호 칸을 계약 주체로 변경' },
+  { menu: 'PG 수수료 조회', ver: '0.4', screen: '상세', file: 'payment-fee6-detail.html', date: '2026-12-01' },
   { menu: 'PG 수수료 조회', ver: '0.2.3', screen: '목록', file: 'payment-fee5.html', date: '2026-11-21' },
   { menu: 'PG 수수료 조회', ver: '0.2.3', screen: '상세', file: 'payment-fee5-detail.html', date: '2026-11-21' },
   { menu: 'PG 수수료 조회', ver: '0.2.2', screen: '목록', file: 'payment-fee4.html', date: '2026-11-03' },
   { menu: 'PG 수수료 조회', ver: '0.2.2', screen: '상세', file: 'payment-fee4-detail.html', date: '2026-11-09' },
   { menu: 'PG 수수료 조회', ver: '0.1', screen: '수수료·정산 관리', file: 'payment-settlement.html', date: '2026-10-04' },
+
+  { menu: 'PG 기준정보관리', ver: '0.4', screen: '목록', file: 'payment-pg6.html', date: '2026-12-01', note: 'PG 관리에서 메뉴명 변경, PG사 단위 목록(SB 기준)' },
+  { menu: 'PG 기준정보관리', ver: '0.4', screen: '상세', file: 'payment-pg6-detail.html', date: '2026-12-01', note: 'PG사 정보 · 제공 결제 수단(등록 MID · 진행 프로모션) · 처리 정보(SB 기준)' },
+  { menu: 'PG 기준정보관리', ver: '0.4', screen: '등록·수정', file: 'payment-pg6-form.html', date: '2026-12-01', note: '기본 정보 · 제공 결제 수단만 등록(SB 기준)' },
 
   { menu: 'PG 관리', ver: '0.2.3', screen: '목록', file: 'payment-pg5.html', date: '2026-11-21' },
   { menu: 'PG 관리', ver: '0.2.3', screen: '상세', file: 'payment-pg5-detail.html', date: '2026-11-21' },
