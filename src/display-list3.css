@@ -1,15 +1,39 @@
-/* 상품 전시 목록 v0.3.1 (src/display-list3.ts): display-list2.css 위에 11-29 변경분만 더한다.
-   열 14개 = 선택 · 전시ID · 버전 · 전시명 · 전시 채널 · 고객 선택 방식 · 운영 상태 · EPC 상태 · 상태 · 전시여부 · 전시 기간 · 담당자 · 최종등록(수정) · 관리 */
+/* 상품 전시 목록 v0.3.1 (src/display-list3.ts): display-list2.css 위에 11-29 · 12-01 변경분만 더한다.
+   열 13개(12-01 SB) = 선택 · 전시 ID · 버전 · 전시명 · 전시 채널 · 고객 선택 방식 · 운영 상태 · 승인 상태 · 전시 여부 · 전시 기간 · 담당자 · 최종 등록(수정) 일시 · 복사 */
 
-/* 노출순위 열을 빼고 관리는 복사 버튼 1개라 좁힌다. 남는 폭은 전시명이 쓴다 */
-#listTable col.w-appr{width:76px}#listTable col.w-disp{width:68px}#listTable col.w-mng{width:64px}
-@media(max-width:1800px){#listTable col.w-appr{width:64px}#listTable col.w-disp{width:58px}#listTable col.w-mng{width:56px}}
+/* 열 폭: EPC 상태 열을 빼고, 담당자는 이름(사번) · 최종 등록(수정)은 일시까지 보이므로 넓힌다. 남는 폭은 전시명이 쓴다 */
+#listTable col.w-ver{width:48px}#listTable col.w-appr{width:96px}#listTable col.w-disp{width:72px}
+#listTable col.w-ow{width:128px}#listTable col.w-at{width:136px}#listTable col.w-mng{width:72px}
+@media(max-width:1800px){#listTable col.w-appr{width:84px}#listTable col.w-disp{width:64px}#listTable col.w-ow{width:116px}#listTable col.w-at{width:124px}#listTable col.w-mng{width:60px}}
+#listTable col.w-id{width:72px}#listTable col.w-ch{width:124px}
+#listTable td.dl-name{font-weight:400}
 
-/* 상태(승인) · 전시여부: 읽기 전용 라벨 */
-#listTable td.dl-appr{font-weight:500}
-#listTable td.dl-appr.s-draft{color:var(--muted)}#listTable td.dl-appr.s-req{color:var(--warn)}#listTable td.dl-appr.s-done{color:var(--ok)}#listTable td.dl-appr.s-reject{color:var(--bad)}
-#listTable td.dl-disp{color:var(--muted)}
-#listTable td.dl-disp.on{color:var(--text,#1A1A1A);font-weight:500}
+/* 조회 조건 2줄(12-01 SB): 좁은 화면에서도 줄이 넘치지 않도록 입력 폭을 줄인다. 넓은 화면(1800px 이상)은 SB 폭 */
+body.ul #v-list .lst-filter .lf-g>select,body.ul #v-list .lst-filter .lf-g>select.sm{width:120px;min-width:0}
+body.ul #v-list .lst-filter .lf-g>input[type=text]{width:200px}
+body.ul #v-list .lst-filter .lf-range input{width:136px}
+@media(min-width:1800px){body.ul #v-list .lst-filter .lf-g>select{width:200px}body.ul #v-list .lst-filter .lf-g>input[type=text]{width:220px}body.ul #v-list .lst-filter .lf-range input{width:146px}}
+
+/* 승인 상태 배지(운영 상태 배지와 같은 모양) */
+#listTable .lb.req{background:#e1efff;color:#1d6fd6}
+#listTable .lb.ok{background:#e0f6e9;color:#1f8a5b}
+#listTable .lb.bad{background:#ffe5e3;color:#d2382b}
+#listTable .lb.off{background:#eceef3;color:#5c6577}
+
+/* 조회 결과 제목 줄: 건수는 강조색, 오른쪽에 일괄 변경 항목 선택 + [일괄 변경] */
+#v-list .dl-rhead{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 16px}
+#v-list .dl-rhead .lst-count{margin:0}
+body.ul #v-list .dl-rhead .lst-count>span{color:var(--ul-ac,#3617CE)}
+#v-list .dl-bulk{display:flex;align-items:center;gap:8px}
+#v-list .dl-bulk select{height:40px;width:220px;padding:0 36px 0 12px;border:1px solid var(--ul-line2,#d9dde3);border-radius:4px;background:#fff var(--ul-chev) no-repeat right 12px center/16px;appearance:none;-webkit-appearance:none;font:inherit;font-size:14px;color:var(--ul-text,#1A1A1A);cursor:pointer}
+#v-list .dl-bulk select:focus{border-color:var(--ul-ac,#3617CE);outline:none}
+#v-list .dl-bulk .btn{height:40px;padding:0 16px;border:1px solid var(--ul-line2,#d9dde3);border-radius:4px;background:#fff;color:var(--ul-text,#1A1A1A);font-size:14px;font-weight:500}
+
+/* 하단 왼쪽: 다건 승인 요청 · 엑셀 다운로드 (오른쪽 등록과 같은 버튼 모양) */
+body.ul #v-list .lst-bottom>.lst-foot.dl-foot-l{grid-column:1;grid-row:1;justify-self:start}
+body.ul #v-list .lst-bottom>.lst-pager{grid-row:1}
+body.ul #v-list .lst-bottom>.lst-foot:not(.dl-foot-l){grid-row:1}
+@media(max-width:1100px){body.ul #v-list .lst-bottom>*{grid-row:auto!important}body.ul #v-list .lst-bottom>.lst-foot.dl-foot-l{justify-self:start}}
 
 /* 일괄 변경 팝업: 값 아래 안내 · 제외 행 */
 .pb-val .pb-vhint{display:block;flex-basis:100%;margin-top:6px;color:var(--muted);font-size:12px;line-height:1.5}
