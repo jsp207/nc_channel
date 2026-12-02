@@ -38,3 +38,78 @@ body.ul #v-list .lst-bottom>.lst-foot:not(.dl-foot-l){grid-row:1}
 /* 일괄 변경 팝업: 값 아래 안내 · 제외 행 */
 .pb-val .pb-vhint{display:block;flex-basis:100%;margin-top:6px;color:var(--muted);font-size:12px;line-height:1.5}
 .pb-preview td.skip{color:var(--muted)}
+
+/* ---------- 일괄 변경 레이어 팝업 (12-02 SB, #dlgBulk.bk-dlg) ----------
+   표 한 줄 = [변경 ☐] · 항목명 · 값. [변경]을 켜지 않은 줄은 fieldset[disabled]로 잠겨 흐리게 보인다 */
+/* product-display-bulk.css의 .pb-dlg(760px)가 나중에 불릴 수 있어 dialog 태그까지 붙여 우선순위를 높인다 */
+dialog.pb-dlg.bk-dlg{width:min(1280px,calc(100vw - 32px));border-radius:16px;color:var(--ul-text,#1A1A1A)}
+.bk-dlg .bk-head{padding:28px 32px 4px}
+.bk-dlg .bk-head h2{font-size:22px;font-weight:700}
+.bk-dlg .bk-x{display:grid;place-items:center;width:36px;height:36px;color:#454F59}
+.bk-dlg .bk-x svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.bk-dlg .bk-body{padding:0 32px 8px}
+.bk-sec{margin-top:24px}
+.bk-h{margin:0 0 16px;font-size:18px;font-weight:700}
+.bk-sub{display:flex;align-items:center;gap:8px;margin:32px 0 16px;font-size:15px;font-weight:700}
+.bk-sub::before{content:"";width:5px;height:2px;background:currentColor}
+.bk-cnt{margin:0 0 14px;font-size:15px}
+.bk-cnt b{color:var(--ul-ac,#3617CE);font-weight:500}
+.bk-info{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;color:#454F59}
+.bk-info .bad{color:#d2382b}
+.bk-ic{display:inline-grid;place-items:center;flex:none;width:16px;height:16px;border-radius:50%;background:#5c6577;color:#fff;font-size:11px;font-weight:700;line-height:1}
+
+.bk-tbl{border-top:1px solid #d5d9e3}
+.bk-row{display:grid;grid-template-columns:84px 168px minmax(0,1fr);border-bottom:1px solid #E8ECEF}
+.bk-on,.bk-k{display:flex;align-items:center;background:#f7f8fa;font-size:15px}
+.bk-on{gap:8px;justify-content:center;border-right:1px solid #E8ECEF;cursor:pointer}
+.bk-k{padding:0 16px}
+.bk-v{min-width:0;padding:12px 16px}
+.bk-v fieldset{min-width:0;margin:0;padding:0;border:0}
+.bk-line{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;min-height:32px}
+.bk-dlg input[type=checkbox],.bk-dlg input[type=radio]{width:18px;height:18px;margin:0;accent-color:var(--ul-ac,#3617CE);cursor:pointer}
+.bk-cb{display:inline-flex;align-items:center;gap:8px;font-size:15px;cursor:pointer}
+.bk-v fieldset[disabled]{color:#b2b9c9}
+.bk-v fieldset[disabled] *{cursor:default}
+.bk-hint{color:var(--ul-muted,#707c91);font-size:12px}
+.bk-v fieldset[disabled] .bk-hint{color:#c3c8d2}
+
+/* 채널별 재고: 수량 입력 + 지우기 */
+.bk-qty{position:relative;display:inline-flex}
+.bk-qty input{width:300px;height:44px;padding:0 40px 0 14px;border:1px solid #d5d9e3;border-radius:6px;font:inherit;font-size:15px;background:#fff}
+.bk-qty input:disabled{background:#f0f2f5;border-color:#e3e6ec;color:#b2b9c9}
+.bk-clr{position:absolute;right:10px;top:50%;width:20px;height:20px;margin-top:-10px;border:0;border-radius:50%;background:#b2b9c9;color:#fff;font-size:14px;line-height:20px;cursor:pointer}
+.bk-qty input:disabled+.bk-clr{background:#d5d9e3}
+.bk-unit{margin-left:-8px}
+
+/* 채널 탭 + 채널별 따로 설정 */
+.bk-tabs{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px}
+.bk-tablist{display:flex;min-width:min(600px,60%);border-bottom:1px solid #d5d9e3}
+.bk-tablist button{margin-bottom:-1px;padding:12px 30px 14px;border:0;border-bottom:3px solid transparent;background:none;font:inherit;font-size:20px;font-weight:600;color:#707c91;cursor:pointer}
+.bk-tablist button.on{border-bottom-color:var(--ul-ac,#3617CE);color:var(--ul-ac,#3617CE)}
+.bk-each{padding-bottom:14px}
+
+/* 할부 개월 수: 가입 유형별 한 줄씩 알약형 선택 */
+.bk-mrow{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;gap:8px}
+.bk-mrow+.bk-mrow{margin-top:12px}
+.bk-ml{font-size:15px;color:#707c91}
+.bk-pills{display:flex;flex-wrap:wrap;gap:8px}
+.bk-pill input{position:absolute;opacity:0;pointer-events:none}
+.bk-pill span{display:inline-grid;place-items:center;min-width:88px;height:40px;padding:0 14px;border:1px solid #d5d9e3;border-radius:22px;background:#fff;font-size:15px;color:#454F59;cursor:pointer}
+.bk-pill input:checked+span{border-color:var(--ul-ac,#3617CE);background:#efecff;color:var(--ul-ac,#3617CE);font-weight:600}
+.bk-pill input:focus-visible+span{outline:2px solid var(--ul-ac,#3617CE);outline-offset:2px}
+.bk-v fieldset[disabled] .bk-pill span{background:#f0f2f5;border-color:#e3e6ec;color:#b2b9c9}
+.bk-v fieldset[disabled] .bk-ml{color:#b2b9c9}
+.bk-none{margin:0;color:var(--ul-muted,#707c91);font-size:14px}
+
+/* 전시 기간 */
+.bk-v input[type=date]{width:200px;height:44px;padding:0 14px;border:1px solid #d5d9e3;border-radius:6px;font:inherit;font-size:15px;background:#fff}
+.bk-v fieldset[disabled] input[type=date]{background:#f0f2f5;border-color:#e3e6ec;color:#b2b9c9}
+.bk-dash{margin:0 -12px}
+
+/* 하단: 안내(왼쪽 위) · 취소 / 적용(오른쪽 아래) */
+.bk-foot{padding:40px 32px 32px}
+.bk-btns{display:flex;justify-content:flex-end;gap:12px;margin-top:24px}
+.bk-btns .btn{min-width:116px;height:56px;border-radius:8px;font-size:17px;font-weight:600}
+.bk-btns .btn.primary:disabled{background:#c9c0f5;border-color:#c9c0f5;color:#fff;opacity:1}
+#bkMsg.bad{color:#d2382b}
+@media(max-width:900px){.bk-row{grid-template-columns:72px 120px minmax(0,1fr)}.bk-qty input{width:200px}.bk-tablist{min-width:0}.bk-pill span{min-width:84px}}

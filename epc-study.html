@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-J45JDGG545"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-J45JDGG545');
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#eaecf5" />
+    <meta name="author" content="홍길동" />
+    <title>EPC 학습자료 v0.1 | NC-Channel Product Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      /* 원본: ref/EPC_study_261201.html. 공통 정책서(common-policy.html)와 같은 구성 : 좌측 목차 + 본문 */
+      .es-wrap{--aps:#2B5BB0;--aps-soft:#e7eefb;--cps:#00897B;--cps-soft:#e2f4f1;--mgm:#0E6E8C;--mgm-soft:#e3f2f7;--po:#1d1b3a;
+        display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px;padding-top:16px;line-height:1.7;word-break:keep-all}
+      .np-toc{position:sticky;top:24px;align-self:start}
+      .np-toc p{font-size:12px;color:var(--muted);margin:14px 0 6px;font-weight:600}
+      .np-toc p:first-child{margin-top:0}
+      .np-toc ol{list-style:none;margin:0;padding:0;display:grid;gap:2px;border-left:1px solid var(--line)}
+      .np-toc a{display:flex;justify-content:space-between;gap:8px;padding:3px 0 3px 14px;margin-left:-1px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;font-size:13px}
+      .np-toc a:hover,.np-toc a:focus-visible{color:var(--text);border-left-color:var(--accent);outline:none}
+      .np-toc a.done::after{content:"✓";color:var(--ok);font-weight:600}
+      .np-doc{padding-bottom:24px;border-bottom:1px solid var(--line)}
+      .np-eyebrow{font-size:12px;color:var(--accent);margin:0 0 6px}
+      .np-title{font-size:20px;font-weight:700;margin:0 0 10px}
+      .np-meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--muted);margin:0}
+      .np-meta b{color:var(--text);font-weight:500}
+      .np-lead{max-width:76ch;font-size:14px;margin:16px 0 0}
+      .es-wrap section{padding-top:36px;scroll-margin-top:24px}
+      .es-wrap h2{font-size:16px;font-weight:600;margin:0 0 10px;display:flex;gap:10px;align-items:baseline}
+      .es-wrap h3{font-size:14px;font-weight:600;margin:20px 0 8px}
+      .np-no{font-size:13px;color:var(--accent);font-weight:500}
+      .es-wrap p{max-width:76ch;font-size:14px;margin:0 0 10px}
+      .es-muted{color:var(--muted);font-size:13px}
+      .es-src{font-size:12px;color:var(--muted);margin-top:8px}
+      .es-key{border-left:3px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0;max-width:76ch;font-size:13px}
+      .es-key.w{border-color:var(--warn);background:var(--warn-soft)}
+      /* 조립 공식 */
+      .es-eq{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1.1fr);gap:8px;align-items:stretch;margin-top:20px}
+      .es-op{display:grid;place-items:center;font-size:22px;font-weight:700;color:var(--muted)}
+      .es-part{display:block;text-decoration:none;color:var(--text);background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;transition:border-color .15s}
+      .es-part:hover,.es-part:focus-visible{border-color:var(--accent);outline:none}
+      .es-part b{display:block;font-size:14px;margin-bottom:2px}
+      .es-part small{display:block;color:var(--muted);font-size:12px;margin-bottom:8px;line-height:1.5}
+      .es-part.ps{box-shadow:inset 0 4px 0 var(--aps)}.es-part.pol{box-shadow:inset 0 4px 0 var(--accent)}.es-part.mg{box-shadow:inset 0 4px 0 var(--mgm)}
+      .es-part.po{background:var(--po);border-color:var(--po);color:#fff}.es-part.po small{color:#cfc9ec}
+      .es-part.po .es-chip{background:#34306a;color:#fff}
+      .es-chip{display:inline-block;font-size:11px;padding:1px 8px;border-radius:10px;margin:2px 2px 0 0;white-space:nowrap;background:var(--accent-soft);color:var(--accent)}
+      .es-chip.aps{background:var(--aps-soft);color:var(--aps)}.es-chip.cps{background:var(--cps-soft);color:var(--cps)}.es-chip.mgm{background:var(--mgm-soft);color:var(--mgm)}
+      /* 카드·도식 */
+      .es-path{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:12px}
+      .es-step,.es-cell,.es-box,.es-rule{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+      .es-step b{display:block;font-size:13px;margin-bottom:2px}
+      .es-step span{font-size:12px;color:var(--muted)}
+      .es-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+      .es-box{padding:16px}
+      .es-tree{display:flex;flex-direction:column;align-items:center}
+      .es-node{border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600;text-align:center;color:#fff;max-width:100%}
+      .es-node small{display:block;font-weight:400;opacity:.85;font-size:11px}
+      .n-po{background:var(--po)}.n-cps{background:var(--cps)}.n-aps{background:var(--aps)}.n-mp{background:var(--accent)}.n-mgm{background:var(--mgm)}
+      .n-ps{background:var(--aps-soft);color:var(--aps);border:1px solid var(--aps);font-weight:500}
+      .es-vline{width:2px;height:16px;background:var(--line-strong)}
+      .es-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+      .es-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+      .es-grid.wide{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+      .es-cell h4{margin:0 0 4px;font-size:13px;color:var(--accent)}
+      .es-cell ul{margin:0;padding-left:16px;font-size:12px}
+      .es-conds{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 12px}
+      .es-rules{counter-reset:r;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
+      .es-rule b{display:block;font-size:13px;margin-bottom:4px}
+      .es-rule b::before{counter-increment:r;content:counter(r);display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;background:var(--accent);color:#fff;font-size:11px;margin-right:6px}
+      .es-rule span{font-size:12px;color:var(--muted)}
+      /* 탭 */
+      .es-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+      .es-tabs button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;color:var(--text);border-radius:8px;padding:6px 12px;cursor:pointer}
+      .es-tabs button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+      .es-tabs button:focus-visible,.es-ex tbody tr:focus-visible,.es-q button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+      /* 표 */
+      .es-scroll{overflow-x:auto}
+      .es-wrap table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
+      .es-wrap th,.es-wrap td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+      .es-wrap th{background:var(--surface);font-weight:600;white-space:nowrap;color:var(--muted)}
+      .es-ex tbody tr{cursor:pointer}
+      .es-ex tbody tr:hover{background:var(--surface)}
+      .es-ex tbody tr.on{background:var(--accent-soft)}
+      .es-ex td.c{text-align:center}
+      .es-nw{white-space:nowrap}
+      .es-trail{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 8px}
+      .es-trail .lv{border-radius:6px;padding:4px 8px;font-size:13px;font-weight:600;background:#fff;border:1px solid var(--line)}
+      .es-trail .lv i{font-style:normal;color:var(--muted);font-weight:400;font-size:11px;margin-right:6px}
+      .es-trail .ar{color:var(--muted)}
+      /* 퀴즈 */
+      .es-q{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:10px}
+      .es-q p{font-weight:600;margin-bottom:8px}
+      .es-q .opts{display:grid;gap:6px}
+      .es-q button{font:inherit;font-size:13px;text-align:left;background:#fff;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+      .es-q button.right{border-color:var(--ok);background:var(--ok-soft)}
+      .es-q button.wrong{border-color:var(--warn);background:var(--warn-soft)}
+      .es-q .fb{font-size:12px;color:var(--muted);margin-top:8px;display:none}
+      .es-q.done .fb{display:block}
+      .es-score{font-weight:600;font-size:14px}
+      .es-chk{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:12px;cursor:pointer}
+      .es-chk input{width:16px;height:16px;accent-color:var(--accent)}
+      .es-foot{margin-top:40px;padding-top:16px;border-top:1px solid var(--line)}
+      @media (max-width:1100px){.es-eq{grid-template-columns:minmax(0,1fr)}.es-op{font-size:16px;height:14px}}
+      @media (max-width:900px){.es-wrap{grid-template-columns:1fr}.np-toc{position:static}.es-two{grid-template-columns:1fr}}
+    </style>
+  </head>
+  <body>
+<div class="app">
+<nav class="app-nav" aria-label="주 메뉴"></nav>
+<main>
+  <div class="breadcrumb" aria-label="현재 위치">홈 <span aria-hidden="true">›</span> 히스토리 <span aria-hidden="true">›</span> <strong>EPC 학습자료</strong></div>
+  <div class="es-wrap">
+    <nav class="np-toc" aria-label="목차" id="esToc"></nav>
+    <div>
+      <header class="np-doc">
+        <p class="np-eyebrow">학습자료 · EPC 상품구성</p>
+        <h1 class="np-title">EPC 학습자료 v0.1</h1>
+        <p class="np-meta"><span>작성일 <b>2026-12-02</b></span><span>원본 정리일 <b>2026-12-01</b></span><span>출처 <b>EPC 상품구성 설명자료 캡처 16장</b></span></p>
+        <p class="np-lead">EPC에서 상품(PO)과 마케팅프로그램(MP)은 세 가지 부품을 조립해서 만듭니다. 아래 부품을 누르면 해당 설명으로 이동합니다.</p>
+        <div class="es-eq" role="list">
+          <a class="es-part ps" href="#spec" role="listitem"><b>① Product Spec</b><small>서비스 제공 최소 단위, "무엇을 주는가"</small><span class="es-chip aps">APS 원자 단위</span><span class="es-chip cps">CPS 조합 단위</span></a>
+          <div class="es-op" aria-hidden="true">+</div>
+          <a class="es-part pol" href="#policy" role="listitem"><b>② Policy (업무정책)</b><small>제공 방식과 조건, "어떻게 파는가"</small><span class="es-chip">ⓐ 가격</span><span class="es-chip">ⓑ 계약</span><span class="es-chip">ⓒ 관계</span><span class="es-chip">ⓓ 가입</span><span class="es-chip">ⓔ 적용</span></a>
+          <div class="es-op" aria-hidden="true">+</div>
+          <a class="es-part mg" href="#manage" role="listitem"><b>③ 관리정보</b><small>식별·운영 기준, "무엇이라 부르고 어떻게 관리하는가"</small><span class="es-chip mgm">ID·상품명</span><span class="es-chip mgm">버전·상태</span><span class="es-chip mgm">승인</span></a>
+          <div class="es-op" aria-hidden="true">=</div>
+          <a class="es-part po" href="#structure" role="listitem"><b>PO / MP</b><small>고객에게 판매·제공되는 계약 단위. 상품과 마케팅프로그램은 동일 레벨</small><span class="es-chip">+ Delivery형태로 PS 선택·제공 방식 정의</span></a>
+        </div>
+      </header>
+
+      <section id="guide">
+        <h2><span class="np-no">00</span>이 자료를 읽는 순서</h2>
+        <p>원본 설명자료는 세 파트로 구성되어 있음(p.2 목차). 상품을 "만드는 법"을 먼저 익히고, 만든 상품을 "어디에 분류하는지", 마지막으로 "어떤 번호를 붙이는지" 순서로 보면 흐름이 자연스럽습니다. 각 섹션 끝의 "읽음" 표시는 이 브라우저에만 저장됩니다.</p>
+        <div class="es-path">
+          <div class="es-step"><b>PART 1 상품 구성</b><span>PS(APS/CPS), Delivery형태, Policy 5종, 관리정보, 실제 구성 예시</span></div>
+          <div class="es-step"><b>PART 2 상품 체계(분류규칙)</b><span>LV1~LV4 분류, Spec 기반 자동분류, 개선 분류체계(한 레벨 한 축)</span></div>
+          <div class="es-step"><b>PART 3 채번규칙</b><span>ID 발번 공통 원칙 4가지(RQ-BP-E514-01)</span></div>
+          <div class="es-step"><b>마무리</b><span>헷갈리는 포인트, 셀프 체크 퀴즈, 원본 확인 필요 사항</span></div>
+        </div>
+      </section>
+
+      <section id="terms">
+        <h2><span class="np-no">01</span>먼저 알아둘 용어 <span id="glossCount"></span>개</h2>
+        <p>설명자료 전반에 반복되는 용어입니다. 약어가 많아서 처음에는 이 표를 옆에 두고 읽는 것을 권합니다.</p>
+        <div class="es-scroll"><table>
+          <thead><tr><th>용어</th><th>뜻</th><th>원본 위치</th></tr></thead>
+          <tbody id="gloss"></tbody>
+        </table></div>
+        <p class="es-src">EPC 약어의 정식 명칭은 첨부 범위에 없어 미확인. 원본 p.1 또는 p.3에 있을 가능성 있음.</p>
+      </section>
+
+      <section id="structure">
+        <h2><span class="np-no">1.1</span>PO와 MP는 같은 레벨의 판매 단위</h2>
+        <div class="es-two">
+          <div>
+            <p>Product Offering(PO)은 고객에게 판매·제공되는 계약 단위입니다. 마케팅프로그램(MP, 할인·혜택 등)도 PO와 같은 레벨로 취급하므로, 요금제와 할인제도는 같은 틀(Product Spec + Policy + 관리정보)로 정의됩니다.</p>
+            <p>Product Spec은 고객이 실제로 받는 서비스 내용이고, Policy는 그 서비스를 얼마에, 어떤 계약으로, 어떤 조건에서 제공할지에 대한 규칙이며, 관리정보는 그 상품을 식별하고 운영 상태를 관리하기 위한 기준정보입니다.</p>
+            <div class="es-key">같은 Product Spec이라도 Policy가 다르면 다른 PO가 됩니다. 반대로 동일 자원·동일 제공조건의 Spec은 새로 만들지 않고 재사용합니다(PART 3 원칙 3).</div>
+            <p class="es-src">원본 p.4 상품 구조 정의</p>
+          </div>
+          <div class="es-box">
+            <div class="es-tree" aria-label="PO 구조 도식">
+              <div class="es-node n-po">Product Offering / 마케팅프로그램<small>판매·제공 계약 단위</small></div>
+              <div class="es-vline"></div>
+              <div class="es-row">
+                <div class="es-node n-aps">① Product Spec<small>CPS / APS</small></div>
+                <div class="es-node n-mp">② Policy<small>가격·계약·관계·가입·적용</small></div>
+                <div class="es-node n-mgm">③ 관리정보<small>ID·명칭·버전·상태</small></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <label class="es-chk"><input type="checkbox" data-read="structure">읽음</label>
+      </section>
+
+      <section id="spec">
+        <h2><span class="np-no">1.2</span>Product Spec은 APS와 CPS 2단계 (TO-BE)</h2>
+        <div class="es-two">
+          <div>
+            <p><b>APS(Atomic Product Spec)</b>는 서비스 제공의 최소 단위이며 Product Spec Type 기반의 표준 개체입니다. APS 하나만으로도 PO를 구성할 수 있습니다. 예: 5GX플래티넘 스펙, 국가유공자 기본료 할인.</p>
+            <p><b>CPS(Composite Product Spec)</b>는 N개의 APS를 묶어 정의한 단위입니다. Composite 레벨의 계층 제약이 없으며, 여러 혜택·구성을 하나로 묶을 때 사용합니다. 예: 국가유공자할인(기본료 할인 APS + 데이터통화료 할인 APS).</p>
+            <div class="es-key">판단 기준: 단일 서비스면 APS 단독 PO, 여러 서비스를 하나로 팔면 CPS로 묶어 PO 구성. 구독 상품은 PS가 따로 팔리는지에 따라 단일형 또는 패키지형으로 나뉨(1.6 구성 예시 참고).</div>
+            <p class="es-src">원본 p.5, 근거 요구사항 RQ_BP_7002</p>
+          </div>
+          <div class="es-box">
+            <div class="es-tree">
+              <div class="es-node n-cps">CPS 국가유공자할인<small>N개 APS 조합 · 계층 제약 없음</small></div>
+              <div class="es-vline"></div>
+              <div class="es-row">
+                <div class="es-node n-aps">APS 기본료 할인<small>OC00000230</small></div>
+                <div class="es-node n-aps">APS 데이터통화료 할인<small>OC00000231</small></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <label class="es-chk"><input type="checkbox" data-read="spec">읽음</label>
+      </section>
+
+      <section id="delivery">
+        <h2><span class="np-no">1.3</span>Delivery형태는 PS를 어떻게 골라 주는지 정의</h2>
+        <div class="es-two">
+          <div>
+            <p>Delivery형태는 PO/MP의 구성요소이며, 소속된 Product Spec을 어떤 방식으로 선택·제공할지를 정합니다. 구성 요소는 세 가지입니다.</p>
+            <p><b>필수가입대상 PS</b>는 가입 시 무조건 가입되는 PS입니다. <b>선택그룹</b>은 소속 PS가 2개 이상이고 고객이 골라서 받을 때 정의하며, 선택그룹명/ID, 소속 선택 PS, 선택가능수(최대/최소)를 가집니다. <b>업무방식</b>은 가입/해지를 수동 또는 자동(조건)으로 할지 정합니다.</p>
+            <p>특정 PO에 종속되지 않고 MP 하나로 혜택을 구성하는 경우에도 Delivery형태로 선택 정책을 관리합니다.</p>
+            <p class="es-src">원본 p.6</p>
+          </div>
+          <div class="es-box">
+            <p class="es-muted">예시: 0히어로 할인제도(MP)</p>
+            <div class="es-tree">
+              <div class="es-node n-po">필수가입대상 PS<small>요금제 월정액 20% 할인</small></div>
+              <div class="es-vline"></div>
+              <div class="es-node n-cps">선택그룹 "0히어로 추가혜택" (택 1)</div>
+              <div class="es-vline"></div>
+              <div class="es-row">
+                <div class="es-node n-ps">일과 시간외 매일 추가 데이터 5GB</div>
+                <div class="es-node n-ps">커피 50% 할인 쿠폰</div>
+                <div class="es-node n-ps">영화 50% 할인 쿠폰</div>
+              </div>
+            </div>
+            <p class="es-muted" style="margin:10px 0 0">선택가능수 최대 1, 최소 1. 고객은 20% 할인은 무조건 받고, 추가혜택 3개 중 정확히 1개를 고름.</p>
+          </div>
+        </div>
+        <label class="es-chk"><input type="checkbox" data-read="delivery">읽음</label>
+      </section>
+
+      <section id="policy">
+        <h2><span class="np-no">1.4</span>Policy 5종: 가격, 계약, 관계, 가입, 적용</h2>
+        <p>Policy는 같은 서비스를 "어떻게 팔지"를 정하는 규칙 묶음입니다. 탭을 눌러 항목별로 보세요. 각 탭 아래 강조 박스는 실무에서 자주 묻는 기준입니다.</p>
+        <div class="es-tabs" role="tablist" id="ptabs"></div>
+        <div id="ppanel" role="tabpanel"></div>
+        <label class="es-chk"><input type="checkbox" data-read="policy">읽음</label>
+      </section>
+
+      <section id="manage">
+        <h2><span class="np-no">1.5</span>관리정보는 PO/MP를 식별하고 운영하는 기준정보</h2>
+        <p>관리정보는 버전별로 상태를 관리합니다. 상품 ID는 NOVA 채번체계(RQ-BP-E514)를 따라 자동 채번되며, 상품명은 중복 시 알림이 뜹니다.</p>
+        <div class="es-grid" id="mgrid"></div>
+        <div class="es-key">운영상태는 기획 단계(기획, 기획중단, 검토, 개발, 검증, 출시)와 운영 단계(운영, 운영중단, 가입중단, 퇴출)로 나뉘며 버전 단위로 관리됨. 퇴출된 ID는 재사용하지 않음(PART 3).</div>
+        <p class="es-src">원본 p.11</p>
+        <label class="es-chk"><input type="checkbox" data-read="manage">읽음</label>
+      </section>
+
+      <section id="instance">
+        <h2><span class="np-no">1.6</span>실제 상품으로 보는 구성 패턴 3가지</h2>
+        <p>같은 구조 규칙이 상품 성격에 따라 어떻게 다르게 나타나는지 비교하면 이해가 빠릅니다.</p>
+        <div class="es-grid wide">
+          <div class="es-box">
+            <h3 style="margin-top:0">이동전화: APS 단독</h3>
+            <div class="es-tree">
+              <div class="es-node n-po">PO 5GX 플래티넘<small>NA00006405</small></div><div class="es-vline"></div>
+              <div class="es-node n-aps">APS 5GX플래티넘 스펙<small>APS0000001</small></div>
+            </div>
+            <p class="es-muted" style="margin:10px 0 0">APS 하나가 PO를 구성. 5GX 프라임(NA00007790)도 APS0000002 하나로 구성.</p>
+          </div>
+          <div class="es-box">
+            <h3 style="margin-top:0">마케팅프로그램: APS → CPS</h3>
+            <div class="es-tree">
+              <div class="es-node n-mp">MP 국가유공자할인</div><div class="es-vline"></div>
+              <div class="es-node n-cps">CPS 국가유공자할인</div><div class="es-vline"></div>
+              <div class="es-row"><div class="es-node n-aps">기본료 할인<small>OC00000230</small></div><div class="es-node n-aps">데이터통화료 할인<small>OC00000231</small></div></div>
+            </div>
+            <p class="es-muted" style="margin:10px 0 0">그 외 예시: 선택약정할인제도(NA00004430, 12개월/24개월), 복지할인(DC00000034, 아동복지 기본료 할인 OC00000234 등).</p>
+          </div>
+          <div class="es-box">
+            <h3 style="margin-top:0">구독: 패키지형과 단일형</h3>
+            <div class="es-tree">
+              <div class="es-node n-po">PO T우주패스 쇼핑 11번가<small>PR00000104</small></div><div class="es-vline"></div>
+              <div class="es-node n-cps">CPS 11번가/Amazon혜택<small>PR00000001</small></div><div class="es-vline"></div>
+              <div class="es-node n-aps">APS 6종<small>FLO 앤 데이터 플러스, Wavve 콘텐츠 팩 플러스 등</small></div>
+            </div>
+            <p class="es-muted" style="margin:10px 0 0">PS가 독립 판매되면 단일형 PO. 예: PO 밀리의 서재 이용권(PR00000589) = APS 밀리의 서재 이용권 단독.</p>
+          </div>
+        </div>
+        <p class="es-src">원본 p.12, p.13</p>
+        <label class="es-chk"><input type="checkbox" data-read="instance">읽음</label>
+      </section>
+
+      <section id="class">
+        <h2><span class="np-no">2.1</span>분류 체계는 LV1부터 LV4까지 4단계</h2>
+        <div class="es-two">
+          <div>
+            <p>상품 분류는 성격, 도메인, 서비스 유형, Spec 순서로 좁혀집니다. LV4가 곧 Product Spec이므로, 분류 체계의 끝은 PART 1에서 본 PS와 연결됩니다.</p>
+            <p>개선안의 설계 원칙은 "한 레벨에는 한 분류 축만"입니다. 예전처럼 레벨 안에 계약유형이나 회선 여부 같은 기준이 섞여 있으면 같은 상품이 두 곳에 들어갈 수 있으므로, 이런 기준은 레벨에서 빼고 속성으로 붙입니다.</p>
+            <div class="es-key">레벨에서 분리한 속성 7개: 계약유형, 회선필수, 제공주체, override, 판매채널, 단일/복합, 서비스원천</div>
+            <p class="es-src">원본 p.15, p.17</p>
+          </div>
+          <div class="es-box" id="lvbox"></div>
+        </div>
+        <h3>개선 분류체계: LV2별 LV3와 분리 속성</h3>
+        <div class="es-scroll"><table>
+          <thead><tr><th>LV2 서비스 도메인</th><th>LV3 서비스유형(단일 축)</th><th>레벨에서 분리한 속성 / 비고</th></tr></thead>
+          <tbody id="lv3"></tbody>
+        </table></div>
+        <label class="es-chk"><input type="checkbox" data-read="class">읽음</label>
+      </section>
+
+      <section id="rules">
+        <h2><span class="np-no">2.2</span>분류 운영 규칙: 분류는 Spec이 결정</h2>
+        <p>기획자가 LV3를 직접 고르는 것이 아니라, 사용한 Product Spec에 따라 LV3가 정해지는 상향식 구조입니다.</p>
+        <div class="es-rules">
+          <div class="es-rule"><b>LV2 단일/복합 선택</b><span>기획자가 LV2를 단일 또는 복합으로 선택하며, 선택에 따라 고를 수 있는 Product Spec 범위가 달라짐</span></div>
+          <div class="es-rule"><b>Spec → LV3 자동분류</b><span>LV2 카테고리 안에서 Product Spec을 검색·사용하면 사용된 Spec에 따라 LV3가 자동 분류됨(상향식)</span></div>
+          <div class="es-rule"><b>LV3 = 계약기능 상속</b><span>계약 관련 기능은 LV3 기준으로 상속. LV4 이하는 정산·영업정책·계약생성 로직이 분기될 때 생성</span></div>
+          <div class="es-rule"><b>복합 → 대표 Spec 귀속</b><span>복합으로 N개 Spec을 선택하면 대표 Product Spec을 지정하여 복합 PO도 하나의 유형에 귀속</span></div>
+        </div>
+        <p class="es-src">원본 p.16</p>
+        <label class="es-chk"><input type="checkbox" data-read="rules">읽음</label>
+      </section>
+
+      <section id="examples">
+        <h2><span class="np-no">2.3</span>적용 예시 탐색기</h2>
+        <p>행을 누르면 해당 상품이 LV1부터 LV4까지 어떤 경로로 분류되고, 어떤 속성이 붙는지 보여줍니다. "메인/옵션" 병기는 계약유형이 상품이 아니라 Product Spec/계약 속성으로 결정된다는 의미입니다.</p>
+        <div class="es-box" id="trailbox" aria-live="polite"></div>
+        <div class="es-scroll" style="margin-top:10px"><table class="es-ex">
+          <thead><tr><th>상품 예시</th><th>LV2</th><th>LV3</th><th>LV4</th><th>계약유형</th><th>회선필수</th><th>제공주체</th></tr></thead>
+          <tbody id="extb"></tbody>
+        </table></div>
+        <p class="es-src">원본 p.18. 모든 예시의 LV1은 "상품". 원본 출처 표기: 상품분류 체계, NOVA 통합기획, TDE 2.0 Confluence</p>
+        <label class="es-chk"><input type="checkbox" data-read="examples">읽음</label>
+      </section>
+
+      <section id="numbering">
+        <h2><span class="np-no">3.1</span>채번 공통 원칙: 한 번 받은 ID는 바뀌지도, 다시 쓰이지도 않음</h2>
+        <p>요구사항 RQ-BP-E514-01의 발번 공통 원칙 4가지입니다. 분류나 기술방식이 바뀌어도 ID는 그대로 두고 속성으로 관리한다는 점이 PART 2의 "속성 분리" 원칙과 같은 방향입니다.</p>
+        <div class="es-rules">
+          <div class="es-rule"><b>ID 불변</b><span>유형 재분류, 제공주체 변경, 기술방식 변경 시에도 발번된 ID는 변경하지 않고 속성으로 관리</span></div>
+          <div class="es-rule"><b>재사용 금지</b><span>퇴출·판매중지·사용종료 ID는 회수하거나 재사용하지 않음</span></div>
+          <div class="es-rule"><b>Spec 재사용</b><span>동일 자원·동일 제공조건의 Spec은 신규 발번하지 않고 기존 Spec 재사용</span></div>
+          <div class="es-rule"><b>자동 채번</b><span>기획 Stage에서 채번에 필요한 속성을 모두 입력하면 자동 채번</span></div>
+        </div>
+        <div class="es-key w">PO 코드와 Product Spec 코드의 구조(자릿수, 접두어 의미)는 원본 PART 3에 있을 것으로 보이나 첨부 범위에 없어 미확인. 예시에 NA, APS, OC, DC, PR 접두어가 섞여 있음.</div>
+        <p class="es-src">원본 p.20, p.2 목차</p>
+        <label class="es-chk"><input type="checkbox" data-read="numbering">읽음</label>
+      </section>
+
+      <section id="confusing">
+        <h2><span class="np-no">4.1</span>처음에 헷갈리는 기준 <span id="faqCount"></span>가지</h2>
+        <div class="es-scroll"><table>
+          <thead><tr><th>질문</th><th>정리</th><th>근거</th></tr></thead>
+          <tbody id="faq"></tbody>
+        </table></div>
+      </section>
+
+      <section id="quiz">
+        <h2><span class="np-no">4.2</span>셀프 체크 퀴즈 <span id="quizCount"></span>문항</h2>
+        <p>답을 고르면 바로 해설이 나옵니다. 전부 맞히면 위 내용을 실무에서 설명할 수 있는 수준입니다.</p>
+        <div id="qbox"></div>
+        <p class="es-score" id="score"></p>
+        <button class="btn" id="qreset" type="button">다시 풀기</button>
+      </section>
+
+      <section id="open">
+        <h2><span class="np-no">4.3</span>원본 확인이 필요한 사항</h2>
+        <p>정리하면서 원본 자료에서 표현이 모순되거나 페이지 간 명칭이 다른 부분을 찾았습니다. 온보딩 중 질문할 때 참고하세요.</p>
+        <div class="es-scroll"><table>
+          <thead><tr><th>위치</th><th>내용</th><th>확인할 것</th></tr></thead>
+          <tbody id="opentb"></tbody>
+        </table></div>
+      </section>
+
+      <p class="es-src es-foot">출처: EPC 상품구성 설명자료(첨부 캡처 p.2, 4~13, 15~18, 20). p.1, 3, 14, 19는 첨부되지 않아 내용 미확인. 원본 정리일 2026-12-01, 작성 홍길동, (주)다름. 원본 파일 ref/EPC_study_261201.html</p>
+    </div>
+  </div>
+</main>
+</div>
+    <script type="module" src="/src/epc-study.ts"></script>
+  </body>
+</html>
