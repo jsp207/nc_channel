@@ -1,12 +1,12 @@
 // @ts-nocheck
-// 상품 전시 관리 v0.2.4 (display-create-v24.ts v0.2.3 복사본). ref/product-admin-prototype-v024.html 반영 + 주문 프로세스 관리 v0.2.4(order6-create.html) 연동 (처음엔 v0.2.3 order5와 연동):
+// 상품 전시 관리 v0.2.4 (display-create-v24.ts v0.2.3 복사본). ref/product-admin-prototype-v024.html 반영 + 주문 프로세스 관리 v0.2.4(order-v024.html) 연동 (처음엔 v0.2.3 order5와 연동):
 // - 주문 구성 방식의 '사용할 주문 구성안'은 주문 프로세스 관리 목록(order-process-data.ts)에서 고른다. 승인 완료 · 사용 Y 프로세스만 연결할 수 있다.
 // - 코너의 문구 · 노출 목록은 이 전시에서 덮어쓸 수 있다(orderOv). 요금제 코너는 고객 선택 방식(연결 상품) 기준이라 읽기 전용.
 // - 가입 유형 · 할부 설정 · 배송 유형 섹션(통합 APP · WEB 주문 단계)은 이 화면에서 뺐다(E.noSteps). 주문 프로세스 관리에서 가져와 정할 예정.
 // - 원 프로세스를 고치면 승인된 새 버전이 자동 반영된다(order5 상속 정책): 열 때마다 저장소의 최신 프로세스로 컨테이너 · 코너를 다시 읽는다.
 // - 고객 선택 방식: 상품 유형은 LV3 조합 배지만 보여 준다(주문 유형 · 프로세스 수 안내는 뺐다).
 // - T기프트 · 티다팩 섹션(자동 배지 · 미리보기 포함)도 뺐다. 주문(주문 프로세스의 코너)에서 다시 적용할 예정.
-// - 구성안을 연결하면 주문 구성 방식 아래에 order5-create.html과 같은 '컨테이너·코너 설정' 카드가 생긴다. 컨테이너는 아코디언(한 번에 하나), 펼치면 왼쪽 코너 목록 · 오른쪽 코너 설정.
+// - 구성안을 연결하면 주문 구성 방식 아래에 order-v023.html과 같은 '컨테이너·코너 설정' 카드가 생긴다. 컨테이너는 아코디언(한 번에 하나), 펼치면 왼쪽 코너 목록 · 오른쪽 코너 설정.
 // - 주문 받기 OFF: 대체 버튼 · 버튼 문구 · 이동할 전시만 정한다(안내 문구 · 주문 자동 시작 · 고객 화면 하단 미리보기는 뺐다).
 // v0.2.3: ref/product-admin-prototype-v024-1.html 반영:
 // EPC 상품을 LV2(서비스 도메인) · LV3(서비스 유형) · Product Spec으로 조회하고, 연결 상품 목록도 같은 기준으로 보여 준다. 상세 팝업에 LV3 계약 · 회선 · 가입 속성을 보여 준다.
@@ -18,9 +18,9 @@
 // product-create3 화면 구성(왼쪽 모바일 미리보기, 접히는 섹션, 하단 검사 바)으로 옮긴 버전.
 import { isUnified, SELF } from "./unify";
 import "./style.css";
-// 컨테이너 · 코너 영역은 order5-create.html 스타일을 그대로 옮긴 파일을 쓴다
+// 컨테이너 · 코너 영역은 order-v023.html 스타일을 그대로 옮긴 파일을 쓴다
 import "./order5-container.css";
-// 코너 구성 목록은 주문 프로세스 등록(order6-create.html)과 같은 공통 모듈로 그린다
+// 코너 구성 목록은 주문 프로세스 등록(order-v024.html)과 같은 공통 모듈로 그린다
 import { listHTML as pclList } from "./process-corner-list";
 import { requireAuthentication } from "./auth";
 // EPC 샘플 상품 · 샘플 전시 · 저장소는 display-data.ts (상품 전시 일괄 관리와 함께 쓴다)
@@ -31,10 +31,10 @@ import {
 import {
  endOf, startAt, endAt, htmlText, htmlHasImg, descFilled, combos, areaHasSel, rng, connPOs, eul, areaIssues, hasDev, hasPlan, GM, TDM, condMatch, benefitState, joinWarn, syncList, syncBenefits, visibleGifts, visibleTd, sectionState, SECS as SECS0, STL, secHidden, blocking, status, methodLabel, OWNERS, TEAMS, appOn, needs, planMismatch, isReq, lv3Combo as lv3ComboOf, STEP_CORNER
 } from "./display-rules";
-// 주문 구성안 = 주문 프로세스 관리 v0.2.4(order6-create.html) 목록
+// 주문 구성안 = 주문 프로세스 관리 v0.2.4(order-v024.html) 목록
 import { PROC_KEY, PROC_CATS, PROC_APS, loadProcs, procUsable, procCorners, procCornerCnt, sameCat } from "./order-process-data";
 import { dispId, CONTENT } from "./display-data";
-// 코너 원본 = 주문 코너 관리(order-corner-v22) 데이터. 주문 프로세스 관리 v0.2.4(order6-create.html)도 같은 원본을 쓰고, 코너 관리에서 바꾼 값(브라우저 저장소)이 열 때 반영된다
+// 코너 원본 = 주문 코너 관리(order-corner-v22) 데이터. 주문 프로세스 관리 v0.2.4(order-v024.html)도 같은 원본을 쓰고, 코너 관리에서 바꾼 값(브라우저 저장소)이 열 때 반영된다
 import { CORNERS } from "./order-corner-v22-data";
 
 requireAuthentication();
@@ -903,7 +903,7 @@ $('#odOn').addEventListener('change',e=>{ E.orderOn=e.target.checked; setFold($(
 const OFF_ACT=[['none','버튼 없음','안내 문구만 보여요',''],['consult','상담 신청','상담 예약 화면으로 연결해요','상담 신청하기'],['notify','출시 · 입고 알림 신청','신청자에게 알림을 보내요','출시 알림 받기'],['link','다른 전시로 이동','고른 전시 상품으로 보내요','다른 상품 보러가기']];
 const offBtn=o=>o.act==='none'?'':(o.btn||(OFF_ACT.find(x=>x[0]===o.act)||OFF_ACT[0])[3]);
 
-// ---------- 8-1. 주문 프로세스 (order6-create.html 목록) ----------
+// ---------- 8-1. 주문 프로세스 (order-v024.html 목록) ----------
 let PROCS=loadProcs();
 const procBy=id=>PROCS.rows.find(x=>x.id===id);
 // order5 프로세스로 연결한 구성안인지 (v0.2.3 이전 구성안은 stages가 없다)
@@ -920,7 +920,7 @@ addEventListener('storage',e=>{ if(e.key!==PROC_KEY||!E) return; PROCS=loadProcs
 const CORNER_SEC={'CN-ORD-0005':'method'};
 const secName=k=>(SECS.find(x=>x[0]===k)||[])[1];
 
-// ---------- 8-2. 컨테이너 · 코너 (order5-create.html 프로세스 설정과 같은 마크업 · 스타일: src/order5-container.css) ----------
+// ---------- 8-2. 컨테이너 · 코너 (order-v023.html 프로세스 설정과 같은 마크업 · 스타일: src/order5-container.css) ----------
 // 주문 구성 방식 아래에 컨테이너를 섹션과 같은 단계로 쌓는다(아코디언, 한 번에 하나만 펼침). 펼치면 왼쪽 코너 목록 · 오른쪽 코너 상세.
 // 코너 상세: 문구 → 노출 목록 → 연결 화면. order5의 '이 프로세스에서 변경'처럼 '이 전시에서 변경'을 켜면
 // 문구, 노출 목록의 순서 · 노출 체크를 이 전시에서 덮어쓴다(E.orderOv[코너 ID] = {txt, q, sub, list, ord, off}).
@@ -1030,7 +1030,7 @@ function planBox(){ const plan=E.orderPlan, o5=isProcPlan(plan);
 function bindPlan(){
  $$('#sb-order [data-op]').forEach(b=>b.addEventListener('click',()=>{ const k=b.dataset.op; if(k==='pick') openPlanModal();
   else if(k==='rm'){ E.orderPlan=null; E.orderOv={}; rMethod(); onOrderChange(); toast('구성안 연결을 해제했어요'); }
-  else window.open('/order6-create.html','_blank'); }));
+  else window.open('/order-v024.html','_blank'); }));
  $$('#sb-order [data-jump]').forEach(b=>b.addEventListener('click',()=>goSec(b.dataset.jump)));
 }
 function rOrder(){
@@ -1115,7 +1115,7 @@ function drawConnRows(){
  $$('#cmRows tr[data-row]:not(.done)').forEach(tr=>tr.addEventListener('click',e=>{ if(e.target.closest('input')) return; const id=tr.dataset.row; toggle(id,!CM.sel.has(id)); }));
  sync();
 }
-// 주문 구성안 선택: 주문 프로세스 관리 v0.2.4(order6-create.html) 목록. 검색 조건 → 검색 결과(라디오 1개 선택, 10개씩 페이지) → 고른 프로세스의 컨테이너 · 코너 → 닫기/적용
+// 주문 구성안 선택: 주문 프로세스 관리 v0.2.4(order-v024.html) 목록. 검색 조건 → 검색 결과(라디오 1개 선택, 10개씩 페이지) → 고른 프로세스의 컨테이너 · 코너 → 닫기/적용
 // 승인 완료 · 사용 Y 프로세스만 고를 수 있다. 처음 조회는 지금 상품 유형과 같은 주문 유형 · 승인 완료 · 사용 Y
 const PM_PER=10;
 const pmCat=()=>{ const t=lv3Text(); return t&&PROC_CATS.find(c=>sameCat(c,t))||'전체'; };
@@ -1125,7 +1125,7 @@ const apChip=a=>`<span class="ap ${a==='승인 완료'?'ok':a==='반려'?'bad':a
 function openPlanModal(){ PROCS=loadProcs(); const z=pmDef(); PM={sel:isProcPlan(E.orderPlan)?E.orderPlan.id:null,f:{...z},a:{...z},page:1}; modal('주문 구성안 선택','주문 프로세스 관리 목록',1200,'epc'); drawPlan(); $('#pq').focus(); }
 function drawPlan(){
  const f=PM.f, sel=(id,list,v)=>`<select id="${id}">${list.map(c=>`<option ${c===v?'selected':''}>${c}</option>`).join('')}</select>`;
- $('#mBody').innerHTML=`<p class="pm-src">${PROCS.live?`주문 프로세스 관리 최신 목록${PROCS.at?` (${esc(PROCS.at)} 기준)`:''}`:'주문 프로세스 관리 샘플 목록이에요. 주문 프로세스 관리 화면을 열면 등록 · 수정한 목록으로 바뀌어요'} · <a href="/order6-create.html" target="_blank" rel="noopener">주문 프로세스 관리 ↗</a></p>
+ $('#mBody').innerHTML=`<p class="pm-src">${PROCS.live?`주문 프로세스 관리 최신 목록${PROCS.at?` (${esc(PROCS.at)} 기준)`:''}`:'주문 프로세스 관리 샘플 목록이에요. 주문 프로세스 관리 화면을 열면 등록 · 수정한 목록으로 바뀌어요'} · <a href="/order-v024.html" target="_blank" rel="noopener">주문 프로세스 관리 ↗</a></p>
  <form class="epc-search" id="pmForm">
   <div class="fields">
    <label class="l" for="pq">검색</label><div class="row" style="margin:0;flex-wrap:nowrap;gap:8px"><select id="pmBy" style="width:130px;flex:none"><option value="name" ${f.by==='name'?'selected':''}>프로세스명</option><option value="id" ${f.by==='id'?'selected':''}>프로세스 ID</option></select><input type="text" id="pq" value="${esc(f.q)}" placeholder="프로세스명 또는 프로세스 ID 입력" aria-label="검색어" style="flex:1"></div>
@@ -1433,7 +1433,7 @@ function infoPv(){
 const pvScroller=()=>$('#pv .ph-scroll');
 // 탭을 바꾸면 새 탭의 처음(탭 바로 아래)으로 올린다. 이미 그보다 위에 있으면 그대로 둔다
 function pvToTabs(){ const sc=pvScroller(), m=sc&&sc.querySelector('.ph-tabmark'); if(m&&sc.scrollTop>m.offsetTop) sc.scrollTop=m.offsetTop; }
-// ---------- 미리보기 컨테이너 전환 (order5-create.html과 같은 방식) ----------
+// ---------- 미리보기 컨테이너 전환 (order-v023.html과 같은 방식) ----------
 // 컨테이너 1개 = 미리보기 화면 1개. 첫 컨테이너는 상품 상세 화면(상품 주문 탭 안에 코너), 두 번째부터는 그 컨테이너의 주문 화면(코너 + 다음 / 주문 완료).
 // 컨테이너를 바꾸면 화면 전체가 넘어간다: 뒤 컨테이너로 가면 오른쪽 → 왼쪽, 앞으로 돌아가면 왼쪽 → 오른쪽. 직전 화면은 복사본을 위에 얹어 함께 밀어 낸다
 let pvLastC=null;

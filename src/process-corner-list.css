@@ -1,5 +1,5 @@
 /* 주문 프로세스 '코너 구성' 목록 공통 스타일 (src/process-corner-list.ts)
-   주문 프로세스 등록(order6-create.html) · 상품 전시 관리(product-v024.html)가 함께 쓴다. 두 화면 모두 목록을 감싸는 .tcol 에 'pcl' 클래스를 붙인다.
+   주문 프로세스 등록(order-v024.html) · 상품 전시 관리(product-v024.html)가 함께 쓴다. 두 화면 모두 목록을 감싸는 .tcol 에 'pcl' 클래스를 붙인다.
    두 화면에는 예전 스타일(#leftCard …, #ctnSecs … : order5-container.css)이 남아 있어,
    ':not(#_)'를 두 번 붙여 ID 두 개만큼 우선하게 한다 (#_ 요소는 없으므로 범위는 그대로 .pcl 아래). */
 

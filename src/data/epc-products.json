@@ -1867,5 +1867,117 @@
     "mpg": [
       {"id": "MPG-B89-OTT", "name": "OTT 택1", "min": 1, "max": 1, "mps": [{"id": "MP-B89-01", "name": "T우주 혜택", "svc": "SVC-UZU", "desc": "우주패스 이용권 매월 제공", "from": "2026-01-01", "to": "2027-12-31"},{"id": "MP-B89-02", "name": "넷플릭스 혜택", "svc": "SVC-NFX", "desc": "Netflix 스탠다드 매월 제공", "from": "2026-01-01", "to": "2027-12-31"},{"id": "MP-B89-03", "name": "디즈니+ 혜택", "svc": "SVC-DSN", "desc": "디즈니+ 스탠다드 매월 제공", "from": "2026-01-01", "to": "2027-12-31"},{"id": "MP-B89-04", "name": "티빙&웨이브 혜택", "svc": "SVC-TVW", "desc": "티빙 · 웨이브 베이직 매월 제공", "from": "2026-01-01", "to": "2026-12-31"}]}
     ]
+  },
+  {
+    "epc": "003488",
+    "id": "DEV-035",
+    "name": "iPhone 18 Duo 256GB 블랙",
+    "ver": "v1.0",
+    "st": "출시",
+    "type": "기기서비스",
+    "lv3": "휴대폰형",
+    "base": 1650000,
+    "desc": "듀얼 카메라 구성의 iPhone 18 Duo 256GB 모델입니다",
+    "img": [
+      "ip18duo_black_front.png"
+    ],
+    "dt": [
+      {
+        "id": "PS1",
+        "name": "단말",
+        "req": true,
+        "desc": "256GB · 블랙"
+      },
+      {
+        "id": "PS2",
+        "name": "기본 구성품",
+        "req": true,
+        "desc": "USB-C 케이블 · 유심핀"
+      }
+    ]
+  },
+  {
+    "epc": "003489",
+    "id": "DEV-036",
+    "name": "iPhone 18 Duo 256GB 화이트",
+    "ver": "v1.0",
+    "st": "출시",
+    "type": "기기서비스",
+    "lv3": "휴대폰형",
+    "base": 1650000,
+    "desc": "듀얼 카메라 구성의 iPhone 18 Duo 256GB 모델입니다",
+    "img": [
+      "ip18duo_white_front.png"
+    ],
+    "dt": [
+      {
+        "id": "PS1",
+        "name": "단말",
+        "req": true,
+        "desc": "256GB · 화이트"
+      },
+      {
+        "id": "PS2",
+        "name": "기본 구성품",
+        "req": true,
+        "desc": "USB-C 케이블 · 유심핀"
+      }
+    ]
+  },
+  {
+    "epc": "003490",
+    "id": "DEV-037",
+    "name": "iPhone 18 Duo 512GB 블랙",
+    "ver": "v1.0",
+    "st": "출시",
+    "type": "기기서비스",
+    "lv3": "휴대폰형",
+    "base": 1950000,
+    "desc": "듀얼 카메라 구성의 iPhone 18 Duo 512GB 모델입니다",
+    "img": [
+      "ip18duo_black_front.png"
+    ],
+    "dt": [
+      {
+        "id": "PS1",
+        "name": "단말",
+        "req": true,
+        "desc": "512GB · 블랙"
+      },
+      {
+        "id": "PS2",
+        "name": "기본 구성품",
+        "req": true,
+        "desc": "USB-C 케이블 · 유심핀"
+      }
+    ]
+  },
+  {
+    "epc": "003491",
+    "id": "DEV-038",
+    "name": "iPhone 18 Duo 512GB 화이트",
+    "ver": "v1.0",
+    "st": "출시",
+    "type": "기기서비스",
+    "lv3": "휴대폰형",
+    "base": 1950000,
+    "desc": "듀얼 카메라 구성의 iPhone 18 Duo 512GB 모델입니다",
+    "img": [
+      "ip18duo_white_front.png"
+    ],
+    "dt": [
+      {
+        "id": "PS1",
+        "name": "단말",
+        "req": true,
+        "desc": "512GB · 화이트"
+      },
+      {
+        "id": "PS2",
+        "name": "기본 구성품",
+        "req": true,
+        "desc": "USB-C 케이블 · 유심핀"
+      }
+    ]
   }
 ]

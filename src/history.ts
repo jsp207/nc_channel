@@ -30,27 +30,30 @@ function latestPolicies(list) {
   return new Set(hit.filter(p => !hit.some(q => q.name === p.name && cmpVer(q.ver, p.ver) > 0)));
 }
 
-function menuTable(menu, policies) {
+// 컬럼 폭: 모든 탭·구분의 표가 같은 폭을 쓴다(table-layout:fixed). 제목만 남는 폭을 채운다
+const COL = { state: 'h-c-state', ver: 'h-c-ver', title: 'h-c-title', target: 'h-c-target', file: 'h-c-file', date: 'h-c-date' };
+const colgroup = keys => `<colgroup>${keys.map(k => `<col class="${COL[k]}">`).join('')}</colgroup>`;
+
+function menuTable(menu) {
   const rows = SCREENS.filter(s => s.menu === menu)
     .map((s, i) => ({ s, i }))
     .sort((a, b) => cmpVer(b.s.ver, a.s.ver) || a.i - b.i)
     .map(x => x.s);
   let prev = '';
   const body = rows.map(s => {
-    const pol = policies.filter(p => p.for.some(f => f.menu === s.menu && f.ver === s.ver));
     const first = s.ver !== prev; prev = s.ver;
     return `<tr class="${first ? 'h-vstart' : ''}">
       <td>${isLatest(s.menu, s.ver) ? LATEST : ''}</td>
       <td class="h-ver">v${s.ver}</td>
       <td>${link(s.file, listTitle(s))}</td>
       <td class="h-file">${s.file}</td>
-      <td>${s.date}</td>
-      <td>${pol.length ? pol.map(p => link(p.file, policyTitle(p))).join('<br>') : '<span class="h-none">—</span>'}</td>
+      <td class="h-date">${s.date}</td>
     </tr>`;
   }).join('');
-  return { count: rows.length, html: `<table>
-    <thead><tr><th style="width:80px">상태</th><th style="width:72px">버전</th><th>제목</th><th>파일명</th><th style="width:100px">날짜</th><th>정책</th></tr></thead>
-    <tbody>${body || EMPTY(6)}</tbody></table>` };
+  return { count: rows.length, html: `<table class="h-table">
+    ${colgroup(['state', 'ver', 'title', 'file', 'date'])}
+    <thead><tr><th>상태</th><th>버전</th><th>제목</th><th>파일명</th><th>날짜</th></tr></thead>
+    <tbody>${body || EMPTY(5)}</tbody></table>` };
 }
 
 function policyTable(list) {
@@ -62,10 +65,11 @@ function policyTable(list) {
     <td>${p.for.length ? p.for.map(f => `${f.menu} v${f.ver}`).join('<br>') : '상품 · 주문 · 결제 공통'}</td>
     <td>${link(p.file, policyTitle(p))}</td>
     <td class="h-file">${p.file}</td>
-    <td>${p.date}</td>
+    <td class="h-date">${p.date}</td>
   </tr>`).join('');
-  return { count: rows.length, html: `<table>
-    <thead><tr><th style="width:80px">상태</th><th style="width:72px">버전</th><th>대상 화면</th><th>제목</th><th>파일명</th><th style="width:100px">날짜</th></tr></thead>
+  return { count: rows.length, html: `<table class="h-table">
+    ${colgroup(['state', 'ver', 'target', 'title', 'file', 'date'])}
+    <thead><tr><th>상태</th><th>버전</th><th>대상 화면</th><th>제목</th><th>파일명</th><th>날짜</th></tr></thead>
     <tbody>${body || EMPTY(6)}</tbody></table>` };
 }
 
@@ -79,8 +83,8 @@ TABS.forEach(t => {
   const segs = t.key === 'common'
     ? COMMON_SEGS.map(label => ({ label, ...policyTable(policies.filter(p => p.seg === label)) }))
     : [
-    ...lnbMenus.map(m => ({ label: m, ...menuTable(m, policies) })),
-    ...(LEGACY_MENUS[t.key] || []).map(m => ({ label: m, legacy: true, ...menuTable(m, policies) })),
+    ...lnbMenus.map(m => ({ label: m, ...menuTable(m) })),
+    ...(LEGACY_MENUS[t.key] || []).map(m => ({ label: m, legacy: true, ...menuTable(m) })),
     { label: '정책', ...policyTable(policies) },
   ];
   const total = segs.reduce((n, s) => n + s.count, 0);

@@ -74,7 +74,7 @@ function crumb(a){return `<nav class="crumb" aria-label="현재 위치">${a.map(
 function ph(title,right=''){return `<div class="ph"><h1 class="h1">${title}</h1><div class="ph-r">${right}</div></div>`}
 function th(key,k,label,cls=''){const s=S.sort[key];const on=s&&s.k===k;return `<th class="sortable ${cls}" data-a="sort" data-key="${key}" data-k="${k}" aria-sort="${on?(s.d>0?'ascending':'descending'):'none'}">${label}<span class="sa">${on?(s.d>0?'▲':'▼'):'↕'}</span></th>`}
 function sortRows(rows,key,g){const s=S.sort[key];if(!s||!g[s.k])return rows;const f=g[s.k];return [...rows].sort((a,b)=>{const x=f(a),y=f(b);return (x>y?1:x<y?-1:0)*s.d})}
-/* 페이지네이션: order6-create.html 가이드와 같은 모양(처음 · 이전 · 번호 최대 9개 · … 마지막 번호 · 다음 · 마지막) */
+/* 페이지네이션: order-v024.html 가이드와 같은 모양(처음 · 이전 · 번호 최대 9개 · … 마지막 번호 · 다음 · 마지막) */
 function paginate(rows,key,size){const tot=Math.max(1,Math.ceil(rows.length/size));const cur=Math.min(S.page[key]||1,tot);
  let h='';if(rows.length){const B=(p,l,lab,dis)=>`<button type="button" data-a="pg" data-key="${key}" data-p="${p}" ${dis?'disabled':''} aria-label="${lab}">${l}</button>`;const N=i=>`<button type="button" class="pg${i===cur?' on':''}" data-a="pg" data-key="${key}" data-p="${i}" ${i===cur?'aria-current="page"':''}>${i}</button>`;
   let a=1,b=tot;if(tot>10){a=Math.max(1,Math.min(cur-4,tot-8));b=a+8}

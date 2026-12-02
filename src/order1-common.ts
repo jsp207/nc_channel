@@ -1,6 +1,6 @@
 // @ts-nocheck
 // 주문 템플릿 관리 공용: 코너·템플릿 샘플 데이터, 저장(localStorage), 목록·등록 화면이 함께 쓰는 작은 도우미.
-// 원본: ref/template-register-3pane-start-mockup-v20.html (한 파일 안의 조회/등록 화면을 order1.html · order1-create.html로 나눴다)
+// 원본: ref/template-register-3pane-start-mockup-v20.html (한 파일 안의 조회/등록 화면을 order-v010.html · order-v010-create.html로 나눴다)
 
 /* ---------- 코너 ---------- */
 // u: 화면 안에서 코너를 구분하는 일련번호. 저장된 구성을 불러오면 가장 큰 값 뒤부터 이어서 매긴다.

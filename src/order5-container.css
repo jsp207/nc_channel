@@ -1,4 +1,4 @@
-/* 주문 프로세스 관리 v0.2.3(order5-create.html) 컨테이너 · 코너 목록 · 코너 상세 스타일을 그대로 옮긴 파일.
+/* 주문 프로세스 관리 v0.2.3(order-v023.html) 컨테이너 · 코너 목록 · 코너 상세 스타일을 그대로 옮긴 파일.
    order5 화면에 실제로 적용되는 규칙(인라인 스타일 + corner-bo.css)을 캐스케이드 순서대로 뽑아 #ctnSecs 아래로만 적용되게 묶었다.
    #leftCard → #ctnSecs, #detail → .o5det 로 바꿨다. order5 스타일을 바꾸면 이 파일도 다시 뽑는다.
    상품 전시 관리 v0.2.4(product-v024.html) · src/display-create-v25.ts에서 쓴다. */

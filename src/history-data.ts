@@ -39,7 +39,7 @@ export const COMMON_SEGS = ['공통정책', '구조도', 'EPC'];
 // LNB에 없는(메뉴에서 빠진) 메뉴. 히스토리에서는 탭 뒤쪽에 '메뉴 없음'으로 보여 줍니다.
 export const LEGACY_MENUS: Record<Tab, string[]> = {
   prod: ['번들 관리'],
-  order: ['주문 코너 그룹 관리', '주문 코너 유형 관리'],
+  order: ['주문 코너 관리', '주문 코너 그룹 관리', '주문 코너 유형 관리'], // 주문 코너 관리는 12-02 메뉴에서 뺐다
   pay: ['결제수단 기준정보 관리', 'PG 관리'], // v0.4에서 메뉴명 변경(가맹점 기준정보관리 · PG 기준정보관리). v0.2.3 이전 화면은 예전 메뉴명으로 남긴다
   common: [],
 };
@@ -74,16 +74,16 @@ export const SCREENS: Screen[] = [
 
 
   // ── 주문 ──────────────────────────────────────────
-  { menu: '주문 프로세스 관리', ver: '0.3.1', screen: '목록·등록', file: 'order8-create.html', date: '2026-11-30', note: '목록 · 등록 화면 · 코너 추가 팝업 SB 기준 정리' },
-  { menu: '주문 프로세스 관리', ver: '0.3', screen: '목록·등록', file: 'order7-create.html', date: '2026-11-09' },
-  { menu: '주문 프로세스 관리', ver: '0.2.4', screen: '목록·등록', file: 'order6-create.html', date: '2026-11-05' },
-  { menu: '주문 프로세스 관리', ver: '0.2.3', screen: '목록·등록', file: 'order5-create.html', date: '2026-11-02' },
-  { menu: '주문 프로세스 관리', ver: '0.2.2', screen: '목록·등록', file: 'order4-create.html', date: '2026-10-26' },
-  { menu: '주문 프로세스 관리', ver: '0.2.1', screen: '상세', file: 'order3-create.html', date: '2026-10-17' },
-  { menu: '주문 프로세스 관리', ver: '0.2', screen: '상세', file: 'order2-create.html', date: '2026-10-13' },
-  { menu: '주문 프로세스 관리', ver: '0.2', screen: '화면 시안 A/B/C', file: 'order_container_layout.html', date: '2026-10-13' },
-  { menu: '주문 프로세스 관리', ver: '0.1', screen: '목록', file: 'order1.html', date: '2026-10-12' },
-  { menu: '주문 프로세스 관리', ver: '0.1', screen: '등록', file: 'order1-create.html', date: '2026-10-12' },
+  { menu: '주문 프로세스 관리', ver: '0.4', screen: '목록·등록', file: 'order-v040.html', date: '2026-12-02', note: 'v0.3.1(order8-create.html, 2026-11-30)을 v0.4로 변경, 파일명을 버전 형식(order-v0xx.html)으로 정리. v0.3.1 내용 : 목록 · 등록 화면 · 코너 추가 팝업 SB 기준 정리' },
+  { menu: '주문 프로세스 관리', ver: '0.3', screen: '목록·등록', file: 'order-v030.html', date: '2026-11-09' },
+  { menu: '주문 프로세스 관리', ver: '0.2.4', screen: '목록·등록', file: 'order-v024.html', date: '2026-11-05' },
+  { menu: '주문 프로세스 관리', ver: '0.2.3', screen: '목록·등록', file: 'order-v023.html', date: '2026-11-02' },
+  { menu: '주문 프로세스 관리', ver: '0.2.2', screen: '목록·등록', file: 'order-v022.html', date: '2026-10-26' },
+  { menu: '주문 프로세스 관리', ver: '0.2.1', screen: '상세', file: 'order-v021.html', date: '2026-10-17' },
+  { menu: '주문 프로세스 관리', ver: '0.2', screen: '상세', file: 'order-v020.html', date: '2026-10-13' },
+  { menu: '주문 프로세스 관리', ver: '0.2', screen: '화면 시안 A/B/C', file: 'order-v020-layout.html', date: '2026-10-13' },
+  { menu: '주문 프로세스 관리', ver: '0.1', screen: '목록', file: 'order-v010.html', date: '2026-10-12' },
+  { menu: '주문 프로세스 관리', ver: '0.1', screen: '등록', file: 'order-v010-create.html', date: '2026-10-12' },
 
   { menu: '주문 코너 관리', ver: '0.3', screen: '목록·등록', file: 'order-corner-v30.html', date: '2026-11-09' },
   { menu: '주문 코너 관리', ver: '0.2.2', screen: '목록·등록', file: 'order-corner-v22.html', date: '2026-11-03' },

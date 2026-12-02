@@ -39,9 +39,9 @@ export const MENU = [
     // 상품 정책(policy.html)은 메뉴에서 빼고 히스토리 > 상품 > 정책으로 옮겼다
   ] },
   { label: '주문관리', items: [
-    { label: '주문 프로세스 관리', icon: 'process', href: 'order8-create.html' },
+    { label: '주문 프로세스 관리', icon: 'process', href: 'order-v040.html' },
     // 주문 코너 그룹 관리는 메뉴에서 뺐다. 히스토리 > 주문 > 주문 코너 그룹 관리(메뉴 없음)로만 연다
-    { label: '주문 코너 관리', icon: 'corner', href: 'order-corner-v30.html' },
+    // 12-02 주문 코너 관리 v0.3(order-corner-v30.html)은 메뉴에서 뺐다. 히스토리 > 주문 > 주문 코너 관리(메뉴 없음)로만 연다
     // 주문 코너 유형 관리 v0.3(order-corner-type-v30.html)은 메뉴에서 뺐다. 히스토리 > 주문 코너 유형 관리(메뉴 없음)로만 연다
     // 주문 정책은 메뉴에서 빼고 히스토리 > 주문 > 정책으로 옮겼다
   ] },

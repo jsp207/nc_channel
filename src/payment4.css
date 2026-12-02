@@ -56,7 +56,7 @@ tr.failrow td{background:#fff8f8}
 .pm3-tools .sel{height:36px;min-width:0;width:104px}
 
 /* 결과 표 · 상태 배지 · 페이지 번호 · 하단 버튼은 list-unified.css(상품·주문·결제 목록 통일)에서 맞춘다 */
-/* 페이지 번호 사이 말줄임(…): order6-create.html 가이드와 같다 */
+/* 페이지 번호 사이 말줄임(…): order-v024.html 가이드와 같다 */
 .pager .el{padding:0 4px;color:#777;align-self:center}
 
 /* 거래내역 대사: 대사 구분을 바꿔도 컬럼 폭이 그대로 */
@@ -82,7 +82,7 @@ tr.failrow td{background:#fff8f8}
 @media(max-width:1100px){.p4d .strip{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}.p4d .strip>div+div{border-left:0}}
 
 /* ---------- 가맹점 · 결제수단 상세(payment-method4-merchant.html): 하단 고정 바 ----------
-   주문 프로세스 관리 상세(order5-create.html .bbar)와 같다. 본문 카드 좌우 · 아래 끝까지 붙고, 스크롤해도 화면 맨 아래에 남는다.
+   주문 프로세스 관리 상세(order-v023.html .bbar)와 같다. 본문 카드 좌우 · 아래 끝까지 붙고, 스크롤해도 화면 맨 아래에 남는다.
    본문 카드(.work) 여백은 payment2.css 기준 28px 32px 80px (900px 이하 22px 18px 80px) */
 body[data-page=mer] .work{display:flex;flex-direction:column}
 body[data-page=mer] #view{flex:1;display:flex;flex-direction:column}
@@ -96,7 +96,7 @@ body[data-page=mer] #view{flex:1;display:flex;flex-direction:column}
 .p4-bbar .bb-r .btn{height:auto;min-height:38px;padding:8px 17px;border-radius:8px;font-size:12px}
 @media(max-width:900px){.p4-bbar{margin:0 -18px -80px}}
 
-/* ---------- 결제수단 기준정보 관리 목록(payment-method4.html): 주문관리 목록(order5-create.html .ltbl)과 같은 규칙 ----------
+/* ---------- 결제수단 기준정보 관리 목록(payment-method4.html): 주문관리 목록(order-v023.html .ltbl)과 같은 규칙 ----------
    행을 눌러도 이동하지 않고, 결제수단 링크만 상세로 간다. 링크는 강조색 · 밑줄 없음(올리면 밑줄). 나머지 칸은 모두 같은 글자 스타일 */
 body[data-page=base] .work .tbl{font-size:13px}
 body[data-page=base] .work .tbl th{height:auto;padding:10px 8px;background:var(--table-head,#f0f2f8);font-size:13px;font-weight:600;line-height:1.4;color:var(--ink)}

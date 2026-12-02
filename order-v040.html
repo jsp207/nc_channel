@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 주문 프로세스 관리 v0.2.3: order4-create.html(v0.2.2) 복사본. 목업 자체 LNB는 공통 LNB로 교체. 화면 로직은 아래 인라인 스크립트에 있다. -->
+<!-- 주문 프로세스 관리 v0.4 (12-02: v0.3.1을 v0.4로 변경, 파일 order8-create.html → order-v040.html) · 이전: 주문 프로세스 관리 v0.3.1: order-v030.html(v0.3) 복사본 (2026-11-30). 목록 화면 컬럼 · 표기, 등록 · 수정 화면 구성을 SB 기준으로 맞춤. 화면 로직은 아래 인라인 스크립트에 있다. -->
 <html lang="ko">
 <head>
 <!-- Google tag (gtag.js) -->
@@ -13,7 +13,7 @@
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>주문 프로세스 관리 v0.2.3 · 목록·등록 | NC-Channel Product Admin</title>
+<title>주문 프로세스 관리 v0.4 · 목록·등록 | NC-Channel Product Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -1235,6 +1235,18 @@ body.ro-mode .b-req,body.ro-mode .b-st{display:none}
 .addc2{width:100%;height:40px;border:1.5px dashed #b9b0f5;background:#f5f3ff;border-radius:8px;color:var(--accent);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
 .addc2:hover{background:#eeebfd}
 .dhd{display:flex;align-items:center;gap:8px;margin:0 0 18px;flex-wrap:wrap}
+/* 12-02 코너 상세 : 머리줄(순서 · 코너명) + 코너 정보 속성 표 (SB 구성, 글자 크기 · 여백은 상품 전시 v0.4 표 기준. src/order8-create.ts cornerInfoHtml) */
+.ci-hd{display:flex;align-items:center;gap:8px;margin:0 0 20px}
+.ci-no{width:23px;height:23px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:11px;display:grid;place-items:center;flex:none}
+.ci-hd b{font-size:16px;font-weight:700;color:#1A1A1A}
+.ci-h{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
+.ci-h h4{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;font-weight:700;color:#1A1A1A}
+.ci-h h4::before{content:"";flex:none;width:4px;height:4px;border-radius:50%;background:currentColor}
+.ci-more{height:30px;padding:0 10px;border:1px solid #D5D9E7;border-radius:8px;background:#fff;color:#20293B;font:inherit;font-size:11px;font-weight:600;cursor:pointer}
+.ci-more:hover{border-color:var(--accent);color:var(--accent)}
+.ci-tb{width:100%;border-collapse:collapse;table-layout:fixed;border-top:1px solid #E5E7F0;font-size:13px}
+.ci-tb th{width:130px;padding:16px;background:#F7F8FB;border-bottom:1px solid #E5E7F0;border-right:1px solid #E5E7F0;color:#20293B;font-size:13px;font-weight:400;line-height:1.6;text-align:left;vertical-align:middle}
+.ci-tb td{padding:14px 20px;border-bottom:1px solid #E5E7F0;color:#20293B;font-size:13px;line-height:1.6;text-align:left;overflow-wrap:anywhere}
 .dhd .dno{width:24px;height:24px;border-radius:6px;background:var(--accent);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center;flex:none}
 .dhd b{font-size:15px;color:#1a1a1a}
 .dhd .did{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#8b9199}
@@ -1250,6 +1262,12 @@ body.ro-mode .b-req,body.ro-mode .b-st{display:none}
 .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .fst{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--sbline);border-radius:8px;padding:6px 10px;font-size:13px}
 .fst i{font-style:normal;font-weight:700;color:#8b9199}
+.fst .fsf{font-size:11px;color:#8b9199}
+/* 선행 코너 (코너 상세) */
+.pre-l{display:grid;gap:6px}
+.pre-r{display:flex;align-items:center;gap:8px;font-size:13px}
+.pre-r .pre-id{font-size:12px;color:#8b9199}
+.pre-r .pill{margin-left:auto}
 .fst.on{border:1.5px solid var(--accent)}
 .fst.on i{color:var(--accent)}
 .fst em{font-style:normal;font-size:10.5px;font-weight:700;color:var(--accent);background:#eeebfd;border-radius:4px;padding:0 6px;line-height:16px}
@@ -1504,12 +1522,35 @@ body:not(.ro-mode) #accBasic .acc-rt .bdg{display:inline-flex}
 .tg-none{padding:18px;border:1px dashed var(--line-strong);border-radius:6px;color:var(--muted);font-size:12px;text-align:center}
 /* 전시 유형 섹션: product-v022 전시 유형 라디오(.srch-radio)와 같은 모양 */
 .ltbl td.cat-c{white-space:normal;word-break:keep-all;line-height:1.4}
-/* 목록 : 화면이 좁아지면 표를 줄이지 않고 가로 스크롤 (고정 열 합계 1180px + 프로세스명 최소 220px) */
-body.ul .ltbl.lhscroll{overflow-x:auto;overflow-y:hidden}
-body.ul .ltbl.lhscroll>table{width:max(100%,1400px);min-width:1400px}   /* list-unified의 width:100% · min-width:0 보다 우선 */
+/* 목록 : 주문 코너 관리(order-corner-v22.html) 목록과 같은 조회 조건 · 결과 표. 표는 가로 스크롤 없이 본문 폭에 맞추고 긴 글은 줄을 바꾼다 */
+/* 목록 위치 표시 : 주문 코너 그룹 관리 목록과 같은 .crumb2 (글자 › 구분, 마지막 단계 강조. 글자 크기 · 간격은 list-unified) */
+.crumb2 span+span::before{content:"›"}
+/* 제목 여백 : 주문 코너 그룹 관리 목록(.ph 위 8px + h1 위 8px, .ph 아래 24px)과 같게 위치 표시 → 제목 16px, 제목 → 조회 영역 24px.
+   list-unified의 body.ul :is(.lst-title,#scrList>h1,#pList .ph h1){margin:8px 0 0}은 :is() 안 가장 구체적인 선택자(#pList .ph h1) 우선순위를 따르므로
+   그보다 높은 우선순위(html body.ul #scrList.sheet>h1)로 덮어쓴다 */
+html body.ul #scrList.sheet>h1{margin:16px 0 24px}
+body.ul #scrList .lf-i .lt{margin-right:12px;font-weight:600}
+body.ul #scrList .lf-row>.lf-i+.lf-i::before{height:22px;margin:0 20px}
+body.ul #scrList .lf-i :is(.rad,.chk){gap:18px}
+body.ul #scrList .lf-i :is(.rad,.chk) label{gap:6px}
+body.ul #scrList .lf-act .btn{min-width:76px;border-radius:6px;font-weight:500}
+body.ul #scrList .ltbl td.nw{white-space:nowrap}   /* ID · 날짜 · 수정자는 한 줄 */
+/* 화면이 좁아지면 프로세스명만 0까지 줄던 문제 : 고정 레이아웃(고정 열 합계 1180px)을 코너 · 그룹 목록처럼 자동 레이아웃으로.
+   고정 열 폭을 줄이고(합계 688px) 주문 유형은 비율(22%)로, 프로세스명은 최소 폭을 두고 글은 자르지 않고 줄을 바꾼다 */
+body.ul #scrList .ltbl table{table-layout:auto}
+body.ul #scrList .ltbl :is(td,th){overflow:visible;text-overflow:clip}
+body.ul #scrList .ltbl td:nth-child(4){min-width:200px}
+/* v0.3.1 목록 : SB 기준 왼쪽 정렬 · ID 검정 텍스트 · 승인대기 파란 배지 */
+body.ul #scrList .ltbl :is(th,td){text-align:left;padding-left:12px;padding-right:12px}
+body.ul #scrList .ltbl th{white-space:nowrap}
+body.ul #scrList .ltbl td a{color:var(--text);text-decoration:none}
+body.ul #scrList .ltbl td a:hover{color:var(--accent);text-decoration:underline}
+.stat.wait31{background:#e6efff;color:#2d5fd9}
 .lfilter .lf-i #lCat{width:100%}
 #catTd{flex-wrap:wrap;gap:8px 20px}
 .cat-pt{width:400px;max-width:100%}
+.pt-hint{flex-basis:100%;margin:6px 0 0;font-size:12.5px;color:#6b7280}
+.pt-hint b{color:#1a1a1a;font-weight:600}
 .kind-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;min-height:40px}
 .kind-l{min-width:84px;font-size:12px;font-weight:500;color:#4f5e77}
 .srch-radio{display:inline-flex;flex-wrap:wrap;gap:12px 20px}
@@ -1646,7 +1687,7 @@ body:not(.authenticated) .app{display:none}
 /* 컨테이너 아코디언: 진한 보라 보더 (앞의 회색 보더 규칙을 덮는다) */
 #leftCard .tpl,#leftCard .tpl.on,#leftCard .tpl.open{border:1px solid #5b3fd9 !important}
 /* 코너 구성 목록: 회색 바탕 없이 오른쪽 코너 상세 설정(.dcol)과 같은 테두리, 폭을 줄이고 행마다 옅은 테두리 */
-#leftCard .tsplit{grid-template-columns:210px minmax(0,1fr)}
+#leftCard .tsplit{grid-template-columns:210px minmax(0,1fr)}   /* 코너 구성 목록 폭은 src/process-corner-list.css (260px) */
 /* 코너 삭제(X) 버튼: 작게 */
 #leftCard .tcont .crow .xb{width:18px;height:18px}
 #leftCard .tcont .crow .xb svg{width:14px;height:14px}
@@ -1703,6 +1744,306 @@ body:not(.authenticated) .app{display:none}
 .tbody .purl:focus{border-color:var(--sbbtn)}
 /* 프로세스 ID는 상세(조회) 화면에서만 */
 .fid-row{display:none !important}
+/* 코너 그룹 배치 (v47) : 그룹은 머리줄 + 멤버 코너를 한 상자로 묶고, 멤버는 들여 써서 끌 수 없음을 보여 준다 */
+.p-grp{background:#ebe8ff;color:#3617ce}
+.cgrp{margin:0 0 8px;padding:0 8px 0;border:1px solid #d9d3fb;border-radius:10px;background:#f7f6ff}
+.cgrp.dragging{opacity:.35}
+.cgrp.dropb{box-shadow:0 -3px 0 0 var(--accent)}
+.cgrp.dropa{box-shadow:0 3px 0 0 var(--accent)}
+.cgrp-h{display:flex;align-items:center;gap:8px;height:42px;padding:0 4px 0 2px;cursor:grab}
+.cgrp-h .grip{color:#9aa0a6;font-size:15px;font-style:normal}
+.cgrp-h .cgrp-n{font-size:14px;font-weight:700;color:#1a1a1a;white-space:nowrap}
+.cgrp-h .cid{font-size:13px;color:#9aa0a6;white-space:nowrap}
+.cgrp-h .cgrp-c{margin-left:auto;font-size:12px;color:#6b7280;white-space:nowrap}
+.cgrp-h .xb{border:0;background:none;width:24px;height:24px;padding:0;cursor:pointer;color:#8b9199;display:grid;place-items:center;flex:none}
+.cgrp-h .xb:hover{color:#e5333a}
+.cgrp-h .xb svg{width:20px;height:20px}
+/* 코너 구성 목록(코너 줄 · 그룹 상자) 스타일은 src/process-corner-list.css */
+.gnote{align-items:center}
+.gnote .gcode{font-size:13px;font-weight:600;color:#1a1a1a;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.cgrp .crow.gm .ord{cursor:default}
+.addc-w{display:flex;gap:8px}
+.addc-w .addc2{flex:1}
+.gnote{display:flex;align-items:flex-start;gap:8px;margin:0 0 14px;padding:12px 14px;border-radius:8px;background:#f3f2ff}
+.gnote p{margin:0;font-size:13px;color:#1a1a1a;line-height:1.5}
+.gnote p span{display:block;color:#6b7280;font-size:12px}
+.gnote2{margin:10px 0 0;font-size:12px;color:#6b7280}
+.gsep{color:#b3b8c3}
+.gext{display:block;margin-top:2px;font-size:12px;color:#c2570c}
+.gext.g2{color:#3617ce}
+.perm-tag{display:inline-flex;align-items:center;height:22px;margin-left:6px;padding:0 8px;border-radius:4px;font-size:12px;font-weight:600;white-space:nowrap}
+.perm-tag.lock{background:#eceef3;color:#5c6577}
+
+.gwhen{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;background:#fff;border:1px dashed #c9bff5;color:#3617ce;font-size:12px;white-space:nowrap}
+.cgrp-h .gpv{height:28px;margin-left:4px;padding:0 24px 0 8px;border:1px solid #c9bff5;border-radius:6px;background:#fff;font-size:12px;color:#3617ce;cursor:pointer}
+.gpvh{margin:8px 12px;padding:8px 12px;border:1px dashed #c9ced8;border-radius:10px;font-size:11.5px;color:#8b9199;background:#f6f7f9}
+
+/* 하단 고정 바 : 본문(#scrForm, 안쪽 여백 40px 32px 56px)의 아래 여백만큼 내려 흰 카드 맨 아래에 붙인다. 예전 -48px이라 8px 떠 있었다 */
+#scrForm #footForm{margin-bottom:-56px}
+@media(max-width:900px){#scrForm #footForm{margin-left:-16px;margin-right:-16px;margin-bottom:-40px}}
+#vToggle[hidden],#bVerify[hidden]{display:none!important}
+#alB{white-space:pre-line}   /* 저장 시 구성 검증 오류를 줄마다 보여준다 */
+/* ===== v0.3.1 등록 · 수정 화면 (SB 기준). 상세(body.ro-mode)는 그대로 ===== */
+/* 기본 정보 : 2열(주문 유형 · 프로세스명 / 적용 일시 · 사용 여부) + 설명 한 줄, 필수 점 표시, 상태 배지 없음 */
+body:not(.ro-mode) #accBasic .acc-t{font-size:18px;font-weight:700;color:#1a1a1a}
+body:not(.ro-mode) #accBasic .acc-rt .bdg,body:not(.ro-mode) #accBasic .acc-sum{display:none}
+body:not(.ro-mode) #secBasic .bt .th{font-size:13px;color:#454f59}
+body:not(.ro-mode) #secBasic .bt .th.req span::after{right:-8px;top:-2px;background:#e5333a}
+body:not(.ro-mode) #secBasic .bt .td{padding:8px 14px}
+body:not(.ro-mode) #secBasic .bt>div{min-height:56px}
+body:not(.ro-mode) #secBasic #fPtWrap,body:not(.ro-mode) #secBasic .tf{width:100%;max-width:none}
+body:not(.ro-mode) #secBasic #fPtWrap select{width:100%}
+.dt31{position:relative;display:flex;align-items:center;width:224px;height:36px;border:1px solid var(--line-strong);border-radius:4px;background:#fff}
+.dt31:focus-within{border-color:var(--accent)}
+.dt31 input[type=text]{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;padding:0 0 0 14px;font-size:13px}
+.dt31 input[type=text]::placeholder{color:#a3a9b5}
+.dt31-ic{flex:none;width:36px;height:100%;border:0;background:none;display:grid;place-items:center;cursor:pointer;padding:0}
+.dt31 input[type=datetime-local]{position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
+body:not(.ro-mode) #secBasic .rad{gap:20px}
+
+/* 프로세스 설정 머리줄 : [불러오기]만 */
+body:not(.ro-mode) #leftCard .card-h h3{font-size:18px;font-weight:700}
+#leftCard #bCopyTop.btn31o{height:44px !important;padding:0 24px !important;border-radius:8px !important;border:1px solid #c4c9cf !important;background:#fff !important;color:#1a1a1a !important;font-size:14px !important;font-weight:600 !important;cursor:pointer}
+#leftCard #bCopyTop.btn31o:hover{border-color:var(--accent) !important;color:var(--accent) !important}
+
+/* 컨테이너 카드 : 회색 테두리, 번호는 텍스트, 고정 · 미작성 배지는 이름 바로 뒤, 코너 수 숨김 */
+body:not(.ro-mode) #leftCard .tpl,body:not(.ro-mode) #leftCard .tpl.on,body:not(.ro-mode) #leftCard .tpl.open{border:1px solid var(--line) !important;box-shadow:none !important;border-radius:12px}
+body:not(.ro-mode) #leftCard .tph{height:76px;padding:0 24px}
+body:not(.ro-mode) #leftCard .tph .num,body:not(.ro-mode) #leftCard .tpl.on .num{min-width:0;height:auto;padding:0;background:none !important;color:#9aa0a6 !important;font-size:20px;font-weight:600}
+body:not(.ro-mode) #leftCard .tph .nm{font-size:20px;font-weight:600}
+body:not(.ro-mode) #leftCard .tph .nm.ph{color:#9aa0a6}
+body:not(.ro-mode) #leftCard .tph .cn{display:none}
+body:not(.ro-mode) #leftCard .bdg-fix{margin-left:6px;height:24px;padding:0 9px;background:#e8ecef;color:#454f59;font-size:12px;font-weight:500}
+.bdg31{display:inline-flex;align-items:center;flex:none;height:24px;padding:0 9px;border-radius:4px;font-size:12px;font-weight:500}
+.bdg31.todo{background:#ffe5e3;color:#e5333a}
+.bdg31.chk{background:#ffedd5;color:#c2570c}
+body:not(.ro-mode) #leftCard .tbody{padding:0 24px 24px}
+/* 컨테이너명 : 라벨 칸 + 입력칸 한 줄 */
+.row31{display:grid;grid-template-columns:166px minmax(0,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.row31+.row31{border-top:0}
+.row31 .th31{display:flex;align-items:center;padding:0 14px;background:var(--surface-2);font-size:13px;color:#454f59}
+.row31 .th31.req span{position:relative}
+.row31 .th31.req span::after{content:"";position:absolute;right:-8px;top:-2px;width:4px;height:4px;border-radius:50%;background:#e5333a}
+.row31 .td31{padding:12px 14px}
+.row31 .td31 .sname{margin:0 !important;width:100%;height:36px}
+body:not(.ro-mode) #leftCard .tcol-h{margin:36px 0 14px}
+body:not(.ro-mode) #leftCard .tcol-h .flbl{font-size:16px;font-weight:700}
+body:not(.ro-mode) #leftCard .tcol-h .flbl::before{content:"•";margin-right:6px}
+body:not(.ro-mode) #leftCard .tcol-n{font-size:12px;color:#a3a9b5}
+/* 코너 구성 박스 : 왼쪽 목록 + [코너 추가], 오른쪽 상세 */
+body:not(.ro-mode) #leftCard .tsplit{grid-template-columns:342px minmax(0,1fr);gap:10px;align-items:stretch;border:1px solid var(--line);border-radius:8px;padding:26px}
+body:not(.ro-mode) #leftCard .tcol{display:flex;flex-direction:column;gap:12px}
+body:not(.ro-mode) #leftCard .tcont .tempty{display:flex;align-items:center;justify-content:center;min-height:108px;padding:0;border:1px solid #c4c9cf;border-radius:6px;font-size:12px;font-weight:400;color:#454f59}
+body:not(.ro-mode) #leftCard .addc2{height:46px;border:0;border-radius:6px;background:var(--accent);color:#fff;font-size:15px;font-weight:600}
+body:not(.ro-mode) #leftCard .addc2:hover{background:#2c10b0}
+body:not(.ro-mode) #leftCard .dcol.dwait,body:not(.ro-mode) #leftCard .dcol .dempty31{display:flex;align-items:center;justify-content:center;min-height:166px;height:100%;padding:0 20px;border:1px solid #c4c9cf;border-radius:6px;color:#454f59;font-size:13px;text-align:center;line-height:1.6}
+body:not(.ro-mode) #leftCard .dcol:has(.dempty31){border:0;padding:0;min-height:0;background:none}
+body:not(.ro-mode) #leftCard .dcol:has(.dempty31) #detail{height:100%}
+body:not(.ro-mode) #leftCard .addt-wrap{margin-top:52px}
+body:not(.ro-mode) #leftCard #tadd{width:auto !important;height:50px;padding:0 26px;border-radius:8px;font-size:15px;font-weight:600}
+@media (max-width:1200px){body:not(.ro-mode) #leftCard .tsplit{grid-template-columns:1fr}}
+
+/* 미리보기 : 컨테이너명 + 단계 번호, 코너가 없으면 빈 화면 안내 + [옵션 선택하기] */
+.stp31{display:flex;align-items:center;padding:2px 2px 8px}
+.stp31 i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:600;background:#e8ecef;color:#454f59}
+.stp31 i.on{background:var(--accent);color:#fff}
+.stp31 i.done{background:#eeebfd;color:var(--accent)}
+.stp31 b{flex:none;width:12px;height:2px;background:#e8ecef}
+body:not(.ro-mode) #pvCard .pvstg .sb-stage{font-size:17px;font-weight:700;color:#1a1a1a;padding:6px 2px 12px}
+#pvCard.pv31e .fo-top{display:none}
+#pvCard.pv31e .scroll{background:#f5f6f8}
+#pvCard.pv31e .sg{min-height:100%;display:flex}
+.pv31-empty{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;text-align:center;font-size:14px;line-height:1.6;color:#454f59}
+#pvCard.pv31e .fo-bt .go{background:#8b8ef7}
+#pvCard.pv31e .fo-ins{display:none}
+#pvCard.pv31e .phone.pp-on .fo-bottom{display:block;padding:16px 0 0;background:#fff}
+#pvCard.pv31e .fo-bt .tlogo{background:#fff;box-shadow:0 0 0 1px #e8ecef}
+body:not(.ro-mode) #leftCard .tcont:has(>.tempty){border:0;padding:0;background:none}
+body:not(.ro-mode) #leftCard .tph.fixed .grip{display:none}
+body:not(.ro-mode) #secBasic #fPt:has(option[value=""]:checked){color:#a3a9b5}
+
+/* 하단 바 : 취소는 왼쪽, 저장은 오른쪽. 컨테이너 · 코너 수는 숨김 */
+body:not(.ro-mode) #footForm .bb-k{display:none}
+body:not(.ro-mode) #footForm #bCancel{height:auto;min-height:46px;padding:0 24px;border-radius:8px;border:1px solid #c4c9cf;background:#fff;font-size:15px;font-weight:600;color:#1a1a1a}
+body:not(.ro-mode) #footForm #bSave{min-height:46px;padding:0 24px;border-radius:8px;font-size:15px}
+
+/* ===== v0.3.1 코너 추가 팝업 (SB 기준) ===== */
+#cadDim .modal.cad31{width:1280px;height:auto;max-height:calc(100vh - 32px)}
+.cad31 .m-head{height:auto;padding:28px 32px 0}
+.cad31 .m-head h3{font-size:22px}
+.cad31 .m-body{padding:20px 32px 0;overflow:auto}
+.cad31-f{padding:24px 28px !important;gap:14px !important;border:0 !important;background:#f5f6f8 !important}
+.cad31-f .cf-row{display:flex;align-items:center;gap:12px}
+.cad31-f .fl{flex:none;font-size:15px;font-weight:500;color:#1a1a1a;margin-right:4px}
+.cad31-f .cf-sep{flex:none;width:1px;height:28px;background:#dfe3ea;margin:0 8px}
+.cad31-f .cf-sel{flex:none;width:228px}
+.cad31-f .cf-sel select{width:100%;height:44px;border-radius:6px;font-size:15px;background-color:#fff}
+.cad31-f #cKey{flex:none;width:344px;height:44px;border:1px solid var(--line-strong);border-radius:6px;padding:0 14px;font-size:15px;background:#fff}
+.cad31-f #cKey::placeholder{color:#a3a9b5}
+.cad31-f .cf-act{margin-left:auto;display:flex;gap:10px}
+.cad31-f .cf-act .btn{height:44px;min-width:78px;padding:0 18px;border-radius:6px;font-size:15px;font-weight:600}
+.cad31-f .cf-act .btn.line{background:#fff;border:1px solid #1a1a1a;color:#1a1a1a}
+/* 상태 멀티 선택 */
+.ms31{position:relative;flex:none;width:298px}
+.ms31-box{width:100%;height:44px;display:flex;align-items:center;gap:6px;padding:0 12px 0 6px;border:1px solid var(--line-strong);border-radius:6px;background:#fff;cursor:pointer;text-align:left}
+.ms31.open .ms31-box{border-color:var(--accent)}
+.ms31-chips{flex:1;display:flex;gap:6px;min-width:0;overflow:hidden}
+.ms31-chip{flex:none;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 8px 0 10px;border-radius:4px;background:#eef0f3;font-size:14px;color:#454f59}
+.ms31-chip i{font-style:normal;font-size:16px;line-height:1;color:#6b7280;cursor:pointer}
+.ms31-chip i:hover{color:#1a1a1a}
+.ms31-ph{padding-left:8px;color:#a3a9b5;font-size:14px}
+.ms31-car{flex:none;color:#1a1a1a;transition:transform .15s}
+.ms31.open .ms31-car{transform:rotate(180deg)}
+.ms31-menu{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;display:flex !important;flex-direction:column;gap:0 !important;padding:6px 0;background:#fff;border:1px solid var(--line-strong);border-radius:8px;box-shadow:0 8px 24px rgba(20,24,40,.12)}
+.ms31-menu[hidden]{display:none !important}
+.ms31-menu label{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;font-size:14px;cursor:pointer}
+.ms31-menu label:hover{background:#f5f6f8}
+/* 조회 결과 머리줄 + 보기 방식 */
+.cad31-h{display:flex;align-items:center;gap:10px;margin:36px 0 14px}
+.cad31-h h4{margin:0;font-size:22px;font-weight:700;color:#1a1a1a}
+.cad31-h .c{font-size:15px;color:#1a1a1a}
+.cad31-h .c b{color:var(--accent);font-weight:500}
+.vw31{margin-left:auto;display:flex;gap:6px}
+.vw31 button{height:32px;padding:0 12px;border-radius:16px;border:1px solid #c4c9cf;background:#fff;font-size:13px;color:#1a1a1a;cursor:pointer}
+.vw31 button.on{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+/* 리스트형 */
+.cad31-tbl{border:0 !important;border-radius:0 !important}
+.cad31-tbl table{table-layout:fixed;width:100%;border-top:1px solid #dfe3ea}
+.cad31-tbl th{height:54px;background:#f5f6f8 !important;font-size:15px !important;font-weight:600;color:#1a1a1a !important;padding:0 14px !important}
+.cad31-tbl td{height:auto !important;padding:8px 14px !important;font-size:15px !important;color:#1a1a1a;border-bottom:1px solid var(--line)}
+.cad31-tbl th.l,.cad31-tbl td.l{text-align:left}
+.cad31-tbl th:first-child,.cad31-tbl td:first-child{text-align:center}
+.cad31-tbl td{overflow:hidden;text-overflow:ellipsis;word-break:keep-all}
+.cad31-tbl tr[data-i]{cursor:pointer}
+.cad31-tbl tr.sel td{background:#eef2fe !important}
+.cad31-tbl tr.dis td{background:#e9ecef !important;color:#a3a9b5 !important;cursor:default}
+.cad31-tbl tr.dis .th31b{opacity:.7}
+/* 체크 박스 */
+.cb31{display:inline-block;width:20px;height:20px;border:1.5px solid #b8bec7;border-radius:4px;background:#fff;vertical-align:middle;position:relative}
+.cb31.on{background:var(--accent);border-color:var(--accent)}
+.cb31.on::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.cb31.off{background:#f1f3f5;border-color:#d3d8e0}
+/* 상태 배지 */
+.st31{display:inline-block;min-width:0;padding:4px 10px !important;border-radius:4px;font-size:14px !important;font-weight:500;line-height:1.4}
+.st31.add{background:#dcf7e6 !important;color:#0f8a4b !important}
+.st31.nadd{background:#ffeedd !important;color:#e2730f !important}
+.st31.go{background:#eceef3 !important;color:#5c6577 !important}
+/* 미리보기 썸네일 : FO 코너를 축소 */
+.th31b{width:152px;height:86px;border-radius:6px;background:#eef0f3;display:flex;justify-content:center;overflow:hidden}
+.th31p{width:76px;height:82px;margin-top:4px;background:#fff;border-radius:4px;overflow:hidden;position:relative}
+.th31s{position:absolute;left:0;top:0;width:300px;transform:scale(.253);transform-origin:0 0;pointer-events:none}
+.th31s .fo-corner{margin:0 !important;border:0 !important;box-shadow:none !important}
+/* 카드형 */
+.cad31-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding-top:4px}
+.cc31{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;cursor:pointer;display:flex;flex-direction:column;gap:10px}
+.cc31:hover{border-color:#ada0eb}
+.cc31.on31{border-color:var(--accent);background:#eef2fe;box-shadow:0 0 0 1px var(--accent)}
+.cc31.dis{background:#e9ecef;cursor:default;color:#a3a9b5}
+.cc31-t{display:flex;justify-content:space-between;align-items:center}
+.cc31 .th31b{width:100%;height:150px}
+.cc31 .th31p{width:132px;height:146px}
+.cc31 .th31s{transform:scale(.44)}
+.cc31-b{display:flex;flex-direction:column;gap:3px;min-width:0}
+.cc31-b b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc31-b span{font-size:12.5px;color:#454f59;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc31-b em{font-style:normal;font-size:12px;color:#8a909c}
+.cc31.dis .cc31-b b,.cc31.dis .cc31-b span{color:#a3a9b5}
+.cad31-cards .emptyrow{grid-column:1/-1}
+/* 페이지 · 하단 */
+.cad31 #cPager .pager{margin-top:22px}
+.cad31 .m-foot{justify-content:flex-end;gap:10px;padding:20px 32px 28px;border-top:0}
+.cad31 .m-foot .btn{min-width:88px;height:52px;padding:0 24px;border-radius:8px;font-size:17px;font-weight:600}
+.cad31 .m-foot #cCancel{background:#fff;border:1px solid #1a1a1a;color:#1a1a1a}
+
+
+/* ===== 12-02 스타일 정렬 : 상품 전시 관리 v0.4 등록 화면(product-v040.html · src/style.css)과 같은 글자 크기 · 여백 · 선 · 높이 =====
+   예전 v0.3.1 'SB 기준' 크기(제목 18~20px · 버튼 44~50px · 본문 14~15px)는 이 블록이 덮어쓴다. 기준값(상품 전시 v0.4 실측)
+   - 섹션 카드 : 테두리 1px #E5E7F0 · 모서리 10px · 카드 사이 20px · 머리 18/20/14px · 제목 16px/700 #1A1A1A · 본문 4/20/18px
+   - 라벨 · 값 표 : 라벨 130px · 배경 #F7F8FB · 13px/400 #20293B · 안쪽 16px / 값 안쪽 14px 20px · 행 구분선 1px #E5E7F0
+   - 소제목 : 14px/700 + 점 · 위 20px 아래 12px / 입력 · 셀렉트 : 38px · 12px · 모서리 8px · 테두리 #D5D9E7
+   - 버튼 : 38px · 12px/600 · 좌우 17px · 모서리 8px / 작은 버튼 30px · 11px / 배지 10px/600 · 1px 6px · 모서리 4px */
+html body .crumb{font-size:11px;margin:0 0 10px}
+/* 섹션 카드 : 기본 정보 */
+html body .acc{border:1px solid #E5E7F0;border-radius:10px;margin-bottom:20px}
+html body .acc-h{min-height:0;padding:18px 20px 14px;background:#fff;border-bottom:0}
+html body .acc-t,html body:not(.ro-mode) #accBasic .acc-t{font-size:16px;font-weight:700;color:#1A1A1A}
+html body .acc-b{padding:4px 20px 18px}
+/* 기본 정보 표 (등록 · 수정 · 상세) */
+html body .acc-b .bt{grid-template-columns:130px minmax(0,1fr) 130px minmax(0,1fr);border-top:1px solid #E5E7F0}
+html body .acc-b .bt>div{border-bottom:1px solid #E5E7F0}
+html body .bt .th{padding:16px;background:#F7F8FB;border-right:1px solid #E5E7F0;font-size:13px;font-weight:400;line-height:1.6;color:#20293B}
+html body .bt .th span{font-size:13px;font-weight:400;color:#20293B}
+html body .bt .td{padding:14px 20px;font-size:13px;color:#20293B}
+html body:not(.ro-mode) #secBasic .bt>div{min-height:0}
+html body:not(.ro-mode) #secBasic .bt .td{padding:14px 20px}
+html body .bt .td .rad label{font-size:13px;font-weight:500;color:#20293B}
+/* 프로세스 설정 제목 · 오른쪽 버튼(모두 접기 · 불러오기) */
+html body #leftCard .card-h h3,html body:not(.ro-mode) #leftCard .card-h h3{font-size:16px;font-weight:700;color:#1A1A1A;letter-spacing:0}
+html body #leftCard .card-h .rt button{height:38px !important;min-height:0 !important;padding:0 17px !important;border:1px solid #D5D9E7 !important;border-radius:8px !important;background:#fff !important;color:#20293B !important;font-size:12px !important;font-weight:600 !important}
+/* 컨테이너 카드 : 섹션 카드와 같은 테두리 · 머리 */
+html body #leftCard .tpl,html body #leftCard .tpl.on,html body #leftCard .tpl.open,html body:not(.ro-mode) #leftCard .tpl,html body:not(.ro-mode) #leftCard .tpl.on,html body:not(.ro-mode) #leftCard .tpl.open{border:1px solid #E5E7F0 !important;border-radius:10px;box-shadow:none !important}
+html body #leftCard .tph{height:auto;min-height:0;padding:18px 20px 14px;gap:8px}
+html body #leftCard .tph .nm,html body:not(.ro-mode) #leftCard .tph .nm{font-size:16px;font-weight:700;color:#1A1A1A}
+html body #leftCard .tph .nm.ph,html body:not(.ro-mode) #leftCard .tph .nm.ph{color:#A3A9B5}
+html body #leftCard .tph .num,html body #leftCard .tpl.on .num,html body:not(.ro-mode) #leftCard .tph .num,html body:not(.ro-mode) #leftCard .tpl.on .num{display:inline-grid;place-items:center;min-width:23px;height:23px;padding:0 6px;border-radius:6px;background:var(--accent-soft) !important;color:var(--accent) !important;font-size:11px;font-weight:700}
+html body #leftCard .bdg-fix,html body:not(.ro-mode) #leftCard .bdg-fix,html body .bdg31{height:auto;margin-left:0;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:600;line-height:1.6}
+/* 컨테이너명 · URL 행 : 라벨 · 값 표 */
+html body .row31{grid-template-columns:130px minmax(0,1fr);border-top:1px solid #E5E7F0;border-bottom:1px solid #E5E7F0}
+html body .row31 .th31{padding:16px;background:#F7F8FB;border-right:1px solid #E5E7F0;font-size:13px;line-height:1.6;color:#20293B}
+html body .row31 .td31{padding:14px 20px}
+html body .row31 .td31 .sname,html body #leftCard .tpl input.sname{height:38px;font-size:12px;border-color:#D5D9E7;border-radius:8px}
+html body #leftCard .tbody .ro{height:38px;font-size:12px;color:#20293B;border-radius:8px}
+/* 코너 구성 소제목 : 상품 전시 소제목(.bh)과 같은 14px/700 + 점 */
+html body #leftCard .tcol-h{margin:20px 0 12px}
+html body #leftCard .tcol-h .flbl,html body:not(.ro-mode) #leftCard .tcol-h .flbl{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#1A1A1A}
+html body #leftCard .tcol-h .flbl::before,html body:not(.ro-mode) #leftCard .tcol-h .flbl::before{content:"";flex:none;width:4px;height:4px;margin:0;border-radius:50%;background:currentColor}
+/* 코너 구성 영역 : 상자 안 상자(테두리 겹침)를 없앤다. 목록과 상세 두 칸만 테두리를 둔다 */
+html body:not(.ro-mode) #leftCard .tsplit{border:0;border-radius:0;padding:0;gap:16px}
+html body #leftCard .tsplit{gap:16px}
+html body .dcol{border:1px solid #E5E7F0;border-radius:10px;padding:20px}
+html body .tempty,html body .dempty31{border-color:#E5E7F0;font-size:12px}
+html body .tcont .crow .cnm{font-size:13px;font-weight:600}
+/* 코너 추가 · 컨테이너 추가 버튼 */
+html body #leftCard .addc2,html body:not(.ro-mode) #leftCard .addc2{height:38px;border-radius:8px;font-size:12px;font-weight:600}
+html body:not(.ro-mode) #leftCard #tadd{height:38px;padding:0 17px;font-size:12px;font-weight:600}
+/* 하단 고정 바 버튼 (등록 · 수정) : 상세와 같은 38px */
+html body:not(.ro-mode) #footForm #bCancel,html body:not(.ro-mode) #footForm #bSave{height:38px;min-height:0;padding:0 17px;border-radius:8px;font-size:12px;font-weight:600}
+html body:not(.ro-mode) #footForm #bCancel{border-color:#D5D9E7;color:#20293B}
+/* 카드 머리 아래 구분선 없음(상품 전시와 같음) · 표 행 높이는 내용 + 안쪽 여백 */
+html body .acc .acc-h,html body .acc.open .acc-h{border-bottom:0}
+html body #leftCard .tbody{padding:4px 20px 18px;border-top:0}
+html body .acc-b .bt>div,html body:not(.ro-mode) #secBasic .bt>div{min-height:0}
+html body #leftCard #bCopyTop.btn31o{height:38px !important;padding:0 17px !important;border:1px solid #D5D9E7 !important;color:#20293B !important;font-size:12px !important;font-weight:600 !important}
+/* 팝업 : 상품 전시 v0.4 팝업(EPC 상품 조회)과 같은 제목 20px · 조회 조건 38px/12px · 표 13px · 하단 버튼 44px/14px */
+html body .modal .m-head h3,html body .ad-head h3{font-size:20px;font-weight:700;line-height:30px;color:#20293B}
+html body .modal th{height:54px;padding-left:16px;padding-right:16px;background:#F0F2F8;font-size:13px;font-weight:600;color:#20293B}
+html body .modal td{padding-left:16px;padding-right:16px;font-size:13px;color:#20293B}
+html body .modal .m-foot .btn{width:auto;min-width:0;height:44px;min-height:0;padding:0 17px;border-radius:8px;font-size:14px;font-weight:600}
+html body .modal .m-foot .btn:not(.primary){border-color:#20293B;color:#20293B}
+html body .cad31-f{padding:22px 26px;border-radius:12px;background:#F7F8FB}
+html body .cad31-f .fl{font-size:13px;font-weight:500;color:#20293B}
+html body .cad31-f select,html body .cad31-f input,html body .cad31-f .cf-sel select,html body .cad31-f .ms31-box{height:38px;min-height:0;border-radius:8px;font-size:12px}
+html body .cad31-f .ms31-chip{height:24px;font-size:12px}
+html body .cad31-f .btn{height:38px;min-height:0;padding:0 17px;border-radius:8px;font-size:12px;font-weight:600}
+html body .cad31-h h4{font-size:18px;font-weight:700;color:#20293B}
+html body .cad31-h .c,html body .cad31-h .c b{font-size:14px}
+html body .modal .st31{padding:3px 8px;font-size:12px;font-weight:600}
+html body .cad31-f{padding:22px 26px !important;background:#F7F8FB !important}
+html body .cad31-tbl th{background:#F0F2F8 !important;font-size:13px !important;color:#20293B !important;padding:0 16px !important}
+html body .cad31-tbl td{padding:8px 16px !important;font-size:13px !important;color:#20293B}
+html body .cad31-f #cKey{height:38px;border-radius:8px;font-size:12px}
+html body .cad31-f .cf-act .btn{height:38px;min-width:0;padding:0 17px;border-radius:8px;font-size:12px;font-weight:600}
+html body .cad31-f .cf-act .btn.line{border-color:#20293B;color:#20293B}
+html body .st31{padding:3px 8px !important;font-size:12px !important;font-weight:600}
+/* 12-02 드래그 이동 정책 : 끄는 동안 옮길 수 없는 코너 · 컨테이너를 흐리게, 이유를 배지로 (src/order8-create.ts) */
+#leftCard .crow.mv-off,#leftCard .tpl.mv-off,.pcl:not(#_):not(#_) .crow.mv-off{position:relative !important;cursor:not-allowed}
+#leftCard .crow.mv-off{background:#F7F8FB !important;border-color:#E5E7F0 !important}
+#leftCard .crow.mv-off>*,#leftCard .tpl.mv-off>*{opacity:.35;filter:grayscale(1)}
+#leftCard .crow.mv-off::after,#leftCard .tpl.mv-off::after{content:"이동 불가 · " attr(data-why);position:absolute;right:8px;bottom:6px;max-width:calc(100% - 16px);padding:2px 6px;border-radius:4px;background:#20293B;color:#fff;font-size:10px;font-weight:600;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:2}
+#leftCard .tpl.mv-off::after{top:16px;bottom:auto;right:56px}
+#leftCard .crow.mv-off::after{content:attr(data-why);max-width:72%}
+.mv-hint{position:fixed;left:50%;top:16px;z-index:60;transform:translateX(-50%);padding:8px 14px;border-radius:8px;background:#20293B;color:#fff;font-size:12px;font-weight:600;box-shadow:0 6px 20px rgba(32,41,59,.25);pointer-events:none}
+.mv-hint[hidden]{display:none}
 </style>
 </head>
 <body class="ul">
@@ -1712,16 +2053,15 @@ body:not(.authenticated) .app{display:none}
   <main class="main">
     <!-- ===== 조회 (주문 프로세스 관리) ===== -->
     <div class="sheet" id="scrList">
-      <div class="crumb">홈 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg> 주문 관리 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg> 주문 프로세스 관리 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg> <span class="cur">프로세스 관리 목록</span></div>
+      <div class="crumb2"><span>홈</span><span>주문 관리</span><span>주문 프로세스 관리</span></div>
       <h1>주문 프로세스 관리</h1>
-      <div class="hr"></div>
       <div class="lfilter">
         <div class="lf-row">
           <div class="lf-i"><span class="lt">사용 여부</span><div class="rad"><label><input type="radio" name="luse" value="" checked>전체</label><label><input type="radio" name="luse" value="Y">Y</label><label><input type="radio" name="luse" value="N">N</label></div></div>
           <div class="lf-i"><span class="lt">승인 상태</span><div class="chk"><label><input type="checkbox" id="lAp0" checked>전체</label><label><input type="checkbox" id="lAp1" checked>임시 저장</label><label><input type="checkbox" id="lAp2" checked>승인 대기</label><label><input type="checkbox" id="lAp3" checked>승인 완료</label><label><input type="checkbox" id="lAp4" checked>반려</label><label><input type="checkbox" id="lAp5" checked>요청 취소</label></div></div>
         </div>
         <div class="lf-row">
-          <div class="lf-i"><span class="lt">주문 유형</span><div class="sel" style="width:300px"><select id="lCat"><option value="">전체</option><option>이동전화 요금제형</option><option>휴대폰형 + 이동전화 요금제형</option><option>이동전화 요금제형 + 이동전화 base 옵션형</option><option>휴대폰형 + 이동전화 요금제형 + 이동전화 base 옵션형</option><option>태블릿형 + 이동전화 요금제형</option><option>웨어러블형 + 이동전화 요금제형</option><option>이동전화 base 옵션형</option><option>이동전화 base 제휴형</option><option>플랫폼형</option><option>로밍형</option></select></div></div>
+          <div class="lf-i"><span class="lt">주문 유형</span><div class="sel" style="width:300px"><select id="lCat"><option value="">전체</option><option>이동전화 요금제형</option><option>휴대폰형 + 이동전화 요금제형</option><option>이동전화 요금제형 + 이동전화 base 옵션형</option><option>휴대폰형 + 이동전화 요금제형 + 이동전화 base 옵션형</option><option>휴대폰형</option><option>태블릿형 + 이동전화 요금제형</option><option>웨어러블형 + 이동전화 요금제형</option><option>이동전화 base 옵션형</option><option>이동전화 base 제휴형</option><option>플랫폼형</option><option>로밍형</option></select></div></div>
           <div class="lf-i"><span class="lt">프로세스 ID</span><div class="tf"><input type="text" id="lId" placeholder="최대 30자까지 입력 가능" maxlength="30" autocomplete="off"><button class="clr" type="button" data-clr="lId" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
           <div class="lf-i"><span class="lt">프로세스명</span><div class="tf"><input type="text" id="lNm" placeholder="최대 30자까지 입력 가능" maxlength="30" autocomplete="off"><button class="clr" type="button" data-clr="lNm" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
           <div class="lf-i"><span class="lt">등록 기간</span><div class="dt"><input type="text" id="lFrom" placeholder="0000.00.00" maxlength="10" autocomplete="off"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#555" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></div><span>-</span><div class="dt"><input type="text" id="lTo" placeholder="0000.00.00" maxlength="10" autocomplete="off"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#555" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></div></div>
@@ -1729,8 +2069,8 @@ body:not(.authenticated) .app{display:none}
         </div>
       </div>
       <div class="rhead"><h2>조회 결과</h2><span class="c">총 <b id="lCnt">0</b>건</span></div>
-      <div class="tbl ltbl lhscroll"><table>
-        <colgroup><col style="width:170px"><col style="width:320px"><col><col style="width:110px"><col style="width:100px"><col style="width:90px"><col style="width:150px"><col style="width:140px"><col style="width:100px"></colgroup><thead><tr><th>프로세스ID</th><th class="l">주문유형</th><th class="l">프로세스명</th><th>승인상태</th><th>사용여부</th><th>전시수</th><th>최종 수정일</th><th class="l">최종 수정자</th><th>복사</th></tr></thead>
+      <div class="tbl ltbl"><table>
+        <thead><tr><th>No.</th><th>프로세스 ID</th><th>버전</th><th>프로세스명</th><th>주문 유형</th><th>프로세스 구성</th><th>매핑 전시 수</th><th>승인 상태</th><th>사용 여부</th><th>적용 일시</th><th>최종 수정자</th><th>최종 수정 일시</th><th>복사</th></tr></thead>
         <tbody id="lBody"></tbody></table>
         <div class="emptyrow" id="lEmpty" hidden>조회된 프로세스가 없습니다.</div>
       </div>
@@ -1771,16 +2111,21 @@ body:not(.authenticated) .app{display:none}
               <div id="secBasic">
                 <div class="bt">
                   <!-- 주문 유형: 주문 대상 상품 유형 하나뿐이라(상품 대상 주문 유형은 요구사항에서 빠져 삭제) 상품 유형 셀렉트만 둔다. 값은 숨긴 select#fCat에 두고 기존 로직이 그대로 읽는다 -->
-                  <div class="th"><span>주문 유형</span></div>
-                  <div class="td wide" id="catTd"><div class="sel cat-pt" id="fPtWrap"><select id="fPt" aria-label="상품 유형"><option value="">상품 유형을 선택하세요</option><option>이동전화 요금제형</option><option>휴대폰형 + 이동전화 요금제형</option><option>이동전화 요금제형 + 이동전화 base 옵션형</option><option>휴대폰형 + 이동전화 요금제형 + 이동전화 base 옵션형</option><option>태블릿형 + 이동전화 요금제형</option><option>웨어러블형 + 이동전화 요금제형</option><option>이동전화 base 옵션형</option><option>이동전화 base 제휴형</option><option>플랫폼형</option><option>로밍형</option></select></div><select id="fCat" hidden aria-hidden="true" tabindex="-1"><option selected>선택</option><option>주문 대상 상품 유형</option><option>이동전화 요금제형</option><option>휴대폰형 + 이동전화 요금제형</option><option>이동전화 요금제형 + 이동전화 base 옵션형</option><option>휴대폰형 + 이동전화 요금제형 + 이동전화 base 옵션형</option><option>태블릿형 + 이동전화 요금제형</option><option>웨어러블형 + 이동전화 요금제형</option><option>이동전화 base 옵션형</option><option>이동전화 base 제휴형</option><option>플랫폼형</option><option>로밍형</option></select></div>
+                  <div class="th req"><span>주문 유형</span></div>
+                  <div class="td" id="catTd"><div class="sel cat-pt" id="fPtWrap"><select id="fPt" aria-label="주문 유형"><option value="">선택하세요</option><option>이동전화 요금제형</option><option>휴대폰형 + 이동전화 요금제형</option><option>이동전화 요금제형 + 이동전화 base 옵션형</option><option>휴대폰형 + 이동전화 요금제형 + 이동전화 base 옵션형</option><option>휴대폰형</option><option>태블릿형 + 이동전화 요금제형</option><option>웨어러블형 + 이동전화 요금제형</option><option>이동전화 base 옵션형</option><option>이동전화 base 제휴형</option><option>플랫폼형</option><option>로밍형</option></select></div><select id="fCat" hidden aria-hidden="true" tabindex="-1"><option selected>선택</option><option>주문 대상 상품 유형</option><option>이동전화 요금제형</option><option>휴대폰형 + 이동전화 요금제형</option><option>이동전화 요금제형 + 이동전화 base 옵션형</option><option>휴대폰형 + 이동전화 요금제형 + 이동전화 base 옵션형</option><option>휴대폰형</option><option>태블릿형 + 이동전화 요금제형</option><option>웨어러블형 + 이동전화 요금제형</option><option>이동전화 base 옵션형</option><option>이동전화 base 제휴형</option><option>플랫폼형</option><option>로밍형</option></select></div>
                   <!-- 프로세스 ID는 등록 · 수정 화면에서 숨기고 상세(조회) 화면의 기본 정보에서만 보인다 -->
                   <div class="th fid-row"><span>프로세스 ID</span></div>
                   <div class="td wide fid-row"><div class="ro" id="fId">저장 시 자동 채번</div></div>
-                  <div class="th"><span>프로세스명</span></div>
-                  <div class="td wide"><div class="tf w630"><input type="text" id="fName" placeholder="프로세스명을 입력하세요" autocomplete="off"><button class="clr" type="button" data-clr="fName" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
+                  <div class="th req"><span>프로세스명</span></div>
+                  <div class="td"><div class="tf w630"><input type="text" id="fName" placeholder="프로세스명을 입력하세요" autocomplete="off"><button class="clr" type="button" data-clr="fName" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
 
-                  <div class="th"><span>사용 여부</span></div>
-                  <div class="td wide"><div class="rad"><label><input type="radio" name="use" id="uN" value="N" checked>N</label><label><input type="radio" name="use" id="uY" value="Y" disabled>Y</label></div><span class="hint" id="uHint">등록 시 N 고정 · 승인 완료 후 Y 선택 가능</span></div>
+                  <!-- v0.3.1 : 적용 일시(필수) · 사용 여부(Y 기본) · 설명 (SB 기준) -->
+                  <div class="th req"><span>적용 일시</span></div>
+                  <div class="td"><div class="dt31"><input type="text" id="fAd" placeholder="YYYY.MM.DD HH:MM" maxlength="16" autocomplete="off" inputmode="numeric" aria-label="적용 일시"><button type="button" class="dt31-ic" id="fAdBtn" aria-label="달력 열기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#454f59" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></button><input type="datetime-local" id="fAdPick" tabindex="-1" aria-hidden="true"></div></div>
+                  <div class="th req"><span>사용 여부</span></div>
+                  <div class="td"><div class="rad"><label><input type="radio" name="use" id="uY" value="Y" checked>Y</label><label><input type="radio" name="use" id="uN" value="N">N</label></div><span class="hint" id="uHint"></span></div>
+                  <div class="th"><span>설명</span></div>
+                  <div class="td wide"><div class="tf"><input type="text" id="fDesc" placeholder="내용을 입력하세요" maxlength="200" autocomplete="off" aria-label="설명"></div></div>
                 </div>
               </div>
               <div id="secDInfo" hidden><div class="bt" id="dInfo"></div></div>
@@ -1808,11 +2153,11 @@ body:not(.authenticated) .app{display:none}
         <div class="bb-l">
           <span class="bb-k">컨테이너<b class="bbT">0</b><small>단계</small></span>
           <span class="bb-k">코너<b class="bbC">0</b><small>개</small></span>
-          <button class="vchip" id="vToggle" type="button" aria-expanded="false" aria-controls="vSheet">구성 검증<span class="vbadge before" id="vBadge">미검증</span><svg class="car" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button>
+          <button class="vchip" id="vToggle" type="button" hidden aria-expanded="false" aria-controls="vSheet">구성 검증<span class="vbadge before" id="vBadge">미검증</span><svg class="car" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button>
         </div>
         <div class="bb-r">
           <button class="btn" id="bCancel" type="button">취소</button>
-          <button class="btn line" id="bVerify" type="button">전체 구성 검증</button>
+          <button class="btn line" id="bVerify" type="button" hidden>전체 구성 검증</button>
           <button class="btn primary" id="bSave" type="button">저장</button>
         </div>
         </div>
@@ -1901,24 +2246,40 @@ body:not(.authenticated) .app{display:none}
 </div></div>
 
 <!-- 코너 추가하기 (PG032-PU01) : 목록형 -->
-<div class="dim" id="cadDim"><div class="modal" role="dialog" aria-label="코너 추가하기">
-  <div class="m-head"><div><h3>코너 추가하기</h3></div><button class="m-close" id="cadX" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="dim" id="cadDim"><div class="modal cad31" role="dialog" aria-label="코너 추가">
+  <!-- v0.3.1 : 코너 추가 팝업 SB 기준 (상태 멀티 선택 · 코너 유형 · 검색어 / 리스트형 · 카드형 / 미리보기 · 타이틀 컬럼) -->
+  <div class="m-head"><div><h3>코너 추가</h3></div><button class="m-close" id="cadX" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="m-body">
-    <div class="sbox"><div class="sfilter"><span class="fl">상태</span><div class="chk"><label><input type="checkbox" id="cS0" checked>전체</label><label><input type="checkbox" id="cS1" checked>추가됨</label><label><input type="checkbox" id="cS2" checked>미추가</label></div>
-      <span class="fl" style="margin-left:18px">검색어</span><select id="cKind"><option value="">전체</option><option value="n">코너명</option><option value="i">코너 ID</option></select>
-      <input type="text" id="cKey" placeholder="검색어를 입력하세요" autocomplete="off">
-      <button class="btn" id="cReset" type="button">초기화</button><button class="btn primary" id="cBtn" type="button">조회</button>
-    </div></div>
+    <div class="sbox cad31-f">
+      <div class="cf-row">
+        <span class="fl">상태</span>
+        <div class="ms31" id="cStWrap">
+          <button type="button" class="ms31-box" id="cStBox" aria-haspopup="listbox" aria-expanded="false"><span class="ms31-chips" id="cStChips"></span><svg class="ms31-car" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="ms31-menu chk" id="cStMenu" hidden><label><input type="checkbox" id="cS0" checked>전체</label><label><input type="checkbox" id="cS1" checked>추가됨</label><label><input type="checkbox" id="cS2" checked>미추가</label></div>
+        </div>
+        <i class="cf-sep" aria-hidden="true"></i>
+        <span class="fl">코너 유형</span>
+        <div class="sel cf-sel"><select id="cType" aria-label="코너 유형"><option value="">전체</option><option>단말</option><option>요금제</option><option>부가서비스</option><option>로밍</option><option>커머스</option></select></div>
+      </div>
+      <div class="cf-row">
+        <span class="fl">검색어</span>
+        <div class="sel cf-sel"><select id="cKind" aria-label="검색 항목"><option value="n">코너명</option><option value="i">코너 ID</option><option value="q">타이틀</option></select></div>
+        <input type="text" id="cKey" placeholder="검색어를 입력하세요" autocomplete="off">
+        <span class="cf-act"><button class="btn line" id="cReset" type="button">초기화</button><button class="btn primary" id="cBtn" type="button">조회</button></span>
+      </div>
+    </div>
     <div class="ptabs2" id="cTabs"></div>
-    <p class="cnt2" id="cCnt"></p>
-    <div class="tbl"><table>
-      <thead><tr><th style="width:64px">선택</th><th>코너 ID</th><th class="l">코너명</th><th>구분</th><th>상태</th></tr></thead>
+    <div class="cad31-h"><h4>조회 결과</h4><span class="c">총 <b id="cTot">0</b>건</span><p class="cnt2" id="cCnt" hidden></p><span class="vw31" role="group" aria-label="보기 방식"><button type="button" class="on" data-vw="list">리스트형</button><button type="button" data-vw="card">카드형</button></span></div>
+    <div class="tbl cad31-tbl" id="cTblWrap"><table>
+      <colgroup><col style="width:84px"><col style="width:176px"><col style="width:120px"><col style="width:150px"><col><col><col style="width:110px"></colgroup>
+      <thead><tr><th>선택</th><th class="l">미리보기</th><th class="l">코너 유형</th><th class="l">코너 ID</th><th class="l">코너명</th><th class="l">타이틀</th><th>상태</th></tr></thead>
       <tbody id="cRows"></tbody></table>
       <div class="emptyrow" id="cEmpty" hidden>조회된 코너가 없습니다.</div>
     </div>
+    <div class="cad31-cards" id="cCards" hidden></div>
     <div id="cPager"></div>
   </div>
-  <div class="m-foot"><button class="btn" id="cCancel" type="button">닫기</button><button class="btn primary" id="cOk" type="button" disabled>적용</button></div>
+  <div class="m-foot"><button class="btn" id="cCancel" type="button">취소</button><button class="btn primary" id="cOk" type="button" disabled>적용</button></div>
 </div></div>
 
 <!-- Alert -->
@@ -1935,7 +2296,11 @@ function C(n,id,t,o){var c={u:++uid,n:n,id:id,t:t,p:0,mode:'always',cg:[{conds:[
 
 var PAYOPTS=['24개월','30개월','일시불','6개월','12개월','18개월','36개월','48개월'];
 /* FO 화면 기준 코너 (코너 구성 엑셀 261023 · 1~4번은 '단말 상품 기본 정보' 하나로 통일) */
-function cDeliv(){return C('배송 옵션 선택','CN-ORD-0001','주문',{opts:['바로도착','행복배송','일반배송','바로픽업'],screens:['배송방법 선택','고객주소 입력','배송가능여부 확인']})}
+/* 12-02 상품 정보 : 단말이 있는 프로세스의 첫 번째 컨테이너 첫 번째 코너로 고정(fix). 표시 전용, 상품은 상품 전시에서 연결하고 여기서 고르지 않는다.
+   코너 ID CN-PRD-0005는 예전 '단말 상품 기본 정보' 번호를 다시 썼다(미확정, 코너 구성 엑셀 확인 필요) */
+function cInfo(){return C('상품 기본 정보','CN-PRD-0005','상품 연동',{fix:true})}
+function isFix(c){return !!(c&&(c.epc||c.fix))}
+function cDeliv(){return C('배송 옵션 선택','CN-ORD-0001','주문',{opts:['바로도착','행복배송','일반배송','바로픽업']})}
 function cPre(){return C('대리 가입 여부 선택','CN-ORD-0002','주문',{opts:['직접 사용','다른 사람이 사용']})}
 function cJoin(){return C('가입 방식 선택','CN-ORD-0003','주문',{opts:['신규가입','번호이동','기기변경']})}
 function cPay(){return C('기기 납부 방식 선택','CN-ORD-0004','주문',{opts:PAYOPTS.slice()})}
@@ -1949,7 +2314,7 @@ function cRew(){return C('바로 보상 신청','CN-ORD-0009','주문',{opts:['�
 function cIns(){return C('단말 보험 선택','CN-ORD-0010','주문',{opts:['T ALL케어 플러스 파손형','T ALL케어 플러스 분실파손형','보험 없이 주문 진행']})}
 function cAddv(){return C('보험 외 부가서비스 선택','CN-ORD-0011','주문',{opts:['Wavve 앤 데이터','FLO 앤 데이터','V 컬러링','부가서비스 없이 주문 진행']})}
 function cCard(){return C('제휴카드 선택','CN-PAY-0001','주문',{opts:['요금 할인 카드','휴대폰 할인 카드','제휴카드 없이 주문 진행']})}
-function cDisc(){return C('추가 할인 수단 영역','CN-PAY-0002','주문',{opts:['쿠폰·이용권 선택','T 모아 제휴 포인트','추가 할인 없이 주문 진행'],screens:['쿠폰·포인트 선택','쿠폰번호 직접 입력']})}
+function cDisc(){return C('추가 할인 수단 영역','CN-PAY-0002','주문',{opts:['쿠폰·이용권 선택','T 모아 제휴 포인트','추가 할인 없이 주문 진행']})}
 function cOrdInfo(){return C('기기 주문 정보','CN-ORD-0340','주문')}
 function cShip(){return C('배송 정보 입력','CN-ORD-0049','주문')}
 function cBill(){return C('통합 청구 선택','CN-ORD-0071','주문')}
@@ -1960,7 +2325,7 @@ function cTot(){return C('최종 금액 확인','CN-PAY-0006','주문')}
 function cTerm(){return C('주문 최종 약관','CN-PAY-0020','주문')}
 function cDone(){return C('주문 완료 확인','CN-ORD-0052','주문')}
 function mk4(){return [
- {name:'상품상세_기기상품_메인',scr:'NC-PRD-005-0',corners:[cDeliv(),cPre(),cJoin(),cPay(),cPlan(),cCont(),cSim(),cGift(),cTda(),cCmp()]},
+ {name:'상품상세_기기상품_메인',scr:'NC-PRD-005-0',corners:[cInfo(),cDeliv(),cPre(),cJoin(),cPay(),cPlan(),cCont(),cSim(),cGift(),cTda(),cCmp()]},
  {name:'상품상세_기기상품_선택 상품 선택',scr:'NC-PRD-030-0',corners:[cRew(),cIns(),cAddv(),cCard(),cDisc()]},
  {name:'기기 가입하기',scr:'NC-ORD-031-0',corners:[cOrdInfo(),cShip(),cBill(),cPm(),cPg(),cRcpt(),cTot()]},
  {name:'기기 최종 약관 동의',scr:'NC-PAY-021-0',corners:[cTerm()]},
@@ -1973,49 +2338,83 @@ var POOL=(function(){
   return a;
 })();
 var mkTab=function(){return [
-   {name:'상품상세_기기상품_메인',scr:'NC-PRD-005-0',corners:[cPlan(),cSim(),cPay()]},
+   {name:'상품상세_기기상품_메인',scr:'NC-PRD-005-0',corners:[cInfo(),cPlan(),cSim(),cPay()]},
    {name:'기기 가입하기',scr:'NC-ORD-031-0',corners:[cOrdInfo(),cShip(),cTot()]},
    {name:'주문 완료',scr:'NC-ORD-033-0',corners:[cDone()]}];};
 var mkWear=function(){return [
-   {name:'상품상세_기기상품_메인',scr:'NC-PRD-005-0',corners:[cPlan(),cSim()]},
+   {name:'상품상세_기기상품_메인',scr:'NC-PRD-005-0',corners:[cInfo(),cPlan(),cSim()]},
    {name:'주문 완료',scr:'NC-ORD-033-0',corners:[cDone()]}];};
 var mkSim=function(){return [
    {name:'USIM 가입하기',corners:[cSim(),cPlan()]},
    {name:'주문 완료',scr:'NC-ORD-033-0',corners:[cDone()]}];};
 /* PU02 (구성 불러오기) 목록 23건: SB 1페이지 + 나머지 */
 // CAT_P(상품 대상 주문 유형)는 요구사항에서 빠져 삭제했다. 예전 데이터를 걸러 내는 데만 쓴다
-var CAT_P='상품 대상 주문 유형', CAT_O='주문 대상 상품 유형', CAT_T=['이동전화 요금제형','휴대폰형 + 이동전화 요금제형','이동전화 요금제형 + 이동전화 base 옵션형','휴대폰형 + 이동전화 요금제형 + 이동전화 base 옵션형',
+var CAT_P='상품 대상 주문 유형', CAT_O='주문 대상 상품 유형', CAT_T=['이동전화 요금제형','휴대폰형 + 이동전화 요금제형','이동전화 요금제형 + 이동전화 base 옵션형','휴대폰형 + 이동전화 요금제형 + 이동전화 base 옵션형','휴대폰형',
   // 상품 유형 추가 (상품 전시의 LV3 조합 기준)
   '태블릿형 + 이동전화 요금제형','웨어러블형 + 이동전화 요금제형','이동전화 base 옵션형','이동전화 base 제휴형','플랫폼형','로밍형'];
-var COPYLIST=[];
-(function(){
-  [['001','단말','단말 기본 프로세스',mk4],['002','요금제','요금제 기본 프로세스',mkSim],['003','부가서비스','부가서비스 기본 프로세스',mkSim],['004','로밍','로밍 기본 프로세스',mkWear],['005','커머스','커머스 기본 프로세스',mkTab],['006','구독','구독 기본 프로세스',mkTab],
-   ['007','단말','iPhone pro 18 프로세스',mk4],['008','단말','iPhone pro max 18 프로세스',mk4],['009','단말','갤럭시 Z 폴드8 프로세스',mk4],['0010','단말','갤럭시 Z 폴드7 프로세스',mk4],
-   ['0011','단말','갤럭시 Z 플립8 프로세스',mk4],['0012','단말','갤럭시 S27 Ultra 프로세스',mk4],['0013','단말','iPhone 18 프로세스',mk4],['0014','단말','iPhone Air 2 프로세스',mk4],
-   ['0015','단말','태블릿 기본 프로세스',mkTab],['0016','단말','웨어러블 기본 프로세스',mkWear],['0017','요금제','유심 단독 프로세스',mkSim],['0018','단말','중고폰 보상 프로세스',mk4],
-   ['0019','단말','액세서리 기본 프로세스',mkTab],['0020','구독','구독 번들 프로세스',mkTab],['0021','로밍','로밍 데이터 프로세스',mkWear],['0022','요금제','요금제 변경 프로세스',mkSim],['0023','부가서비스','부가서비스 가입 프로세스',mkSim]
-  ].forEach(function(r){COPYLIST.push({id:'TP-ORD-'+r[0],n:r[2],cat:r[1],mk:r[3]})});
-})();
-var DATA=[], BY='김지훈(SSP23232)', NOW='2026.10.11 14:30';
+/* 프로세스 목록 (2026-11-08 전수 정리) : 주문 유형(CAT_T)마다 1개, 이름 · 코너 구성은 상품 정책(LV3 조합)에 맞춘다.
+   예전 목록은 같은 이름이 20여 번씩 반복되고 이름과 유형이 맞지 않아(예 : 단말 기기변경 → 휴대폰형 + 요금제형) 모두 뺐다.
+   그룹 전용 코너(바로 보상 신청 · 결제 증빙 수단)는 단독으로 넣지 않는다. 구성 불러오기(COPYLIST)도 같은 목록을 쓴다 */
+var mkDev=function(){return [   // 휴대폰형 + 이동전화 요금제형 : 단말 + 요금제, 옵션(부가서비스 · 보험) 없음
+   {name:'상품상세_기기상품_메인',scr:'NC-PRD-005-0',corners:[cInfo(),cDeliv(),cPre(),cJoin(),cPay(),cPlan(),cCont(),cSim(),cGift(),cTda(),cCmp()]},
+   {name:'상품상세_기기상품_선택 상품 선택',scr:'NC-PRD-030-0',corners:[cCard(),cDisc()]},
+   {name:'기기 가입하기',scr:'NC-ORD-031-0',corners:[cOrdInfo(),cShip(),cBill(),cPm(),cPg(),cTot()]},
+   {name:'기기 최종 약관 동의',scr:'NC-PAY-021-0',corners:[cTerm()]},
+   {name:'주문 완료',scr:'NC-ORD-033-0',corners:[cDone()]}];};
+var mkDevOpt=function(){var st=mkDev();st[1].corners.unshift(cIns(),cAddv());return st;};   // + 이동전화 base 옵션형 (보험 · 부가서비스)
+var mkDevKeep=function(){return [   // 휴대폰형 : 기기변경 · 기존 요금제 유지 (요금제 · 할인 방법 · 가입 방식 코너 없음)
+   {name:'상품상세_기기상품_메인',scr:'NC-PRD-005-0',corners:[cInfo(),cDeliv(),cPay(),cSim(),cGift(),cTda(),cCmp()]},
+   {name:'기기 가입하기',scr:'NC-ORD-031-0',corners:[cOrdInfo(),cShip(),cPg(),cTot()]},
+   {name:'기기 최종 약관 동의',scr:'NC-PAY-021-0',corners:[cTerm()]},
+   {name:'주문 완료',scr:'NC-ORD-033-0',corners:[cDone()]}];};
+var mkPlan=function(){return [   // 이동전화 요금제형 : USIM · 요금제
+   {name:'요금제 가입하기',corners:[cPre(),cJoin(),cPlan(),cCont(),cSim()]},
+   {name:'가입 정보 입력',corners:[cShip(),cBill(),cPm(),cTot()]},
+   {name:'최종 약관 동의',scr:'NC-PAY-021-0',corners:[cTerm()]},
+   {name:'주문 완료',scr:'NC-ORD-033-0',corners:[cDone()]}];};
+var mkPlanOpt=function(){var st=mkPlan();st[0].corners.push(cAddv());return st;};   // + 이동전화 base 옵션형 (부가서비스)
+var mkAdd=function(nm,cs){return function(){return [   // 사용 중 회선에 더하는 상품 (옵션 · 제휴 · 로밍) · 단독 구독(플랫폼)
+   {name:nm,corners:cs()},
+   {name:'최종 약관 동의',scr:'NC-PAY-021-0',corners:[cTerm()]},
+   {name:'주문 완료',scr:'NC-ORD-033-0',corners:[cDone()]}];};};
+var PROC_LIST=[   // [ID, 주문 유형(CAT_T), 프로세스명, 구성, 전시수, 등록일]
+  ['TP-ORD-001',CAT_T[0],'이동전화 요금제 가입 프로세스',mkPlan,86,'2026.10.30 10:20'],
+  ['TP-ORD-002',CAT_T[1],'휴대폰 + 요금제 가입 프로세스',mkDev,124,'2026.10.29 14:10'],
+  ['TP-ORD-003',CAT_T[2],'요금제 + 부가서비스 가입 프로세스',mkPlanOpt,41,'2026.10.28 11:00'],
+  ['TP-ORD-004',CAT_T[3],'휴대폰 + 요금제 + 부가서비스 가입 프로세스',mkDevOpt,97,'2026.10.27 16:40'],
+  ['TP-ORD-005',CAT_T[4],'휴대폰 기기변경 프로세스 (요금제 유지)',mkDevKeep,38,'2026.10.26 09:30'],
+  ['TP-ORD-006',CAT_T[5],'태블릿 + 데이터 요금제 가입 프로세스',mkTab,22,'2026.10.24 15:20'],
+  ['TP-ORD-007',CAT_T[6],'웨어러블 + 요금제 가입 프로세스 (모회선 연결)',mkWear,15,'2026.10.23 13:50'],
+  ['TP-ORD-008',CAT_T[7],'부가서비스 가입 프로세스 (사용 중 회선)',mkAdd('부가서비스 가입하기',function(){return [cAddv(),cPm(),cTot()]}),33,'2026.10.22 10:10'],
+  ['TP-ORD-009',CAT_T[8],'제휴 서비스 가입 프로세스 (사용 중 회선)',mkAdd('제휴 서비스 가입하기',function(){return [cIns(),cPm(),cTot()]}),12,'2026.10.21 17:00'],
+  ['TP-ORD-010',CAT_T[9],'T우주 구독 가입 프로세스',mkAdd('구독 가입하기',function(){return [cCard(),cPg(),cTot()]}),9,'2026.10.20 11:30'],
+  ['TP-ORD-011',CAT_T[10],'로밍 상품 가입 프로세스 (사용 중 회선)',mkAdd('로밍 가입하기',function(){return [cPm(),cTot()]}),6,'2026.10.19 14:00'],
+  // 12-02 상품 전시 연동 시연 케이스 : 상품 전시에서 휴대폰형 상품(단말)만 연결하면 상품 유형이 '휴대폰형'이 되므로, 같은 주문 유형으로 휴대폰 + 요금제 가입(TP-ORD-002) 구성을 그대로 쓴다. 요금제는 요금제 선택 코너에서 고른다
+  ['TP-ORD-012',CAT_T[4],'휴대폰 + 요금제 가입 프로세스 (휴대폰형)',mkDemo,0,'2026.12.02 10:00']
+];
+var COPYLIST=PROC_LIST.map(function(r){return {id:r[0],n:r[2],cat:r[1],mk:r[3]}});
+var DATA=[], BY='김프로(P000200)', NOW='2026.10.11 14:30';
 function T(id,n,cat,pt,cnt,ap,u,dt,mk,desc){DATA.push({id:id,n:n,cat:cat,pt:pt,t:pt,cnt:cnt,ap:ap,u:u,dt:dt,by:BY,mk:mk,desc:desc||''})}
-var SBROWS=[['010','단말','아이폰 18 pro max 전용 프로세스',45,'승인 완료','Y'],['009','단말','아이폰 18 전용 프로세스',45,'승인 완료','Y'],['008','커머스','커머스 기본 프로세스',125,'승인 완료','Y'],['007','부가서비스','부가서비스 기본 프로세스',125,'승인 완료','Y'],['006','요금제','요금제 기본 프로세스',125,'임시 저장','Y'],['005','단말','단말 기기변경 기본 프로세스',125,'임시 저장','Y'],['004','단말','단말 번호이동 기본 프로세스',125,'임시 저장','Y'],['003','단말','단말 신규가입 기본 프로세스',356,'반려','N'],['002','단말','단말 기본 프로세스',356,'반려','N'],['001','단말','아이폰 18 pro 전용 프로세스',1,'반려','N']];
+// 상세 샘플(조건 노출 예시) : 휴대폰 + 요금제 가입에서 신규가입일 때만 할부 유형에 일시불 노출
+/* 12-02 시연 프로세스(TP-ORD-012) : 드래그 이동 정책을 보여 주는 선행 관계
+   - 컨테이너 1 : 기기 납부 방식 ← 가입 방식(신규가입일 때만 일시불, mkDetail) · 할인 방법 ← 요금제(코너 관리 선행 코너)
+   - 컨테이너 2 → 3 : 결제수단 ← 제휴카드 선택('요금 할인 카드'면 신용·체크카드만 노출) */
+function mkDemo(){
+  var st=mkDetail(), pg=st[2].corners.filter(function(x){return x.id==='CN-PAY-0032'})[0];
+  pg.omode='cond'; pg.rules=[{groups:[{conds:[{src:'CN-PAY-0001',ex:false,vals:['요금 할인 카드']}]}],opts:pg.opts.map(function(x){return x==='신용·체크카드'})}];
+  return st;
+}
 function mkDetail(){
-  var st=mk4(), c=st[0].corners;
+  var st=mkDev(), c=st[0].corners;
   var pay=c.filter(function(x){return x.id==='CN-ORD-0004'})[0]; pay.omode='cond'; pay.rules=[{groups:[{conds:[{src:'CN-ORD-0003',ex:false,vals:['신규가입']}]}],opts:PAYOPTS.map(function(x){return x==='일시불'})}];
   return st;
 }
 (function(){
-  var P2=function(n){return ('0'+n).slice(-2)};
-  SBROWS.forEach(function(r){T('TP-ORD-'+r[0],r[2],r[1],r[1],r[3],r[4],r[5]==='Y','2026.09.01 15:00',mk4,'')});
-  var nm=['단말 기기변경','단말 번호이동','단말 신규가입','요금제 변경','부가서비스','로밍','커머스','구독'], nmType=['단말','단말','단말','요금제','부가서비스','로밍','커머스','구독'], aps=['승인 완료','승인 완료','임시 저장','승인 대기','반려','요청 취소'], mks=[mk4,mkTab,mkWear,mkSim];
-  for(var i=0;i<243;i++){
-    var no=243-i, d=new Date(2026,7,31-Math.floor(i/3)), ap=aps[i%6], disp=i%5===0;
-    var dt=d.getFullYear()+'.'+P2(d.getMonth()+1)+'.'+P2(d.getDate())+' '+P2(9+i%9)+':'+P2((i*7)%60);
-    T('TP-ORD-'+('00'+(no+10)).slice(-3),disp?('iPhone '+(10+i%9)+' 전용 프로세스'):(nm[i%8]+' 기본 프로세스'),disp?'단말':nmType[i%8],disp?'단말':nmType[i%8],1+(i*37)%400,ap,ap==='승인 완료',dt,mks[i%4],'');
-  }
-  // 상세 샘플(조건 노출 예시)은 상품 대상 주문 유형 프로세스를 지우면서 기기변경 기본 프로세스로 옮겼다
-  var r1=tById('TP-ORD-005');
-  r1.det={n:'단말 기기변경 기본 프로세스',desc:'단말 기기변경 주문 구성에 쓰이는 기본 프로세스',cnt:12,ap:'승인 완료',u:true,cat:'단말',reg:'2026.08.28 11:20',ver:'V.1',mk:mkDetail};
+  PROC_LIST.forEach(function(r){T(r[0],r[2],r[1],r[1],r[4],'승인 완료',true,r[5],r[3],'')});
+  var r1=tById('TP-ORD-002');
+  r1.det={n:r1.n,desc:'단말과 요금제를 함께 가입하는 주문 구성',cnt:r1.cnt,ap:'승인 완료',u:true,cat:r1.cat,reg:'2026.08.28 11:20',ver:'V.1',mk:mkDetail};
+  var r12=tById('TP-ORD-012');
+  r12.det={n:r12.n,desc:'휴대폰형 상품 전시(단말만 연결)와 연동하는 가입 구성. 요금제는 요금제 선택 코너에서 고객이 선택',cnt:r12.cnt,ap:'승인 완료',u:true,cat:r12.cat,reg:'2026.12.02 10:00',ver:'V.1',mk:mkDemo};
 })();
 function cc(d){return d.mk().reduce(function(a,s){return a+s.corners.length},0)}
 function nst(d){return d.mk().length}
@@ -2214,7 +2613,7 @@ function renderLeft(){
       o+='<div class="tbody">';
       if(RO) o+='<p class="flbl">컨테이너명</p><div class="ro rotn">'+esc(sname(i))+'</div>';
       else o+='<div class="clbl"><p class="flbl req">컨테이너명</p><button class="tdel2 tdel-t" data-d="'+i+'" type="button">컨테이너 삭제</button></div><input type="text" class="sname" data-s="'+i+'" placeholder="내용을 입력하세요." value="'+esc(st.name)+'" autocomplete="off">';
-      o+='<div class="tsplit"><div class="tcol"><div class="tcol-h"><p class="flbl">코너 구성</p><span class="tcol-n">'+st.corners.length+'개</span></div><div class="tcont">'+rowsHTML(i)+'</div>';
+      o+='<div class="tsplit"><div class="tcol pcl"><div class="tcol-h"><p class="flbl">코너 구성</p><span class="tcol-n">'+st.corners.length+'개</span></div><div class="tcont">'+rowsHTML(i)+'</div>';
       if(!RO) o+='<p class="dnote">⠿ 를 드래그해 노출 순서를 바꿉니다. 조건을 건 선행 코너는 후행 코너보다 앞에 있어야 합니다.</p><button class="sbb pri tadd-c" data-add="'+i+'" type="button">코너 추가하기</button>'+statHTML(i);
       o+='</div><div class="dcol" id="dslot"></div></div></div>';
     }
@@ -2360,7 +2759,7 @@ function fcard(x){
   return h+'</div>';
 }
 function foBody(c,idx){
-  if(c.epc) return epcOptBody();
+  if(isFix(c)) return epcOptBody();
   if(c.nv) return '<div class="fo-nv"><b>'+esc(c.pn||c.n)+'(비화면)</b><p>미리보기에서만 표시하는 영역입니다.</p></div>';
   var sp=FOSPEC[c.id]&&FOSPEC[c.id][idx], h='';
   if(!sp){
@@ -2390,12 +2789,15 @@ function foBody(c,idx){
   if(sp.note) h+='<p class="fo-note">'+esc(sp.note)+'</p>';
   return h+'</div>';
 }
+/* 연결 화면 단계(c.screens · c.scr)는 주문 코너 관리 값만 쓴다 : src/order7-create.ts가 코너마다 채운다 (이 화면에서는 바꾸지 않는다) */
+function scrFormN(f){return {base:'기본 화면',sheet:'바텀시트',page:'전체 화면',result:'결과 화면'}[f]||'연결 화면'}
 function foCorner(c,i){
   var n=c.screens?c.screens.length:0, h='<div class="fo-corner'+(c===sel?' sel':'')+'" data-u="'+c.u+'">';
   if(n>1){
     var sp=FOSPEC[c.id]&&FOSPEC[c.id][c.p];
     h+='<div class="fo-bar"><b>'+esc(c.n)+'</b><div class="fo-pg"><button data-p="-1"'+(c.p===0?' disabled':'')+'>‹</button><span>'+(c.p+1)+'/'+n+'</span><button data-p="1"'+(c.p===n-1?' disabled':'')+'>›</button></div></div>';
-    h+='<div class="fo-band">'+esc(sp&&sp.kind?sp.kind:(c.p===0?'기본 화면 · 컨테이너':'연결 화면 · 컨테이너'))+'</div>';
+    var sc=c.scr&&c.scr[c.p];
+    h+='<div class="fo-band">'+esc(sc?(c.p+1)+'단계 · '+scrFormN(sc.form)+' · '+sc.n:(sp&&sp.kind?sp.kind:(c.p===0?'기본 화면 · 컨테이너':'연결 화면 · 컨테이너')))+'</div>';
   }
   h+=foBody(c,c.p)+'</div>';
   return h;
@@ -2479,7 +2881,7 @@ function renderPreview(anim){
   // 컨테이너명 · 진행 표시는 휴대폰 화면 밖, 미리보기 제목 바로 아래에 둔다(화면이 넘어가도 고정)
   $('pvStg').innerHTML=stg; $('pvStg').hidden=!stg;
   $('sg').innerHTML=first?ppPage(pp,'',h):ppStep('',h);
-  var hasInfo=hasS&&((sel&&sel.epc)||(!sel&&cs().some(function(x){return x.epc})));
+  var hasInfo=hasS&&((sel&&isFix(sel))||(!sel&&cs().some(isFix)));
   $('foBottom').innerHTML='<div class="fo-ins">✦ 추혁님 또래는 '+esc(P().colors[0].n)+' 색상을 더 선호해요</div><div class="fo-bt"><span class="tlogo">T.</span><span class="go">'+((!hasS||hasInfo)?'상품 주문하기':'옵션 선택하기')+'</span></div>';
   var cp=$('pvcap'); cp.hidden=!hasInfo; cp.textContent=P().n+' 미리보기 중입니다.';
   if(ghost){ var sc=$('scroll'); sc.style.scrollBehavior='auto'; sc.scrollTop=0; sc.style.scrollBehavior=''; pvSlide(ghost,fwd); }
@@ -2556,6 +2958,7 @@ function renderDetail(){
   var d=$('detail');
   if(!sel){ d.innerHTML='<div class="dempty">코너를 선택하면<br>상세 설정이 이곳에 표시됩니다.</div>'; return; }
   if(pk&&pk.u!==sel.u) pk=null;
+  if(sel.fix){d.innerHTML=infoSec(sel)+fixSec(sel);return}
   var c=sel, h=infoSec(c)+(c.epc?epcSec(c):'');
   if(!c.opts) h+='<div class="dsec"><h4>노출 옵션 설정</h4><p class="hint">옵션 설정 대상이 아닙니다.</p></div>';
   else{
@@ -2695,7 +3098,7 @@ $('leftCard').addEventListener('drop',function(e){
     if(tu===du) return;
     var sw=setCur(ds);
     var a=cs(), c=byU(du), t=byU(tu), old=a.slice();
-    a.splice(a.indexOf(c),1); a.splice(a.indexOf(t)+(after||t.epc?1:0),0,c);
+    a.splice(a.indexOf(c),1); a.splice(a.indexOf(t)+(after||isFix(t)?1:0),0,c);
     if(old.every(function(x,i){return x===a[i]})) return;
     var v=orderViolation();
     if(v){ a.length=0; old.forEach(function(x){a.push(x)}); renderList(); showAlert({title:'순서를 변경할 수 없습니다',body:'선행 코너는 항상 앞에 위치해야 합니다.'}); return; }
@@ -2791,6 +3194,7 @@ function addList(){
   var used=addUsed(), kd=$('aKind2').value, k=$('aKey').value.trim().toLowerCase();
   var a=POOL.map(function(c,i){return {c:c,i:i,used:!!used[c.id]}}).filter(function(x){
     if(kd&&x.c.t!==kd) return false;
+    if(x.c.fix&&(x.used||cur!==0)) return false;
     if(!k) return true;
     return (x.c.n+' '+(x.c.pn||'')).toLowerCase().indexOf(k)>-1||x.c.id.toLowerCase().indexOf(k)>-1;
   });
@@ -2829,7 +3233,7 @@ $('addX').onclick=function(){show('addDim',false)};
 $('addOk').onclick=function(){
   if(addSel==null) return;
   var n=cl(POOL[addSel]); resetCond(n); if(n.screens) n.p=0;
-  cs().push(n); show('addDim',false); dirty(); all(false); pick(n); toast('코너 「'+n.n+'」를 추가했어요.');
+  if(isFix(n)) cs().unshift(n); else cs().push(n); show('addDim',false); dirty(); all(false); pick(n); toast('코너 「'+n.n+'」를 추가했어요.');
 };
 
 /* ---------- basic info ---------- */
@@ -2840,10 +3244,11 @@ $('bCancel').onclick=function(){showAlert({title:'취소하시겠습니까?',bod
 $('bVerify').onclick=function(){ if(!requiredOk()) return; runVerify(); openVpop(); };
 $('bSave').onclick=function(){
   if(!requiredOk()) return;
+  // 저장할 때 구성 검증을 자동으로 돌린다. 오류가 있으면 앞의 항목 몇 개를 보여주고 저장하지 않는다
+  runVerify();
   if(vstate==='ok'){ showAlert({title:'저장하시겠습니까?',body:'저장 시 승인 요청이 진행됩니다. 저장하시겠습니까?',cancel:true,onOk:function(){ if(requiredOk()) doSave(); }}); }
-  else if(vstate==='fail'){ showAlert({title:'검증에 실패했습니다',body:'검증에 실패하여 저장이 불가합니다'}); }
-  else if(vstate==='recheck'){ showAlert({title:'검증을 재진행해주세요',body:'구성이 변경되어 재검증이 필요합니다.'}); }
-  else { showAlert({title:'전체 구성 검증을 진행해주세요',body:'구성 검증 완료 시 저장 가능합니다.'}); }
+  else { var er=vissues.filter(function(x){return x.t==='err'}), top=er.slice(0,3).map(function(x){return '· '+x.m}).join('\n');
+    showAlert({title:'구성을 확인해주세요',body:(top||'구성 검증에 실패하여 저장할 수 없습니다.')+(er.length>3?'\n외 '+(er.length-3)+'건':'')}); }
 };
 
 /* ---------- EPC 상품 조회 popup (PU03) ---------- */
@@ -3113,6 +3518,13 @@ function syncCat(){
 }
 function setCat(v){ if(v===$('fCat').value) return; $('fCat').value=v; $('fCat').dispatchEvent(new Event('change')); }
 $('fPt').addEventListener('change',function(){ setCat(this.value||CAT_O); });
+/* 주문 유형 '휴대폰형' (단독) : 상품 정책(휴대폰형 = 요금제 필수 · 기기변경은 기존 요금제 유지 가능).
+   12-02 변경 : 상품 전시에서 휴대폰형 상품(단말)만 연결한 전시와 연동한다. 요금제는 주문 단계(요금제 선택 코너)에서 고른다(TP-ORD-012).
+   기기변경(기존 요금제 유지)은 요금제 선택 코너를 빼고 구성한다(TP-ORD-005). 요금제 상품을 함께 연결한 전시는 '휴대폰형 + 이동전화 요금제형' */
+/* 12-02 : 주문 유형 아래 안내 문구는 화면에서 뺐다(정책은 위 주석 기준). 호출하는 곳이 있어 함수는 비워 둔다 */
+function ptHint(){ var h=$('fPtHint'); if(h) h.remove(); }
+$('fPt').addEventListener('change',ptHint);
+(function(){ var sy=syncCat; syncCat=function(){ var r=sy.apply(this,arguments); ptHint(); return r; }; })();   // 저장된 프로세스를 열 때도 안내를 맞춘다
 $('fName').addEventListener('input',updBasic);
 $('fCat').addEventListener('change',updBasic);
 
@@ -3131,7 +3543,7 @@ function setVSheet(open){
 }
 function openVpop(){ setVSheet(true); }
 function closeVpop(){ setVSheet(false); }
-$('vBar').addEventListener('click',function(e){ if(e.target.closest('.bb-r')) return; setVSheet($('vToggle').getAttribute('aria-expanded')!=='true'); });
+/* 하단 바를 눌러 구성 검증 시트를 열던 동작은 뺐다 (구성 검증 칩 · 전체 구성 검증 버튼 삭제, 검증은 저장할 때 자동) */
 $('vClose').onclick=closeVpop;
 $('vDim').onclick=closeVpop;
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!$('vSheet').hidden&&!document.querySelector('.dim.show')) closeVpop(); });
@@ -3264,7 +3676,7 @@ renderLeft=function(){
       else o+='<input type="text" class="sname" data-s="'+i+'" placeholder="컨테이너명을 입력하세요" aria-label="컨테이너명" value="'+esc(st.name)+'" autocomplete="off">';
       o+=urlRow(st,i);
       // 코너 구성 타이틀은 전체 폭으로 두고, 그 아래에 코너 목록과 코너 상세 설정을 위 끝을 맞춰 나란히 둔다
-      o+='<div class="tcol-h"><p class="flbl">코너 구성</p><span class="tcol-n">'+st.corners.length+'개</span></div><div class="tsplit"><div class="tcol"><div class="tcont">'+rowsHTML(i)+'</div>';
+      o+='<div class="tcol-h"><p class="flbl">코너 구성</p><span class="tcol-n">'+st.corners.length+'개</span></div><div class="tsplit"><div class="tcol pcl"><div class="tcont">'+rowsHTML(i)+'</div>';
       if(!RO) o+='<button class="addc2" data-add="'+i+'" type="button">+ 코너 추가</button>';
       o+='</div><div class="dcol" id="dslot"></div></div></div>';
     }
@@ -3294,25 +3706,30 @@ $('leftCard').addEventListener('change',function(e){
 infoSec=function(c){
   // 코너 ID는 코너명 옆에 두고, 따로 있던 '코너 정보' 영역(코너 ID · 컨테이너 순서)과 그 아래 구분선은 없앴다
   var dp=dependents(c.id).length, idx=cs().indexOf(c)+1;
-  return '<div class="dhd"><span class="dno">'+idx+'</span><b>'+esc(c.n)+'</b>'+tp(c)+'<span class="did">'+esc(c.id)+'</span>'+(dp?'<span class="dtag">후행 '+dp+'개가 이 코너 선택값을 기준으로 써요</span>':'')+(RO||c.epc?'':'<button class="pillb dcdel" data-act="cdel" type="button">코너 삭제</button>')+'</div>';
+  return '<div class="dhd"><span class="dno">'+idx+'</span><b>'+esc(c.n)+'</b>'+tp(c)+'<span class="did">'+esc(c.id)+'</span>'+(dp?'<span class="dtag">후행 '+dp+'개가 이 코너 선택값을 기준으로 써요</span>':'')+(RO||isFix(c)?'':'<button class="pillb dcdel" data-act="cdel" type="button">코너 삭제</button>')+'</div>';
 };
 epcSec=function(c){
   var a=tgSel.map(prodOf).filter(Boolean), h='<div class="dsec"><h4>선택 상품 목록 <small>'+(a.length?a.length+'개':'')+'</small></h4>';
   if(!a.length) return h+'<p class="hint">상품 전시에서 이 프로세스를 매핑하면 그 전시의 상품이 이 코너의 선택지로 노출됩니다.</p></div>';
   return h+'<div class="sbthen2 alw-n"><p class="nvd">기본 정보 › 적용 상품에서 선택한 상품입니다.</p><div class="ol"><div class="ol-h g2"><span>상품명</span><span>모델명</span></div>'+a.map(function(p){return '<div class="ol-r g2"><span>'+esc(p.n)+'</span><span>'+esc(p.model||'-')+'</span></div>'}).join('')+'</div></div></div>';
 };
+/* 상품 정보(고정 코너) 상세 : 설정 항목 없이 표시 내용만 안내한다 */
+function fixSec(c){
+  return '<div class="dsec"><h4>표시 내용</h4><div class="sbthen2 alw-n"><p class="nvd">상품 전시에서 연결한 상품의 상품명 · 이미지 · 색상 · 용량 · 가격을 그대로 보여 주는 표시 전용 코너입니다. 상품 연결과 선택지는 상품 전시 관리에서 정하며 이 화면에서는 설정하지 않습니다.</p><p class="ol-cap">첫 번째 컨테이너의 첫 번째 코너로 고정되어 순서를 바꾸거나 삭제할 수 없습니다.</p></div></div>';
+}
 function nvSec(c){
   var deps=dependents(c.id);
   return '<div class="dsec"><h4>조건 값</h4><div class="sbthen2 alw-n"><p class="nvd">화면에 노출되지 않는 코너입니다. 아래 값은 후행 코너의 조건 설정 시 선택값으로 사용할 수 있습니다.</p><div class="ol"><div class="ol-h"><span class="b">항목</span></div>'+svOf(c).map(function(v){return '<div class="ol-r"><span class="ol-t">'+esc(v)+'</span></div>'}).join('')+'</div>'+(deps.length?'<div class="nvu"><span>이 값을 조건으로 쓰는 코너</span>'+deps.map(function(x){return '<span class="chipx">'+esc(x.n)+'</span>'}).join('')+'</div>':'')+'</div></div>';
 }
 function scrSec(c){
-  return '<div class="dsec"><h4>연결 화면</h4><div class="sbthen2 alw-n"><div class="flow">'+c.screens.map(function(s,i){return (i?'<span class="far">→</span>':'')+'<span class="fst'+(i===c.p?' on':'')+'"><i>'+(i+1)+'</i>'+esc(s)+(i===c.p?'<em>현재 미리보기</em>':'')+'</span>'}).join('')+'</div><p class="ol-cap">연결 화면은 코너 관리에서 등록합니다. 미리보기에서 화면을 넘기면 현재 표시가 함께 이동합니다.</p></div></div>';
+  return '<div class="dsec"><h4>연결 화면</h4><div class="sbthen2 alw-n"><div class="flow">'+c.screens.map(function(s,i){return (i?'<span class="far">→</span>':'')+'<span class="fst'+(i===c.p?' on':'')+'"'+(c.scr&&c.scr[i]&&c.scr[i].from?' title="여는 위치 : '+esc(c.scr[i].from)+'"':'')+'><i>'+(i+1)+'</i>'+esc(s)+(c.scr&&c.scr[i]?'<small class="fsf">'+scrFormN(c.scr[i].form)+'</small>':'')+(i===c.p?'<em>현재 미리보기</em>':'')+'</span>'}).join('')+'</div><p class="ol-cap">연결 화면 단계는 주문 코너 관리에서 등록하며 이 화면에서는 바꿀 수 없습니다. 미리보기에서 화면을 넘기면 현재 표시가 함께 이동합니다.</p></div></div>';
 }
 renderDetail=function(){
   if(RO) return renderDetailRO();
   var d=$('detail');
   if(!sel){d.innerHTML='<div class="dempty">'+(cs().length?'코너를 선택하면<br>상세 설정이 이곳에 표시됩니다.':'코너 상세 설정 영역')+'</div>';return}
   if(pk&&pk.u!==sel.u) pk=null;
+  if(sel.fix){d.innerHTML=infoSec(sel)+fixSec(sel);return}
   var c=sel, h=infoSec(c)+(c.epc?epcSec(c):'');
   // 순서: 문구 → 노출 목록 (노출 규칙은 일단 뺐다). 문구 칸은 src/order5-create.ts가 채운다(코너 관리 기본값 위에 이 프로세스 값)
   if(c.nv) h+=nvSec(c);
@@ -3320,7 +3737,7 @@ renderDetail=function(){
     h+='<div class="dsec bo-slot" id="slotTxt" hidden></div>';
     if(c.opts){
     var ov=listOv(c), dis=ov?'':' disabled';
-    h+='<div class="dsec'+(ov?'':' ov-off')+'" id="optsec"><div class="sech"><b>노출 목록</b><span class="bo-st'+(ov?' own':'')+'">'+(ov?'이 프로세스에만 적용':'기본값')+'</span><label class="bo-chk"><input type="checkbox" data-ovlist'+(ov?' checked':'')+'>이 프로세스에서 변경</label></div><div class="rad orad"><label><input type="radio" id="omode" name="omr" value="always"'+(c.omode==='always'?' checked':'')+dis+'>항상 노출</label><label><input type="radio" id="omode" name="omr" value="cond"'+(c.omode==='cond'?' checked':'')+dis+'>조건 노출</label></div>';
+    h+='<div class="dsec'+(ov?'':' ov-off')+'" id="optsec"><div class="sech"><b>노출 목록</b><label class="bo-chk"><input type="checkbox" data-ovlist'+(ov?' checked':'')+'>현 프로세스에서만 변경하기</label></div><div class="rad orad"><label><input type="radio" id="omode" name="omr" value="always"'+(c.omode==='always'?' checked':'')+dis+'>항상 노출</label><label><input type="radio" id="omode" name="omr" value="cond"'+(c.omode==='cond'?' checked':'')+dis+'>조건 노출</label></div>';
     if(c.omode==='cond'){c.rules.forEach(function(r,ri){if(ri) h+='<div class="cb-or"><span>OR</span></div>'; h+=ruleHTML(c,ri)}); h+='<div class="addgrp"><button class="pillb w76" type="button" data-act="addrule">그룹 추가</button></div>'}
     else h+=ov?alwEditHTML(c):alwHTML(c);
     h+='</div>';
@@ -3343,11 +3760,12 @@ function alwEditHTML(c){
   renderDetailRO=function(){
     core(); var c=sel, d=$('detail'); if(!c) return;
     if(c.nv){d.innerHTML=infoSec(c)+nvSec(c);return}
+    if(c.fix){d.innerHTML=infoSec(c)+fixSec(c);return}
     if(c.screens){var secs=d.querySelectorAll('.dsec'), last=secs[secs.length-1]; if(last&&last.querySelector('.rolist')) last.outerHTML=scrSec(c);}
   };
 })();
 function delCorner(c){
-  if(c.epc) return;
+  if(isFix(c)) return;
   if(dependents(c.id).length){showAlert({title:'코너를 삭제할 수 없습니다',body:'후행 코너를 먼저 삭제해주세요.'});return}
   showAlert({title:'코너를 삭제하시겠습니까?',body:'선택한 코너가 삭제됩니다.',cancel:true,onOk:function(){var a=cs(),i=a.indexOf(c);if(i<0)return;a.splice(i,1);if(sel===c)sel=null;dirty();renderList();renderPreview(false);renderDetail();}});
 }
@@ -3398,6 +3816,7 @@ function cadList(){
     if(x.used?!sA:!sN) return false;
     if(x.c.only&&x.c.only!==CTAB) return false;
     if(x.c.epc&&!(infoOk()&&cur===0)) return false;
+    if(x.c.fix&&(x.used||cur!==0)) return false;
     if(!k) return true;
     var a=(x.c.pn||x.c.n).toLowerCase().indexOf(k)>-1, b=x.c.id.toLowerCase().indexOf(k)>-1;
     return kd==='n'?a:(kd==='i'?b:(a||b));
@@ -3427,7 +3846,7 @@ $('cadX').onclick=$('cCancel').onclick=function(){show('cadDim',false)};
 $('cOk').onclick=function(){
   if(!CQ.sel.length) return;
   var idx=CQ.sel.slice().sort(function(a,b){return a-b}), last=null;
-  idx.forEach(function(i){var n=cl(POOL[i]);resetCond(n);if(n.screens)n.p=0;if(n.epc)cs().unshift(n);else cs().push(n);last=n});
+  idx.forEach(function(i){var n=cl(POOL[i]);resetCond(n);if(n.screens)n.p=0;if(isFix(n))cs().unshift(n);else cs().push(n);last=n});
   show('cadDim',false);dirty();all(false);if(last)pick(last);toast('코너 '+idx.length+'개를 추가했어요.');
 };
 all(false); applyPv();
@@ -3446,12 +3865,30 @@ resetQ=function(){
   $('lCat').value='';$('lId').value='';$('lNm').value='';$('lFrom').value='2026.05.01';$('lTo').value='2026.05.26';
   readQ();
 };
-function ymd(dt){return dt.slice(2)}
+function ymd(dt){return dt.slice(0,10)}   // 주문 코너 목록처럼 날짜만
+/* 목록 버전 : 상세 화면 버전 정보와 같은 기준 (값이 없으면 승인 완료 V.1, 그 외 -) */
+function vfmt(v){var m=String(v||'').match(/\d+/g);if(!m)return '-';while(m.length<2)m.push('0');return 'v'+m.slice(0,2).join('.')}   // 목록 버전 표기 v1.0 (V.1 → v1.0)
+function lVer(d){var x=d.det||d;return vfmt(x.ver||d.ver||(d.ap==='승인 완료'?'V.1':''))}
+/* 목록 프로세스 칸 : 구성 요약 (컨테이너 수 · 코너 수) */
+function lShape(d){var mk=(d.det&&d.det.mk)||d.mk,st=[];try{st=mk?mk():[]}catch(e){}return '컨테이너 '+st.length+' · 코너 '+st.reduce(function(a,x){return a+x.corners.length},0)}
+/* v0.3.1 목록 표기 (SB 기준)
+   - 버전 : V1 (상세 버전 V.1 → V1)
+   - 주문 유형 : 목록에서는 대표 유형명만 표기 (요금제 · 단말 · 부가서비스 · 커머스 · 구독 · 로밍). 검색 조건 · 상세는 기존 주문 유형명 그대로
+   - 승인 상태 : 승인완료 · 승인대기 · 승인반려 · 요청취소 · 임시저장 (띄어쓰기 없이)
+   - 최종 수정자 : 이름(사번 숫자)
+   - 적용 일시 : 승인된 버전이 서비스에 적용되는 일시 (d.ad). 승인 이력이 없으면 - */
+function lVer31(d){var x=d.det||d,m=String(x.ver||d.ver||(d.ap==='승인 완료'?'V.1':'')).match(/\d+/);return m?'V'+(+m[0]):'-'}
+var CAT31={};CAT31[CAT_T[0]]='요금제';CAT31[CAT_T[1]]='단말';CAT31[CAT_T[2]]='요금제';CAT31[CAT_T[3]]='단말';CAT31[CAT_T[4]]='단말';CAT31[CAT_T[5]]='단말';CAT31[CAT_T[6]]='단말';CAT31[CAT_T[7]]='부가서비스';CAT31[CAT_T[8]]='커머스';CAT31[CAT_T[9]]='구독';CAT31[CAT_T[10]]='로밍';
+function lCat31(c){return esc(CAT31[c]||c||'-')}
+function apBadge31(a){var m={'승인 완료':['ok','승인완료'],'승인 대기':['wait31','승인대기'],'임시 저장':['tmp','임시저장'],'반려':['rej','승인반려'],'요청 취소':['tmp','요청취소']},x=m[a]||['tmp',a];return '<span class="stat '+x[0]+'">'+x[1]+'</span>'}
+function lBy31(b){return esc(String(b||'-').replace(/\(([A-Za-z]+)?(\d+)\)/,'($2)'))}
+DATA.forEach(function(d){if(!d.ad&&d.ap==='승인 완료') d.ad='2026.12.01 00:00'});
 renderTpl=function(){
   var list=lList(), tp=Math.max(1,Math.ceil(list.length/PS)); if(LQ.page>tp) LQ.page=tp;
   var off=(LQ.page-1)*PS;
   $('lBody').innerHTML=list.slice(off,off+PS).map(function(d,i){
-    return '<tr><td><a data-id="'+d.id+'">'+d.id+'</a></td><td class="l cat-c">'+d.cat+'</td><td class="l">'+esc(d.n)+'</td><td>'+apBadge(d.ap)+'</td><td>'+(d.u?'Y':'N')+'</td><td>'+(d.cnt||0)+'</td><td>'+ymd(d.dt)+'</td><td class="l">'+d.by+'</td><td><button class="btn sm" type="button" data-cp="'+d.id+'">복사</button></td></tr>';
+    // v0.3.1 SB 기준 : No. | 프로세스 ID | 버전 | 프로세스명 | 주문 유형 | 프로세스 구성(컨테이너 · 코너 수) | 매핑 전시 수 | 승인 상태 | 사용 여부 | 적용 일시 | 최종 수정자 | 최종 수정 일시 | 복사
+    return '<tr><td class="nw">'+(list.length-off-i)+'</td><td class="nw"><a data-id="'+d.id+'">'+d.id+'</a></td><td class="nw">'+lVer31(d)+'</td><td class="l">'+esc(d.n)+'</td><td class="nw">'+lCat31(d.cat)+'</td><td class="nw">'+lShape(d)+'</td><td>'+(d.cnt||0)+'</td><td>'+apBadge31(d.ap)+'</td><td>'+(d.u?'Y':'N')+'</td><td class="nw">'+(d.ad||'-')+'</td><td class="nw">'+lBy31(d.by)+'</td><td class="nw">'+(d.dt||'-')+'</td><td><button class="btn sm" type="button" data-cp="'+d.id+'">복사</button></td></tr>';
   }).join('');
   $('lCnt').textContent=list.length; $('lEmpty').hidden=!!list.length;
   $('lPager').innerHTML=pagerHTML(list.length,LQ.page);
@@ -3510,7 +3947,9 @@ function foldTop(){
   (function keep(){ var d=lc.getBoundingClientRect().top-t0; if(Math.abs(d)>.5) window.scrollBy(0,d); if(performance.now()<end) requestAnimationFrame(keep); })();
 }
 $('leftCard').addEventListener('click',function(e){ var a=e.target.closest('.tpl,#tadd'); if(a) foldTop(a); },true);
-$('leftCard').addEventListener('focusin',function(e){ var a=e.target.closest('.tpl'); if(a) foldTop(a); });
+// 버튼은 마우스를 누르는 순간 포커스를 받는다. 이때 기본 정보를 접으면 화면이 위로 당겨져 손을 뗄 때 버튼을 벗어나 클릭이 취소된다 (코너 추가를 두 번 눌러야 하던 문제)
+// 버튼 · 선택 상자는 위 click 처리(클릭이 끝난 뒤)에서 접고, 포커스로는 입력란에 들어올 때만 접는다
+$('leftCard').addEventListener('focusin',function(e){ if(e.target.closest('button,select,[role=button]')) return; var a=e.target.closest('.tpl'); if(a) foldTop(a); });
 $('sg').addEventListener('click',function(e){ if(e.target.closest('.fo-corner')) foldTop($('leftCard')); });
 renderTg(); all(false);
 
@@ -3579,7 +4018,7 @@ renderLeft=function(){
       else o+='<input type="text" class="sname" data-s="'+i+'" placeholder="컨테이너명을 입력하세요" aria-label="컨테이너명" value="'+esc(st.name)+'" autocomplete="off">';
       o+=urlRow(st,i);
       // 코너 구성 타이틀은 전체 폭으로 두고, 그 아래에 코너 목록과 코너 상세 설정을 위 끝을 맞춰 나란히 둔다
-      o+='<div class="tcol-h"><p class="flbl">코너 구성</p><span class="tcol-n">'+st.corners.length+'개</span></div><div class="tsplit"><div class="tcol"><div class="tcont">'+rowsHTML(i)+'</div>';
+      o+='<div class="tcol-h"><p class="flbl">코너 구성</p><span class="tcol-n">'+st.corners.length+'개</span></div><div class="tsplit"><div class="tcol pcl"><div class="tcont">'+rowsHTML(i)+'</div>';
       if(!RO) o+='<button class="addc2" data-add="'+i+'" type="button">+ 코너 추가</button>';
       o+='</div>'+(i===cur?'<div class="dcol" id="dslot"></div>':'<div class="dcol dwait">코너를 선택하면<br>상세 설정이 이곳에 표시됩니다.</div>')+'</div></div>';
     }
@@ -3680,7 +4119,540 @@ $('sg').addEventListener('click',function(e){
 })();
 all(false);
 
+
+/* ======== v47: 코너 그룹 배치 (A안 : 그룹은 잠긴 한 덩어리) ========
+   그룹 원본은 주문 코너 그룹 관리(src/order-corner-groups.ts)이고, 모듈(src/order5-create.ts)이 window.ORDER_GROUPS로 넘겨 준다.
+   그룹을 배치하면 멤버 코너를 노출 순서대로 컨테이너에 넣고 각 코너에 c.grp={gid 그룹 ID, ver 버전, n 그룹명, k 배치 키}를 붙인다.
+   - 그룹 멤버는 한 덩어리로만 이동 · 삭제한다 (멤버 하나만 빼거나 옮길 수 없다)
+   - 그룹 멤버 사이에는 다른 코너를 넣을 수 없다
+   - 같은 코너는 프로세스 안에 한 번만 (그룹 안 · 밖 포함) */
+var GSEQ=0, GQ={page:1,sel:null};
+function grpList(){return window.ORDER_GROUPS||[]}
+function poolOf(id){return POOL.filter(function(c){return c.id===id})[0]}
+function runOf(a,c){return c.grp?a.filter(function(x){return x.grp&&x.grp.k===c.grp.k}):[c]}
+function runByK(a,k){return a.filter(function(x){return x.grp&&x.grp.k===k})}
+var GRPPILL='<span class="pill p-grp">그룹</span>';
+/* 코너 구성 목록 : 공통 모듈(src/process-corner-list.ts, window.PCL)이 그린다. 상품 전시 관리(product-v024.html)도 같은 모듈을 쓴다.
+   여기서는 이 화면에만 있는 것(행 · 그룹 data 속성, 고정 · 옵션 · 대표 · 분기 값 배지, 분기 미리보기 선택)만 넘긴다 */
+function pclOpt(si){return {
+  ro:RO, isSel:function(c){return c===sel}, lock:function(c){return isFix(c)},
+  rowAttrs:function(c){return 'data-s="'+si+'" data-u="'+c.u+'"'},
+  pills:function(c){var m=!!c.grp;return tp(c)+(isFix(c)&&!RO?'<span class="chipx">고정</span>':'')+(c.opts&&c.omode==='cond'?'<span class="pill p-orange">옵션</span>':'')+(m&&c.grp.kind==='branch'?(c.id===c.grp.rep?'<span class="pill p-grp">대표</span>':c.grp.when&&c.grp.when.length?'<span class="gwhen" title="대표 코너 선택값이 이 값일 때 노출">'+esc(c.grp.when.join(' · '))+'</span>':''):'')},
+  grpKey:function(c){return c.grp.k},
+  grpAttrs:function(g){return 'data-s="'+si+'" data-gk="'+g.k+'"'},
+  grpPre:function(g){return g.kind==='branch'?'<span class="pill p-orange">분기형</span>':''},
+  grpPost:function(g){return g.kind==='branch'&&(g.vals||[]).length?'<select class="gpv" data-gk="'+g.k+'" title="미리보기에서 볼 대표 코너 선택값" aria-label="분기 미리보기">'+g.vals.map(function(v){return '<option'+(v===brPv(g)?' selected':'')+'>'+esc(v)+'</option>'}).join('')+'</select>':''}
+}}
+function crowHTML(c,i,si){return window.PCL?window.PCL.rowHTML(c,i,pclOpt(si)):''}
+rowsHTML=function(si){return window.PCL?window.PCL.listHTML(stages[si].corners,pclOpt(si)):''};
+/* 그룹 삭제 · 그룹 추가 버튼 (코너 클릭 처리보다 먼저 받는다) */
+$('leftCard').addEventListener('click',function(e){
+  var t=e.target, gd=t.closest('[data-a="gdel"]'), ga=t.closest('[data-gadd]');
+  if(ga){ e.stopPropagation(); var ai=+ga.getAttribute('data-gadd'); if(setCur(ai)) all(true); openGrpAdd(); return; }
+  if(gd){
+    e.stopPropagation();
+    var si=+gd.closest('.cgrp').getAttribute('data-s'); setCur(si);
+    var a=cs(), run=runByK(a,gd.getAttribute('data-gk')), ids={}; run.forEach(function(x){ids[x.id]=1});
+    var deps=[]; run.forEach(function(x){dependents(x.id).forEach(function(d){if(!ids[d.id]&&deps.indexOf(d)<0)deps.push(d)})});
+    if(deps.length){ showAlert({title:'그룹을 삭제할 수 없습니다',body:'그룹 코너를 조건으로 쓰는 후행 코너('+deps.map(function(d){return d.n}).join(', ')+')를 먼저 삭제해주세요.'}); return; }
+    showAlert({title:'그룹을 삭제하시겠습니까?',body:'「'+run[0].grp.n+'」 그룹의 코너 '+run.length+'개가 함께 삭제됩니다.',cancel:true,onOk:function(){
+      run.forEach(function(x){var k=a.indexOf(x); if(k>-1) a.splice(k,1)}); if(sel&&run.indexOf(sel)>-1) sel=null; dirty(); renderList(); renderPreview(false); renderDetail(); toast('그룹을 삭제했어요.');}});
+    return;
+  }
+  var gh=t.closest('.cgrp-h'); if(gh&&!t.closest('button')&&!t.closest('select')){ e.stopPropagation(); var s2=+gh.getAttribute('data-s'), sw=setCur(s2), run2=runByK(cs(),gh.getAttribute('data-gk')); all(sw); if(run2[0]) pick(run2[0]); }
+},true);
+/* 순서 drag & drop : 그룹은 머리줄을 끌어 통째로 옮기고, 그룹 멤버 사이에는 코너 · 그룹을 놓을 수 없다 */
+var gDrag=null;
+function dropUnit(r){ // 놓을 자리 : 그룹 멤버나 그룹 머리줄이면 그룹 전체, 아니면 코너 하나
+  var b=r.closest('.cgrp'); if(b) return {el:b,run:runByK(stages[+b.getAttribute('data-s')].corners,b.getAttribute('data-gk')),si:+b.getAttribute('data-s')};
+  var c=r.closest('.crow'); if(!c) return null; var si=+c.getAttribute('data-s'), x=stages[si].corners.filter(function(y){return String(y.u)===c.getAttribute('data-u')})[0];
+  return x?{el:c,run:[x],si:si}:null;
+}
+function clearGDrop(){[].forEach.call(document.querySelectorAll('.cgrp.dropa,.cgrp.dropb,.cgrp.dragging'),function(x){x.classList.remove('dropa','dropb','dragging')})}
+$('leftCard').addEventListener('dragstart',function(e){
+  var h=e.target.closest&&e.target.closest('.cgrp-h'); if(!h) return;
+  e.stopPropagation(); gDrag={si:+h.getAttribute('data-s'),k:h.getAttribute('data-gk')}; dragU=null; dragS=null;
+  e.dataTransfer.effectAllowed='move'; try{e.dataTransfer.setData('text/plain','g'+gDrag.k)}catch(_){}
+  var b=h.parentNode; setTimeout(function(){b.classList.add('dragging')},0);
+},true);
+$('leftCard').addEventListener('dragover',function(e){
+  var moving=gDrag||(dragU!=null?{si:dragSi}:null); if(!moving) return;
+  var r=e.target.closest&&(e.target.closest('.cgrp')||e.target.closest('.crow')); if(!r) return;
+  var u=dropUnit(r); if(!u||u.si!==moving.si) return;
+  if(!gDrag&&!r.closest('.cgrp')) return;   // 코너를 일반 코너 위로 끄는 경우는 기존 처리
+  e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect='move';
+  clearDrop(); clearGDrop();
+  var rc=u.el.getBoundingClientRect(); u.el.classList.add(isFix(u.run[0])||e.clientY>rc.top+rc.height/2?'dropa':'dropb');
+},true);
+$('leftCard').addEventListener('drop',function(e){
+  var moving=gDrag||(dragU!=null?{si:dragSi}:null); if(!moving) return;
+  var r=e.target.closest&&(e.target.closest('.cgrp')||e.target.closest('.crow')); if(!r) return;
+  var u=dropUnit(r); if(!u||u.si!==moving.si) return;
+  if(!gDrag&&!r.closest('.cgrp')) return;
+  e.preventDefault(); e.stopPropagation();
+  var rc=u.el.getBoundingClientRect(), after=u.run[0].epc||e.clientY>rc.top+rc.height/2;
+  var a=stages[moving.si].corners, wasG=!!gDrag, mv=gDrag?runByK(a,gDrag.k):a.filter(function(x){return String(x.u)===String(dragU)});
+  clearDrop(); clearGDrop(); gDrag=null; dragU=null; dragSi=null;
+  if(!mv.length||u.run.indexOf(mv[0])>-1) return;
+  setCur(moving.si);
+  var old=a.slice();
+  mv.forEach(function(x){a.splice(a.indexOf(x),1)});
+  var at=after?a.indexOf(u.run[u.run.length-1])+1:a.indexOf(u.run[0]);
+  Array.prototype.splice.apply(a,[at,0].concat(mv));
+  if(old.every(function(x,i){return x===a[i]})) return;
+  if(orderViolation()){ a.length=0; old.forEach(function(x){a.push(x)}); renderList(); showAlert({title:'순서를 변경할 수 없습니다',body:'선행 코너는 항상 앞에 위치해야 합니다.'}); return; }
+  dirty(); renderList(); renderPreview(false); renderDetail(); toast(wasG?'그룹 순서가 변경되었습니다.':'노출 순서가 변경되었습니다.');
+},true);
+$('leftCard').addEventListener('dragend',function(){clearGDrop();gDrag=null});
+/* 그룹 배치도 '+ 코너 추가' 팝업의 [그룹코너] 탭에서 한다 (예전 '+ 그룹코너' 버튼은 없앴다) */
+/* 코너 상세 : 그룹 코너면 맨 위에 안내 */
+(function(){
+  var core=renderDetail;
+  renderDetail=function(){
+    core.apply(this,arguments);
+    var d=$('detail'); if(!d||!sel||!sel.grp) return;
+    var g=sel.grp, run=runByK(cs(),g.k);
+    d.insertAdjacentHTML('afterbegin','<div class="gnote">'+GRPPILL+'<span class="gcode">'+g.gid+'</span></div>');   // 그룹 배지 | 그룹 코드만
+  };
+})();
+/* 그룹 추가 팝업 (코너 추가하기 팝업과 같은 구성) */
+document.body.insertAdjacentHTML('beforeend','<div class="dim" id="gadDim"><div class="modal" role="dialog" aria-label="그룹 추가하기">'
+ +'<div class="m-head"><div><h3>그룹 추가하기</h3></div><button class="m-close" id="gadX" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>'
+ +'<div class="m-body"><div class="sbox"><div class="sfilter"><span class="fl">검색어</span><select id="gKind"><option value="">전체</option><option value="n">그룹명</option><option value="i">그룹 ID</option></select>'
+ +'<input type="text" id="gKey" placeholder="검색어를 입력하세요" autocomplete="off"><button class="btn" id="gReset" type="button">초기화</button><button class="btn primary" id="gBtn" type="button">조회</button></div></div>'
+ +'<p class="cnt2" id="gCnt"></p><div class="tbl"><table><thead><tr><th style="width:64px">선택</th><th>그룹 ID</th><th>버전</th><th class="l">그룹명</th><th class="l">구성 코너</th><th>상태</th></tr></thead><tbody id="gRows"></tbody></table>'
+ +'<div class="emptyrow" id="gEmpty" hidden>추가할 수 있는 그룹이 없습니다.</div></div><div id="gPager"></div>'
+ +'<p class="gnote2">운영 중(발행된) 그룹만 배치할 수 있습니다. 그룹 코너 중 하나라도 이미 이 프로세스에 있으면 추가할 수 없습니다.</p></div>'
+ +'<div class="m-foot"><button class="btn" id="gCancel" type="button">닫기</button><button class="btn primary" id="gOk" type="button" disabled>적용</button></div></div></div>');
+function grpRows(){
+  var used=addUsed(), kd=$('gKind').value, k=$('gKey').value.trim().toLowerCase();
+  return grpList().map(function(g){
+    var miss=g.members.filter(function(m){return !poolOf(m.cid)}), dup=g.members.filter(function(m){return used[m.cid]});
+    return {g:g,miss:miss,dup:dup,dis:!!(miss.length||dup.length)};
+  }).filter(function(x){
+    if(!k) return true; var a=x.g.n.toLowerCase().indexOf(k)>-1, b=x.g.id.toLowerCase().indexOf(k)>-1;
+    return kd==='n'?a:(kd==='i'?b:(a||b));
+  });
+}
+function renderGad(){
+  var L=grpRows(), tp2=Math.max(1,Math.ceil(L.length/PS)); if(GQ.page>tp2) GQ.page=tp2;
+  $('gRows').innerHTML=L.slice((GQ.page-1)*PS,GQ.page*PS).map(function(x){
+    var on=GQ.sel===x.g.id, st=x.dup.length?'<span class="stat add" title="'+esc(x.dup.map(function(m){return m.cid}).join(', '))+'">코너 중복</span>':x.miss.length?'<span class="stat add">코너 없음</span>':'<span class="stat nadd">추가 가능</span>';
+    return '<tr class="'+(x.dis?'dis':(on?'sel':''))+'" data-g="'+x.g.id+'"><td><span class="ck"></span></td><td>'+x.g.id+'</td><td>'+x.g.ver+'</td><td class="l">'+esc(x.g.n)+'</td><td class="l">'+x.g.members.map(function(m){var c=poolOf(m.cid);return esc(c?c.n:m.cid)}).join('<span class="gsep"> › </span>')+'</td><td>'+st+'</td></tr>';
+  }).join('');
+  $('gCnt').innerHTML='조회 결과 총 <b>'+L.length+'</b>건 · 선택 <b>'+(GQ.sel?1:0)+'</b>개';
+  $('gEmpty').hidden=!!L.length; $('gPager').innerHTML=pagerHTML(L.length,GQ.page); $('gOk').disabled=!GQ.sel;
+}
+function openGrpAdd(){
+  if(!grpList().length){toast('그룹 목록을 불러오지 못했어요. 잠시 후 다시 시도해주세요.');return}
+  GQ={page:1,sel:null}; $('gKind').value=''; $('gKey').value=''; renderGad(); show('gadDim',true);
+}
+$('gRows').addEventListener('click',function(e){var tr=e.target.closest('tr[data-g]');if(!tr||tr.classList.contains('dis'))return;var id=tr.getAttribute('data-g');GQ.sel=GQ.sel===id?null:id;renderGad()});
+$('gBtn').onclick=function(){GQ.page=1;renderGad()};
+$('gReset').onclick=function(){$('gKind').value='';$('gKey').value='';GQ.page=1;renderGad()};
+$('gKey').addEventListener('keydown',function(e){if(e.key==='Enter'){GQ.page=1;renderGad()}});
+bindPager('gPager',function(g){GQ.page=g;renderGad()});
+$('gadX').onclick=$('gCancel').onclick=function(){show('gadDim',false)};
+$('gOk').onclick=function(){
+  var g=grpList().filter(function(x){return x.id===GQ.sel})[0]; if(!g) return;
+  var k='GK'+(++GSEQ)+'-'+Date.now().toString(36), a=cs(), first=null;
+  g.members.forEach(function(m){var n=cl(poolOf(m.cid));resetCond(n);if(n.screens)n.p=0;if(m.title)n.n=m.title;n.grp={gid:g.id,ver:g.ver,n:g.n,k:k,kind:g.kind||'seq',rep:g.rep||'',vals:(g.vals||[]).slice(),when:(m.when||[]).slice()};a.push(n);if(!first)first=n});
+  show('gadDim',false); dirty(); all(false); if(first) pick(first); toast('「'+g.n+'」 그룹(코너 '+g.members.length+'개)을 추가했어요.');
+};
+/* 분기형 그룹 (3단계) : 그룹 머리줄에서 고른 대표 코너 값에 맞지 않는 분기 코너는 미리보기에서 빼고 자리만 표시한다.
+   실제 노출은 코너 원본 조건과 그룹 분기를 모두 만족할 때 (원본은 바뀌지 않는다). 미리보기 선택값은 저장하지 않는다 */
+var BRPV={};
+function brPv(g){var v=BRPV[g.k];return g.vals&&g.vals.indexOf(v)>-1?v:(g.vals||[])[0]||''}
+function brHidden(c){var g=c.grp;return !!(g&&g.kind==='branch'&&c.id!==g.rep&&g.when&&g.when.length&&g.when.indexOf(brPv(g))<0)}
+(function(){
+  var core=foCorner;
+  foCorner=function(c,i){
+    if(brHidden(c)) return '<div class="gpvh" data-u="'+c.u+'">'+esc(c.n)+' · '+esc(cname(c.grp.rep))+' = '+esc(c.grp.when.join(', '))+'일 때 노출</div>';
+    return core.apply(this,arguments);
+  };
+})();
+$('leftCard').addEventListener('change',function(e){
+  var s2=e.target.closest('.gpv'); if(!s2) return;
+  BRPV[s2.getAttribute('data-gk')]=s2.value; renderPreview(false);
+});
+function cname(id){var c=poolOf(id);return c?c.n:id}
+/* v48 : 코너 추가 팝업 통합 — [단일코너] · [그룹코너] 탭
+   - 예전 상품 유형 탭(단말 · 요금제/부가서비스 …)은 없앴다. 단일코너는 프로세스 주문 유형에 맞는 코너만 보인다 (CTAB = 주문 유형 기준 그대로)
+   - 그룹코너 탭은 그룹 추가 팝업(gadDim)의 목록 · 추가 로직을 그대로 쓰고, 화면만 이 팝업 표에 그린다 */
+var ATAB='single', CAD_HEAD=null;
+/* v0.3 : [단일코너] · [그룹코너] 탭 영역은 없앴다. 팝업은 단일코너 목록만 보인다 (ATAB은 늘 'single') */
+function cadTabs(){ATAB='single';$('cTabs').innerHTML='';$('cTabs').style.display='none';}
+function cadGrp(){
+  // 검색어 · 검색 구분은 이 팝업 입력을 그룹 목록 조건으로 넘긴다 (n 이름 · i ID)
+  $('gKind').value=$('cKind').value; $('gKey').value=$('cKey').value; GQ.page=CQ.page; renderGad(); CQ.page=GQ.page;
+  var sA=$('cS1').checked, sN=$('cS2').checked, L=grpRows().filter(function(x){return x.dup.length?sA:sN}), keep={};
+  L.forEach(function(x){keep[x.g.id]=1});
+  var thead=$('cRows').parentNode.querySelector('thead'); if(CAD_HEAD==null) CAD_HEAD=thead.innerHTML;
+  thead.innerHTML='<tr><th style="width:64px">선택</th><th>그룹 ID</th><th>버전</th><th class="l">그룹명</th><th class="l">구성 코너</th><th>상태</th></tr>';
+  var rows=[].slice.call($('gRows').querySelectorAll('tr[data-g]')).filter(function(tr){return keep[tr.getAttribute('data-g')]});
+  $('cRows').innerHTML=rows.map(function(tr){return tr.outerHTML}).join('');
+  $('cCnt').innerHTML='조회 결과 총 <b>'+L.length+'</b>건 · 선택 <b>'+(GQ.sel?1:0)+'</b>개';
+  $('cEmpty').textContent='추가할 수 있는 그룹이 없습니다.'; $('cEmpty').hidden=!!rows.length;
+  $('cPager').innerHTML=pagerHTML(L.length,CQ.page); $('cOk').disabled=!GQ.sel;
+}
+(function(){
+  var coreCad=renderCad;   // 단일코너 목록 (그룹 전용 코너 표시 포함)
+  renderCad=function(){
+    if(ATAB==='grp'){ cadGrp(); }
+    else { var thead=$('cRows').parentNode.querySelector('thead'); if(CAD_HEAD!=null) thead.innerHTML=CAD_HEAD; $('cEmpty').textContent='조회된 코너가 없습니다.'; coreCad.apply(this,arguments); }
+    cadTabs();
+    $('cKind').options[1].textContent=ATAB==='grp'?'그룹명':'코너명'; $('cKind').options[2].textContent=ATAB==='grp'?'그룹 ID':'코너 ID';
+  };
+  var coreOpen=openAdd;
+  openAdd=function(){ ATAB='single'; GQ={page:1,sel:null}; coreOpen.apply(this,arguments); };
+  var coreOk=$('cOk').onclick;
+  $('cOk').onclick=function(){
+    if(ATAB!=='grp') return coreOk.apply(this,arguments);
+    if(!GQ.sel) return;
+    $('gOk').onclick();   // 그룹 추가 로직 그대로 (멤버를 노출 순서대로 컨테이너에 넣는다)
+    show('cadDim',false);
+  };
+})();
+$('cTabs').addEventListener('click',function(e){var b=e.target.closest('[data-atab]');if(!b)return;e.stopImmediatePropagation();ATAB=b.getAttribute('data-atab');CQ.page=1;renderCad();},true);
+$('cRows').addEventListener('click',function(e){var tr=e.target.closest('tr[data-g]');if(!tr||tr.classList.contains('dis'))return;var id=tr.getAttribute('data-g');GQ.sel=GQ.sel===id?null:id;renderCad();});
+/* 프로세스 조건 (정책서 v0.2.1) : 프로세스는 코너 노출 조건과 선택지 노출 규칙(옵션 설정 규칙)을 설정할 수 있다.
+   v0.2에서 조건을 '항상 노출'로 바꾸고 노출 방식 선택을 지우던 처리(noCond)를 뺐다. 조건 설정 영역 · 조건 빌더 · 구성 검증은 예전 그대로 쓴다 */
+/* 노출 목록 기본값 · 설정 권한 : 주문 코너 관리 '코너 조건 > 노출 목록'이 기본값이고, 코너의 설정 권한에 따라 이 프로세스에서 바꿀 수 있는지 정한다
+   edit 수정 가능 : 기본값을 쓰고 '이 프로세스에서 변경'으로 바꿀 수 있다. 끄면 코너 관리 기본값으로 돌아간다
+   lock 변경 불가 : 기본값만 쓴다. 코너 관리 값은 모듈(src/order6-create.ts)이 window.ORDER_CORNER_DEF로 넘겨 준다 */
+function cdef(c){var d=(window.ORDER_CORNER_DEF||{})[c.id]||{perm:'edit',olist:null};return d.perm==='lock'?d:{perm:'edit',olist:d.olist}}   // 'disp'(전시에서 설정)는 뺐다 : 예전 값은 수정 가능으로
+function applyDef(c){
+  if(!c.opts) return; var o=cdef(c).olist; delete c.aord;
+  if(o&&o.mode==='cond'){ c.omode='cond'; c.oelse=c.opts.map(function(){return true});
+    c.rules=o.rules.map(function(r){return {groups:[{conds:r.conds.map(function(cd){return {src:cd.src,ex:false,vals:cd.vals.slice()}})}],opts:c.opts.map(function(n){return r.opts.indexOf(n)>-1})}}); }
+  else { c.omode='always'; c.rules=[]; c.oelse=c.opts.map(function(n){return !o||o.show.indexOf(n)>-1}); }
+  c._def=1;
+}
+function permSync(c){
+  if(!c||!c.opts) return; var p=cdef(c).perm;
+  if(p==='lock'){ if(c.ovList!==false||!c._def){ c.ovList=false; applyDef(c); } return; }
+  // 수정 가능 : 예전 구성은 바꾼 흔적(조건 노출 · 숨긴 항목)이 있으면 이 프로세스 값으로 본다
+  if(c.ovList==null){ if(c.omode==='cond'||(c.oelse&&!c.oelse.every(Boolean))) c.ovList=true; else { c.ovList=false; applyDef(c); } }
+  else if(c.ovList===false&&!c._def) applyDef(c);
+}
+(function(){
+  var core=all; all=function(){stages.forEach(function(st){st.corners.forEach(permSync)}); return core.apply(this,arguments)};
+  var rd=renderDetail; renderDetail=function(){
+    if(sel) permSync(sel); rd.apply(this,arguments);
+    var ck=document.querySelector('#detail input[data-ovlist]'); if(!sel||!ck) return;
+    var p=cdef(sel).perm, lab=ck.closest('label');   // 노출 목록 옆 '코너 관리 기본값' 표시는 없앴다
+    if(p==='lock'){ ck.checked=false; ck.disabled=true; if(lab) lab.insertAdjacentHTML('afterend','<span class="perm-tag lock" title="코너 관리 설정 권한 : 변경 불가">변경 불가</span>'); }
+  };
+  // 수정 가능 : '이 프로세스에서 변경'을 끄면 코너 관리 기본값으로 되돌린다 (기존 처리보다 먼저 받는다)
+  $('detail').addEventListener('change',function(e){
+    var t=e.target; if(!sel||!t.hasAttribute('data-ovlist')) return;
+    var p=cdef(sel).perm; if(p!=='edit'){ e.stopPropagation(); renderDetail(); return; }
+    if(t.checked) return;
+    e.stopPropagation(); sel.ovList=false; applyDef(sel); pk=null; dirty(); renderDetail(); renderList(); renderPreview(false); toast('코너 관리 기본값으로 되돌렸어요');
+  },true);
+})();
+/* 그룹 전용 코너 (정책서 v0.2) : 코너 원본의 grpOnly 코너는 단독 배치할 수 없다. 코너 추가하기 팝업에서 고를 수 없고, 단독으로 남아 있으면 검증 오류 */
+function grpOnly(){var o={};(window.ORDER_GROUP_ONLY||[]).forEach(function(id){o[id]=1});return o}
+(function(){
+  var core=renderCad;
+  renderCad=function(){
+    core.apply(this,arguments); var go=grpOnly();
+    [].forEach.call(document.querySelectorAll('#cRows tr[data-i]'),function(tr){
+      var c=POOL[+tr.getAttribute('data-i')]; if(!c||!go[c.id]||tr.classList.contains('dis')) return;
+      tr.classList.add('dis'); var st=tr.querySelector('.stat'); if(st){st.className='stat add';st.textContent='그룹 전용';st.title='그룹으로만 배치할 수 있는 코너입니다.'}
+    });
+  };
+})();
+/* 그룹 멤버의 프로세스 설정
+   - 선택지 숨김(노출 목록)은 허용하되, 분기형 대표 코너에서 분기 값으로 쓰는 선택지를 숨겨 분기 코너가 나올 수 없게 되면 오류, 일부만 막히면 경고 */
+function visOpts(c){
+  if(!c.opts) return null;
+  return c.opts.filter(function(o,oi){
+    if(c.omode==='cond') return (c.oelse&&c.oelse[oi]!==false)||(c.rules||[]).some(function(r){return r.opts&&r.opts[oi]});
+    return !c.oelse||c.oelse[oi]!==false;
+  });
+}
+function memberIssues(){
+  var out=[], done={};
+  flat().forEach(function(x){
+    var c=x.c, g=c.grp; if(!g) return;
+    if(g.kind!=='branch'||done[g.k]) return; done[g.k]=1;
+    var run=runByK(stages[x.si].corners,g.k), rep=run.filter(function(y){return y.id===g.rep})[0], vis=rep&&visOpts(rep); if(!vis) return;
+    var off=(g.vals||[]).filter(function(v){return vis.indexOf(v)<0}); if(!off.length) return;
+    run.forEach(function(m){
+      if(m===rep||!m.grp.when||!m.grp.when.length) return;
+      var cut=m.grp.when.filter(function(v){return off.indexOf(v)>-1});
+      if(cut.length===m.grp.when.length) out.push({t:'err',m:'[그룹] \''+g.n+'\' 그룹 대표 코너 \''+rep.n+'\'에서 '+cut.join(', ')+' 선택지를 숨겨 \''+m.n+'\' 코너가 노출될 수 없습니다.'});
+      else if(cut.length) out.push({t:'warn',m:'[그룹] \''+g.n+'\' 그룹 대표 코너 \''+rep.n+'\'에서 '+cut.join(', ')+' 선택지를 숨겨 \''+m.n+'\' 코너는 '+m.grp.when.filter(function(v){return off.indexOf(v)<0}).join(', ')+'일 때만 노출됩니다.'});
+    });
+  });
+  return out;
+}
+/* 검증 : 그룹 멤버가 흩어졌거나 같은 코너가 두 번 들어간 경우 · 그룹 전용 코너 단독 배치 · 대표 코너 선택지 숨김 */
+(function(){
+  var rv=runVerify;
+  runVerify=function(){
+    rv.apply(this,arguments);
+    var seen={};
+    stages.forEach(function(st,si){
+      var a=st.corners;
+      a.forEach(function(c,i){
+        if(seen[c.id]) vissues.unshift({t:'err',m:'[코너] \''+c.n+'\' 코너가 프로세스에 두 번 들어 있습니다. ('+seen[c.id]+', '+sname(si)+')'}); else seen[c.id]=sname(si);
+        if(c.grp&&i>0&&a[i-1].grp&&a[i-1].grp.k!==c.grp.k&&a.slice(0,i).some(function(x){return x.grp&&x.grp.k===c.grp.k})) vissues.unshift({t:'err',m:'[그룹] \''+c.grp.n+'\' 그룹 코너 사이에 다른 코너가 들어 있습니다.'});
+      });
+    });
+    var go=grpOnly(); flat().forEach(function(x){ if(!x.c.grp&&go[x.c.id]) vissues.unshift({t:'err',m:'[그룹] \''+x.c.n+'\' 코너는 그룹 전용 코너라 단독으로 둘 수 없습니다. 삭제한 뒤 이 코너가 들어 있는 그룹으로 추가해주세요.'}) });
+    memberIssues().forEach(function(x){vissues[x.t==='err'?'unshift':'push']({t:x.t,m:x.m})});
+    vstate=vissues.some(function(x){return x.t==='err'})?'fail':'ok';
+    renderVerify(true); updVBadge();
+  };
+})();
+all(false);
+
+
+/* ======== v0.3.1 : 등록 · 수정 화면 SB 기준 (2026-11-30) ========
+   상세(RO) 화면은 바꾸지 않는다. 등록 · 수정(!RO)에서만 아래처럼 다시 그린다.
+   - 제목 : 주문 프로세스 등록 / 주문 프로세스 수정
+   - 기본 정보 : 주문 유형* · 프로세스명* / 적용 일시* · 사용 여부*(Y 기본) / 설명
+   - 프로세스 설정 : 머리줄은 [불러오기]만, 컨테이너 카드는 「N 컨테이너명 입력 [고정] [미작성]」, 컨테이너명은 라벨 칸 + 입력칸
+   - 코너 구성 : 왼쪽 「추가된 코너가 없습니다」 + [코너 추가], 오른쪽 「왼쪽에서 코너를 선택하면 상세 내용이 여기에 표시됩니다」
+   - 미리보기 : {컨테이너명} + 단계 번호, 코너가 없으면 빈 화면 안내 + [옵션 선택하기]
+   - 하단 : [취소] 왼쪽, [저장] 오른쪽 */
+(function(){
+  var NM31='{컨테이너명}';
+  /* --- 적용 일시 입력 : YYYY.MM.DD HH:MM (숫자만 쳐도 자동으로 끊는다), 달력 아이콘은 브라우저 날짜 선택기 --- */
+  function adFmt(v){
+    var d=String(v||'').replace(/\D/g,'').slice(0,12), o=d.slice(0,4);
+    if(d.length>4) o+='.'+d.slice(4,6);
+    if(d.length>6) o+='.'+d.slice(6,8);
+    if(d.length>8) o+=' '+d.slice(8,10);
+    if(d.length>10) o+=':'+d.slice(10,12);
+    return o;
+  }
+  function adOk(v){
+    var m=String(v||'').match(/^(\d{4})\.(\d{2})\.(\d{2}) (\d{2}):(\d{2})$/); if(!m) return false;
+    var dt=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]);
+    return dt.getMonth()===+m[2]-1&&dt.getDate()===+m[3]&&+m[4]<24&&+m[5]<60;
+  }
+  $('fAd').addEventListener('input',function(){ var p=this.selectionStart===this.value.length; this.value=adFmt(this.value); if(p) this.setSelectionRange(this.value.length,this.value.length); });
+  $('fAdBtn').onclick=function(){
+    var pk=$('fAdPick'), v=$('fAd').value;
+    if(adOk(v)) pk.value=v.replace(/\./g,'-').replace(' ','T');
+    try{ pk.showPicker(); }catch(e){ pk.focus(); pk.click(); }
+  };
+  $('fAdPick').addEventListener('change',function(){ if(this.value) $('fAd').value=this.value.replace(/-/g,'.').replace('T',' ').slice(0,16); });
+
+  /* --- 화면 열기 : 제목, 적용 일시 · 설명 · 사용 여부 값 채우기 --- */
+  var coreOpen=openForm;
+  openForm=function(mode,t0,copy){
+    var r=coreOpen.apply(this,arguments);
+    if(mode!=='detail'){
+      var T1=mode==='reg'?'주문 프로세스 등록':'주문 프로세스 수정';
+      $('crCur').textContent=T1; $('pgTitle').textContent=T1;
+      var t=t0&&t0.det?Object.assign({},t0,t0.det):t0;
+      $('fAd').value=mode==='reg'?'':(t&&t.ad)||'';
+      $('fDesc').value=mode==='reg'?'':(t&&t.desc)||'';
+      // SB 기준 : 사용 여부는 Y / N 모두 고를 수 있고 등록 기본값은 Y
+      setUse(mode==='reg'?true:!!(t&&t.u),true,'');
+      renderLeft(); renderPreview(false);
+    }
+    return r;
+  };
+
+  /* --- 필수 항목 : 적용 일시 추가 --- */
+  var coreReq=requiredOk;
+  requiredOk=function(){
+    if(!coreReq.apply(this,arguments)) return false;
+    var v=$('fAd').value.trim();
+    if(!v){ setAcc('accBasic',true); showAlert({title:'필수 항목을 입력해주세요.',body:'적용 일시를 입력해주세요.'}); $('fAd').focus(); return false; }
+    if(!adOk(v)){ setAcc('accBasic',true); showAlert({title:'적용 일시를 확인해주세요.',body:'YYYY.MM.DD HH:MM 형식으로 입력해주세요.'}); $('fAd').focus(); return false; }
+    return true;
+  };
+
+  /* --- 저장 : 적용 일시 · 설명 · 사용 여부를 프로세스에 남긴다 --- */
+  var coreSave=doSave;
+  doSave=function(){
+    var mode=MODE, ad=$('fAd').value.trim(), desc=$('fDesc').value.trim(), u=$('uY').checked, n0=DATA.length, tgt=curT;
+    var r=coreSave.apply(this,arguments);
+    var t=mode==='reg'?(DATA.length>n0?DATA[DATA.length-1]:null):tgt;
+    if(t){ t.ad=ad; t.desc=desc; t.u=u; }
+    if(mode==='reg'&&!$('scrList').hidden) renderTpl();
+    return r;
+  };
+
+  /* --- 프로세스 설정 카드 --- */
+  function todo(st){return !st.name&&!st.corners.length}
+  function decorLeft(){
+    if(RO) return;
+    var lc=$('leftCard'), rt=lc.querySelector('.card-h .rt');
+    if(rt) rt.innerHTML='<button class="btn31o" id="bCopyTop" type="button">불러오기</button>';
+    [].forEach.call(lc.querySelectorAll('.tpl'),function(tpl){
+      var i=+tpl.getAttribute('data-s'), st=stages[i]; if(!st) return;
+      var th=tpl.querySelector(':scope>.tph'), chk=th&&th.querySelector('.bdg-chk');
+      if(chk) chk.remove();
+      if(th&&pageChk(st)){
+        var b=document.createElement('span'); b.className='bdg31 '+(todo(st)||!st.name||!st.corners.length?'todo':'chk'); b.textContent=b.className.indexOf('todo')>-1?'미작성':'확인 필요';
+        var after=th.querySelector('.bdg-fix')||th.querySelector('.nm'); after.insertAdjacentElement('afterend',b);
+      }
+      var body=tpl.querySelector(':scope>.tbody'); if(!body) return;
+      // 컨테이너명 : 라벨 칸 + 입력칸
+      var nm=body.querySelector('input.sname:not(.purl)');
+      if(nm&&!nm.closest('.row31')){
+        var row=document.createElement('div'); row.className='row31';
+        row.innerHTML='<div class="th31 req"><span>컨테이너명</span></div><div class="td31"></div>';
+        nm.parentNode.insertBefore(row,nm); row.querySelector('.td31').appendChild(nm);
+      }
+      // 컨테이너 URL : 저장 전(자동 생성 안내)에는 숨기고, 저장된 URL이 있으면 같은 줄 형식으로 보여 준다
+      var url=body.querySelector('input.purl');
+      if(url){
+        if(url.disabled) url.remove();
+        else if(!url.closest('.row31')){
+          var r2=document.createElement('div'); r2.className='row31';
+          r2.innerHTML='<div class="th31"><span>컨테이너 URL</span></div><div class="td31"></div>';
+          var r1=body.querySelector('.row31'); (r1?r1.parentNode:body).insertBefore(r2,r1?r1.nextSibling:body.firstChild); r2.querySelector('.td31').appendChild(url);
+        }
+      }
+      var em=body.querySelector('.tcont .tempty'); if(em) em.textContent='추가된 코너가 없습니다';
+      var ad=body.querySelector('.addc2'); if(ad) ad.textContent='코너 추가';
+      var dw=body.querySelector('.dcol.dwait'); if(dw) dw.textContent='왼쪽에서 코너를 선택하면 상세 내용이 여기에 표시됩니다';
+    });
+  }
+  var coreLeft=renderLeft;
+  renderLeft=function(){ var r=coreLeft.apply(this,arguments); decorLeft(); return r; };
+
+  /* 코너를 고르지 않았을 때 오른쪽 안내 */
+  var coreDet=renderDetail;
+  renderDetail=function(){
+    var r=coreDet.apply(this,arguments);
+    if(!RO&&!sel) $('detail').innerHTML='<div class="dempty31">왼쪽에서 코너를 선택하면 상세 내용이 여기에 표시됩니다</div>';
+    return r;
+  };
+
+  /* --- 미리보기 --- */
+  function stgHTML(){
+    var nm=stages[cur]&&stages[cur].name?stages[cur].name:NM31;
+    return '<div class="sb-stage">'+esc(nm)+'</div><div class="stp31">'+stages.map(function(s,i){return (i?'<b></b>':'')+'<i class="'+(i===cur?'on':i<cur?'done':'')+'">'+(i+1)+'</i>'}).join('')+'</div>';
+  }
+  var corePv=renderPreview;
+  renderPreview=function(){
+    var r=corePv.apply(this,arguments);
+    var card=$('pvCard'), empty=!RO&&!cs().length;
+    card.classList.toggle('pv31e',empty);
+    if(!RO&&stages.length){ $('pvStg').innerHTML=stgHTML(); $('pvStg').hidden=false; }
+    if(empty){
+      $('sg').innerHTML='<div class="pv31-empty">프로세스 코너를 구성하면<br>이곳에 주문 화면이 표시됩니다</div>';
+      $('foBottom').innerHTML='<div class="fo-bt"><span class="tlogo">T.</span><span class="go">옵션 선택하기</span></div>';
+      $('pvcap').hidden=true;
+    }
+    return r;
+  };
+
+  /* 컨테이너명 입력 중 : 머리줄 · 배지 · 미리보기 제목을 바로 맞춘다 */
+  $('leftCard').addEventListener('input',function(e){
+    var inp=e.target.closest('.sname'); if(!inp||RO) return;
+    var si=+inp.getAttribute('data-s'), st=stages[si], tpl=$('leftCard').querySelector('.tpl[data-s="'+si+'"]'); if(!st||!tpl) return;
+    var nm=tpl.querySelector('.tph .nm'); if(nm){ nm.textContent=st.name||'컨테이너명 입력'; nm.classList.toggle('ph',!st.name); }
+    var b=tpl.querySelector('.tph .bdg31'); if(b) b.remove();
+    if(pageChk(st)){ var nb=document.createElement('span'); nb.className='bdg31 '+(!st.name||!st.corners.length?'todo':'chk'); nb.textContent=nb.className.indexOf('todo')>-1?'미작성':'확인 필요'; (tpl.querySelector('.tph .bdg-fix')||nm).insertAdjacentElement('afterend',nb); }
+    if(si===cur){ var sg=document.querySelector('#pvStg .sb-stage'); if(sg) sg.textContent=st.name||NM31; }
+  });
+
+  /* --- 하단 바 : [취소]를 왼쪽으로 --- */
+  var bl=$('vBar').querySelector('.bb-l'); if(bl) bl.insertBefore($('bCancel'),bl.firstChild);
+})();
+
+
+/* ======== v0.3.1 : 코너 추가 팝업 SB 기준 (2026-11-30) ========
+   - 검색 : 상태(전체 · 추가됨 · 미추가 멀티 선택, 칩으로 표시) · 코너 유형 · 검색어(코너명 · 코너 ID · 타이틀)
+   - 조회 결과 : 리스트형(선택 | 미리보기 | 코너 유형 | 코너 ID | 코너명 | 타이틀 | 상태) / 카드형 전환, 5건씩 페이지
+   - 이미 추가된 코너 · 그룹 전용 코너는 고를 수 없다(회색 행), 고른 행은 파란 배경
+   - 타이틀 = 주문 코너 관리 원본의 코너 타이틀(q). 코너 유형은 원본에 값이 없어 코너명 기준 샘플 분류(미확정)로 채운다 */
+(function(){
+  var CPS=5, VW='list', ST_N=['전체','추가됨','미추가'];
+  /* 코너 유형 : 미확정. 코너 원본에 상품 유형 값이 생기면 그 값으로 바꾼다 */
+  function ctype(c){
+    var n=(c.pn||c.n||'')+' '+c.id;
+    if(/로밍|기내/.test(n)) return '로밍';
+    if(/커머스|제휴/.test(n)) return '커머스';
+    if(/부가|희망\s?번호|컬러링|구독|우주/.test(n)) return '부가서비스';
+    if(/요금제/.test(n)) return '요금제';
+    return '단말';
+  }
+  function src(c){return (window.ORDER_CORNER_SRC||{})[c.id]||null}
+  function ctitle(c){var s=src(c);return (s&&s.q)||c.q||'-'}
+  function list31(){
+    var used=addUsed(), go=grpOnly(), kd=$('cKind').value, k=$('cKey').value.trim().toLowerCase(), sA=$('cS1').checked, sN=$('cS2').checked, ty=$('cType').value;
+    return POOL.map(function(c,i){return {c:c,i:i,used:!!used[c.id],go:!!go[c.id]}}).filter(function(x){
+      if(x.used?!sA:!sN) return false;
+      if(x.c.only&&x.c.only!==CTAB) return false;
+      if(x.c.epc&&!(infoOk()&&cur===0)) return false;
+      if(x.c.fix&&(x.used||cur!==0)) return false;   // 상품 기본 정보 : 첫 번째 컨테이너에 없을 때만 추가할 수 있고, 맨 앞에 고정으로 들어간다
+      if(ty&&ctype(x.c)!==ty) return false;
+      if(!k) return true;
+      var v=kd==='i'?x.c.id:kd==='q'?ctitle(x.c):(x.c.pn||x.c.n);
+      return String(v).toLowerCase().indexOf(k)>-1;
+    });
+  }
+  /* 미리보기 썸네일 : 프로세스 미리보기와 같은 FO 렌더러(foCorner)를 축소해 그린다 */
+  function thumb(c){
+    var h=''; try{ var s0=sel; sel=null; h=foCorner(c,0); sel=s0; }catch(e){ h=''; }
+    return '<div class="th31b"><div class="th31p"><div class="th31s">'+h+'</div></div></div>';
+  }
+  function stat(x){return x.go?'<span class="stat st31 go" title="그룹으로만 배치할 수 있는 코너입니다.">그룹 전용</span>':'<span class="stat st31 '+(x.used?'add':'nadd')+'">'+(x.used?'추가됨':'미추가')+'</span>'}
+  function chipsHTML(){
+    var a=[];
+    if($('cS0').checked) a.push(0);
+    if($('cS1').checked) a.push(1);
+    if($('cS2').checked) a.push(2);
+    if(!a.length) return '<span class="ms31-ph">선택하세요</span>';
+    return a.map(function(i){return '<span class="ms31-chip">'+ST_N[i]+'<i role="button" tabindex="0" data-x="'+i+'" aria-label="'+ST_N[i]+' 해제">×</i></span>'}).join('');
+  }
+  renderCad=function(){
+    $('cTabs').innerHTML=''; $('cTabs').style.display='none';
+    $('cStChips').innerHTML=chipsHTML();
+    var L=list31(), tp2=Math.max(1,Math.ceil(L.length/CPS)); if(CQ.page>tp2) CQ.page=tp2;
+    var pg=L.slice((CQ.page-1)*CPS,CQ.page*CPS);
+    $('cTot').textContent=L.length;
+    $('cCnt').innerHTML='조회 결과 총 <b>'+L.length+'</b>건 · 선택 <b>'+CQ.sel.length+'</b>개';
+    $('cTblWrap').hidden=VW!=='list'; $('cCards').hidden=VW!=='card';
+    if(VW==='list'){
+      $('cRows').innerHTML=pg.map(function(x){
+        var dis=x.used||x.go, on=!dis&&CQ.sel.indexOf(x.i)>-1;
+        return '<tr class="'+(dis?'dis':(on?'sel':''))+'" data-i="'+x.i+'"><td><span class="cb31'+(on?' on':'')+(dis?' off':'')+'" aria-hidden="true"></span></td><td class="l">'+thumb(x.c)+'</td><td class="l">'+ctype(x.c)+'</td><td class="l">'+x.c.id+'</td><td class="l">'+esc(x.c.pn||x.c.n)+'</td><td class="l">'+esc(ctitle(x.c))+'</td><td>'+stat(x)+'</td></tr>';
+      }).join('');
+      $('cEmpty').hidden=!!L.length;
+    }else{
+      $('cCards').innerHTML=L.length?pg.map(function(x){
+        var dis=x.used||x.go, on=!dis&&CQ.sel.indexOf(x.i)>-1;
+        return '<div class="cc31'+(dis?' dis':(on?' on31':''))+'" data-i="'+x.i+'"><div class="cc31-t"><span class="cb31'+(on?' on':'')+(dis?' off':'')+'" aria-hidden="true"></span>'+stat(x)+'</div>'+thumb(x.c)+'<div class="cc31-b"><b>'+esc(x.c.pn||x.c.n)+'</b><span>'+esc(ctitle(x.c))+'</span><em>'+ctype(x.c)+' · '+x.c.id+'</em></div></div>';
+      }).join(''):'<div class="emptyrow">조회된 코너가 없습니다.</div>';
+    }
+    var ps0=PS; PS=CPS; $('cPager').innerHTML=pagerHTML(L.length,CQ.page); PS=ps0;
+    $('cOk').disabled=!CQ.sel.length;
+  };
+  /* 행(리스트) · 카드 클릭 : 고르기 / 풀기 (그룹 전용 · 추가됨은 막는다) */
+  function toggle(el){ if(!el||el.classList.contains('dis')) return; var i=+el.getAttribute('data-i'),k=CQ.sel.indexOf(i); if(k>-1) CQ.sel.splice(k,1); else CQ.sel.push(i); renderCad(); }
+  $('cCards').addEventListener('click',function(e){ toggle(e.target.closest('.cc31[data-i]')); });
+  /* 보기 방식 */
+  document.querySelector('.vw31').addEventListener('click',function(e){
+    var b=e.target.closest('[data-vw]'); if(!b) return; VW=b.getAttribute('data-vw');
+    [].forEach.call(this.querySelectorAll('[data-vw]'),function(x){x.classList.toggle('on',x===b)}); CQ.page=1; renderCad();
+  });
+  /* 상태 멀티 선택 : 상자를 누르면 메뉴, 칩의 × 는 해당 상태 해제 */
+  function menu(on){ $('cStMenu').hidden=!on; $('cStBox').setAttribute('aria-expanded',on?'true':'false'); $('cStWrap').classList.toggle('open',on); }
+  $('cStBox').addEventListener('click',function(e){
+    var x=e.target.closest('[data-x]');
+    if(x){ e.stopPropagation(); var i=+x.getAttribute('data-x'), cb=$('cS'+i); cb.checked=false; cb.dispatchEvent(new Event('change')); return; }
+    menu($('cStMenu').hidden);
+  });
+  document.addEventListener('click',function(e){ if(!$('cStMenu').hidden&&!e.target.closest('#cStWrap')) menu(false); });
+  /* 열기 · 초기화 : 검색어 기본은 코너명, 상태 전체, 코너 유형 전체, 리스트형 */
+  function resetF(){ $('cKind').value='n'; $('cKey').value=''; $('cType').value=''; $('cS0').checked=$('cS1').checked=$('cS2').checked=true; menu(false); }
+  openAdd=function(){ CQ={page:1,sel:[]}; CTAB=catTab(); ATAB='single'; if(typeof GQ!=='undefined') GQ={page:1,sel:null}; resetF(); renderCad(); show('cadDim',true); };
+  $('cReset').onclick=function(){ resetF(); CQ.page=1; renderCad(); };
+  $('cType').addEventListener('change',function(){ CQ.page=1; renderCad(); });
+})();
 </script>
-<script type="module" src="/src/order5-create.ts"></script>
+<script type="module" src="/src/order8-create.ts"></script>
 </body>
 </html>

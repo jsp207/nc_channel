@@ -20,10 +20,10 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
     <!-- 등록 화면 스타일. 목록 화면에서는 src/unify.ts가 이 스타일을 지운다(목록 스타일과 겹치지 않게) -->
     <style data-mode="edit">
-      /* 상품 전시 관리 v0.4 (12-02: v0.3.1 최종을 v0.4로 변경, 파일 product-v031.html → product-v040.html) · 이전: 상품 전시 관리 v0.3.1 최종 (11-25: v0.3.1 · v0.3.2를 합쳐 v0.3.1로 관리 · 목록 · 등록 한 파일 · 11-25 시안 반영) · 이전 v0.3.2 작업분 (product-v031.html v0.3.1 복사본 · 공통 속성(BSS Override) · 노출 채널 안에 채널별 노출 제어(가입유형 · 할부 · 바로픽업/도착 · 기프트/티다팩) 추가) · 이전: 상품 전시 관리 v0.3.1 (product-v030.html v0.3 복사본 · 공통 / 통합 앱 전용 영역 구분, 노출 채널 위치 변경, 주문 프로세스 연동 단순화 + 채널 관리 항목 노출 체크) · 이전: 상품 전시 관리 v0.3 (product-v024.html v0.2.4 복사본 · ref/product-admin-prototype-v30.html 검토 → 연관 및 유사 상품: 사용 여부 · 수급 라디오) · 이전: 상품 전시 관리 v0.2.4 (product-v023.html v0.2.3 복사본 · ref/product-admin-prototype-v024.html 주문 구성 방식 · 주문 추가 코너 반영, 주문 구성안 = 주문 프로세스 관리 v0.2.3(order5-create.html) 목록) · 화면 스타일은 product-v013.html과 맞춘다 */
+      /* 상품 전시 관리 v0.4 (12-02: v0.3.1 최종을 v0.4로 변경, 파일 product-v031.html → product-v040.html) · 이전: 상품 전시 관리 v0.3.1 최종 (11-25: v0.3.1 · v0.3.2를 합쳐 v0.3.1로 관리 · 목록 · 등록 한 파일 · 11-25 시안 반영) · 이전 v0.3.2 작업분 (product-v031.html v0.3.1 복사본 · 공통 속성(BSS Override) · 노출 채널 안에 채널별 노출 제어(가입유형 · 할부 · 바로픽업/도착 · 기프트/티다팩) 추가) · 이전: 상품 전시 관리 v0.3.1 (product-v030.html v0.3 복사본 · 공통 / 통합 앱 전용 영역 구분, 노출 채널 위치 변경, 주문 프로세스 연동 단순화 + 채널 관리 항목 노출 체크) · 이전: 상품 전시 관리 v0.3 (product-v024.html v0.2.4 복사본 · ref/product-admin-prototype-v30.html 검토 → 연관 및 유사 상품: 사용 여부 · 수급 라디오) · 이전: 상품 전시 관리 v0.2.4 (product-v023.html v0.2.3 복사본 · ref/product-admin-prototype-v024.html 주문 구성 방식 · 주문 추가 코너 반영, 주문 구성안 = 주문 프로세스 관리 v0.2.3(order-v023.html) 목록) · 화면 스타일은 product-v013.html과 맞춘다 */
       [hidden]{display:none!important}
       #v-edit .builder{grid-template-columns:340px minmax(0,1fr);border-top:0;padding-top:0}
-      /* 11-30 상단(주문 프로세스 관리 order8-create.html과 같은 모양) */
+      /* 11-30 상단(주문 프로세스 관리 order-v040.html과 같은 모양) */
       .pg-crumb{display:flex;align-items:center;gap:9px;font-size:11px;color:var(--muted);margin:0 0 10px}
       .pg-crumb svg{width:10px;height:10px;color:#b2b9c9}
       .pg-crumb .cur{color:var(--text,#1A1A1A)}
@@ -775,7 +775,7 @@
       .ph-rvi span{color:#f5a623;font-size:11px}.ph-rvi p{margin:4px 0 0}
       .ph-bdgs span.au{color:#fff}
       @media(max-width:900px){.olist .or{grid-template-columns:44px 28px 72px minmax(0,1fr);padding:6px 10px}}
-      /* ===== v0.2.4 반영 (ref/product-admin-prototype-v024.html · order5-create.html 연동) ===== */
+      /* ===== v0.2.4 반영 (ref/product-admin-prototype-v024.html · order-v023.html 연동) ===== */
       /* ===== v0.2.4: 선택형 옵션 값 · 디바이스별 이미지 (ref/product-admin-prototype-v026.html) ===== */
       /* 옵션 블록: 옵션 번호 · 옵션명 · 고객 노출 방식(텍스트 · 컬러 · 이미지) · 값 칩 */
       .axb{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:var(--bg)}
@@ -923,9 +923,9 @@
       #v-edit #sec-order.closed>header{border-bottom-color:transparent}
       #v-edit #sec-order>header>b{font-size:14px;font-weight:600;color:var(--text)}
       #v-edit #sec-order>.body{padding:16px 20px 22px}
-      /* 컨테이너 · 코너 스타일은 src/order5-container.css (order5-create.html에서 그대로 옮김) */
+      /* 컨테이너 · 코너 스타일은 src/order5-container.css (order-v023.html에서 그대로 옮김) */
       /* 미리보기: 주문 프로세스 컨테이너 이동 · 진행 막대 · 코너 선택지(가격 · 배지) */
-      /* 컨테이너 전환 슬라이드: 직전 화면 복사본(.pv-ghost)을 위에 얹어 밀어 낸다 (order5-create.html과 같음) */
+      /* 컨테이너 전환 슬라이드: 직전 화면 복사본(.pv-ghost)을 위에 얹어 밀어 낸다 (order-v023.html과 같음) */
       #v-edit .pv-panel .pv{position:relative}
       .pv-ghost{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--ph-bg);pointer-events:none}
       .pv-ghost>.ph-scroll{flex:1;min-height:0;overflow:hidden}
@@ -1192,7 +1192,7 @@
      등록 스크립트 src/display-create-v31.ts · 목록 스크립트 src/display-list3.ts · 목록 마크업은 아래 <template data-list="main"> · <template data-list="body"> -->
 <!-- 전시 등록/수정 -->
 <section data-mode="edit" class="view on" id="v-edit">
-  <!-- 11-30: 주문 프로세스 관리(order8-create.html)와 같은 상단 = 브레드크럼 → 제목 → 구분선 → 탭(상세에서만: 상세 정보 · 변경/승인 이력) -->
+  <!-- 11-30: 주문 프로세스 관리(order-v040.html)와 같은 상단 = 브레드크럼 → 제목 → 구분선 → 탭(상세에서만: 상세 정보 · 변경/승인 이력) -->
   <nav class="pg-crumb" aria-label="현재 위치">홈 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg> 상품 관리 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg> 상품 전시 관리 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg> <span class="cur" id="crCur">전시 등록</span></nav>
   <div class="pg-head"><h1 id="editTitle">전시 등록</h1><button type="button" class="btn" id="goList">전시 목록 보기</button></div>
   <div class="pg-hr"></div>
