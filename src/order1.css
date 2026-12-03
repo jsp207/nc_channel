@@ -1,4 +1,4 @@
-/* 주문 템플릿 관리 (order1.html 목록 · order1-create.html 등록/상세/수정) 공용 스타일.
+/* 주문 템플릿 관리 (order-v010.html 목록 · order-v010-create.html 등록/상세/수정) 공용 스타일.
    ref/template-register-3pane-start-mockup-v20.html의 스타일을 그대로 옮기고, 셸(레일·로그인 화면)만 프로젝트 공통 모양에 맞춘다.
    공용 style.css의 .btn·table·select 규칙이 목업 스타일과 섞이지 않도록 style.css는 불러오지 않는다. */
 

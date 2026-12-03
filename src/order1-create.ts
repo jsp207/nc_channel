@@ -1,5 +1,5 @@
 // @ts-nocheck
-// 주문 템플릿 관리 · 등록/상세/수정 화면: order1-create.html
+// 주문 템플릿 관리 · 등록/상세/수정 화면: order-v010-create.html
 // ref/template-register-3pane-start-mockup-v20.html의 등록 화면(3단 구성: 코너 설정 · 미리보기 · 코너 상세 설정)을 목록과 분리한 페이지.
 // 주소로 화면을 고른다: (없음) 신규 등록 · ?copy=ID 복사 등록 · ?id=ID 상세 · ?id=ID&mode=edit 수정
 import "./order1.css";
@@ -9,7 +9,7 @@ import { nextUid, mk4, BY, NOW, withMk, loadTemplates, saveTemplates, $, esc, to
 requireAuthentication();
 
 const DATA=loadTemplates();
-const LIST='order1.html';
+const LIST='order-v010.html';
 var POOL=[].concat.apply([],mk4().map(function(s){return s.corners}));
 function cl(c){var o=JSON.parse(JSON.stringify(c)); o.u=nextUid(); o.p=0; return o}
 
@@ -687,7 +687,7 @@ $('eOk').onclick=function(){
 $('fProd').addEventListener('change',function(){ if(loadedProd&&loadedProd.type!==this.value){ loadedProd=null; applyProd(); toast('연결 대상 상품 유형이 변경되어 미리보기 상품을 해제했어요.'); } });
 
 
-/* ===== v20: 등록 / 상세 / 수정 (목록은 order1.html) ===== */
+/* ===== v20: 등록 / 상세 / 수정 (목록은 order-v010.html) ===== */
 function setView(){document.body.classList.toggle('ro-mode',RO);window.scrollTo(0,0)}
 function tById(id){return DATA.filter(function(d){return d.id===id})[0]}
 function openList(q){location.href=LIST+(q||'')}

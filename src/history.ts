@@ -5,7 +5,7 @@
 import "./style.css";
 import { requireAuthentication } from "./auth";
 import { MENU } from "./lnb";
-import { TABS, LEGACY_MENUS, SCREENS, POLICIES, screenTitle, policyTitle, cmpVer, latestVersions } from "./history-data";
+import { TABS, COMMON_SEGS, LEGACY_MENUS, SCREENS, POLICIES, screenTitle, policyTitle, cmpVer, latestVersions } from "./history-data";
 
 requireAuthentication();
 
@@ -16,8 +16,13 @@ const isLatest = (menu, ver) => latest[menu] === ver;
 
 const LATEST = '<span class="h-latest">Latest</span>';
 const link = (file, text) => `<a href="${file}">${text}</a>`;
-const note = n => n ? ` <span class="h-note">${n}</span>` : '';
+// 설명(note)은 목록에 표시하지 않는다. 값은 history-data.ts에 기록용으로만 남긴다
 const EMPTY = cols => `<tr><td colspan="${cols}" class="h-empty">등록된 화면이 없습니다</td></tr>`;
+// 목록 제목: 기본 화면 구분(목록 · 상세 · 등록 · 수정과 그 묶음 '목록·상세' 등)은 빼고, 그 밖의 특수한 화면명만 붙인다
+// (HTML <title>은 screenTitle 그대로 유지, scripts/check-history.mjs 기준)
+const BASIC_SCREENS = ['목록', '상세', '등록', '수정'];
+const isBasicScreen = screen => screen.split('·').every(x => BASIC_SCREENS.includes(x.trim()));
+const listTitle = s => isBasicScreen(s.screen) ? `${s.menu} v${s.ver}` : screenTitle(s);
 
 // 정책 Latest: Latest 버전 화면을 대상으로 하는 정책(대상이 없는 공통 정책 포함) 중, 같은 이름에서 가장 높은 버전
 function latestPolicies(list) {
@@ -25,27 +30,30 @@ function latestPolicies(list) {
   return new Set(hit.filter(p => !hit.some(q => q.name === p.name && cmpVer(q.ver, p.ver) > 0)));
 }
 
-function menuTable(menu, policies) {
+// 컬럼 폭: 모든 탭·구분의 표가 같은 폭을 쓴다(table-layout:fixed). 제목만 남는 폭을 채운다
+const COL = { state: 'h-c-state', ver: 'h-c-ver', title: 'h-c-title', target: 'h-c-target', file: 'h-c-file', date: 'h-c-date' };
+const colgroup = keys => `<colgroup>${keys.map(k => `<col class="${COL[k]}">`).join('')}</colgroup>`;
+
+function menuTable(menu) {
   const rows = SCREENS.filter(s => s.menu === menu)
     .map((s, i) => ({ s, i }))
     .sort((a, b) => cmpVer(b.s.ver, a.s.ver) || a.i - b.i)
     .map(x => x.s);
   let prev = '';
   const body = rows.map(s => {
-    const pol = policies.filter(p => p.for.some(f => f.menu === s.menu && f.ver === s.ver));
     const first = s.ver !== prev; prev = s.ver;
     return `<tr class="${first ? 'h-vstart' : ''}">
       <td>${isLatest(s.menu, s.ver) ? LATEST : ''}</td>
       <td class="h-ver">v${s.ver}</td>
-      <td>${link(s.file, screenTitle(s))}${note(s.note)}</td>
+      <td>${link(s.file, listTitle(s))}</td>
       <td class="h-file">${s.file}</td>
-      <td>${s.date}</td>
-      <td>${pol.length ? pol.map(p => link(p.file, policyTitle(p))).join('<br>') : '<span class="h-none">—</span>'}</td>
+      <td class="h-date">${s.date}</td>
     </tr>`;
   }).join('');
-  return { count: rows.length, html: `<table>
-    <thead><tr><th style="width:80px">상태</th><th style="width:72px">버전</th><th>제목</th><th>파일명</th><th style="width:100px">날짜</th><th>정책</th></tr></thead>
-    <tbody>${body || EMPTY(6)}</tbody></table>` };
+  return { count: rows.length, html: `<table class="h-table">
+    ${colgroup(['state', 'ver', 'title', 'file', 'date'])}
+    <thead><tr><th>상태</th><th>버전</th><th>제목</th><th>파일명</th><th>날짜</th></tr></thead>
+    <tbody>${body || EMPTY(5)}</tbody></table>` };
 }
 
 function policyTable(list) {
@@ -55,12 +63,13 @@ function policyTable(list) {
     <td>${on.has(p) ? LATEST : ''}</td>
     <td class="h-ver">v${p.ver}</td>
     <td>${p.for.length ? p.for.map(f => `${f.menu} v${f.ver}`).join('<br>') : '상품 · 주문 · 결제 공통'}</td>
-    <td>${link(p.file, policyTitle(p))}${note(p.note)}</td>
+    <td>${link(p.file, policyTitle(p))}</td>
     <td class="h-file">${p.file}</td>
-    <td>${p.date}</td>
+    <td class="h-date">${p.date}</td>
   </tr>`).join('');
-  return { count: rows.length, html: `<table>
-    <thead><tr><th style="width:80px">상태</th><th style="width:72px">버전</th><th>대상 화면</th><th>제목</th><th>파일명</th><th style="width:100px">날짜</th></tr></thead>
+  return { count: rows.length, html: `<table class="h-table">
+    ${colgroup(['state', 'ver', 'target', 'title', 'file', 'date'])}
+    <thead><tr><th>상태</th><th>버전</th><th>대상 화면</th><th>제목</th><th>파일명</th><th>날짜</th></tr></thead>
     <tbody>${body || EMPTY(6)}</tbody></table>` };
 }
 
@@ -70,9 +79,12 @@ const host = document.getElementById('historyPanels');
 TABS.forEach(t => {
   const policies = POLICIES[t.key] || [];
   const lnbMenus = (MENU.find(g => g.label === t.group)?.items || []).map(it => it.label);
-  const segs = [
-    ...lnbMenus.map(m => ({ label: m, ...menuTable(m, policies) })),
-    ...(LEGACY_MENUS[t.key] || []).map(m => ({ label: m, legacy: true, ...menuTable(m, policies) })),
+  // 공통 탭은 메뉴 대신 서브탭(COMMON_SEGS)으로 나눈다
+  const segs = t.key === 'common'
+    ? COMMON_SEGS.map(label => ({ label, ...policyTable(policies.filter(p => p.seg === label)) }))
+    : [
+    ...lnbMenus.map(m => ({ label: m, ...menuTable(m) })),
+    ...(LEGACY_MENUS[t.key] || []).map(m => ({ label: m, legacy: true, ...menuTable(m) })),
     { label: '정책', ...policyTable(policies) },
   ];
   const total = segs.reduce((n, s) => n + s.count, 0);

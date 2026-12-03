@@ -1,4 +1,4 @@
-/* EPC 상품 조회 (epc-list.html): list.css(목록 공통) · list-unified.css(상품·주문·결제 목록 통일) 위에 이 화면의 열 폭만 더한다. */
+/* EPC 상품조회 v0.1 (epc-list.html): 목록은 list.css · list-unified.css 위에 이 화면의 열 폭만 더하고, 상세(body.p4d) 보충 규칙은 맨 아래에 둔다. */
 #fKey{width:140px}
 #fQ{width:320px}
 
@@ -13,3 +13,12 @@ body.ul .lst-bottom>nav#pager.lst-pager{margin:0}
   #listTable col.w-id{width:96px}#listTable col.w-ver{width:60px}#listTable col.w-lv2{width:84px}#listTable col.w-lv3{width:150px}
   #listTable col.w-spec{width:180px}#listTable col.w-st{width:96px}#listTable col.w-at{width:156px}
 }
+
+/* ---------- 상세 (epc-list.html?epc=ID, body.p4d) ----------
+   상세 레이아웃은 admin-shell.css · payment2.css · payment4.css · list-unified.css를 그대로 쓰고,
+   예전 상세 파일이 payment5.css에서 빌려 쓰던 칩 · 보조 줄 · 링크 버튼 규칙만 여기에 둔다 */
+body.p4d .p5-chips{display:flex;flex-wrap:wrap;gap:4px}
+body.p4d .p5-chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:5px;background:var(--ac2);color:var(--ac);font-size:12px;font-weight:600;white-space:nowrap}
+body.p4d .p5-chip.gray{background:var(--th);color:var(--ink2)}
+body.p4d .p5-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+body.p4d a.btn{text-decoration:none;color:inherit}

@@ -13,17 +13,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#eaecf5" />
-    <title>상품 전시 관리 v0.3.1 · 목록·등록 | NC-Channel Product Admin</title>
+    <title>상품 전시 관리 v0.4 · 목록·등록 | NC-Channel Product Admin</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
     <!-- 등록 화면 스타일. 목록 화면에서는 src/unify.ts가 이 스타일을 지운다(목록 스타일과 겹치지 않게) -->
     <style data-mode="edit">
-      /* 상품 전시 관리 v0.3.1 최종 (11-25: v0.3.1 · v0.3.2를 합쳐 v0.3.1로 관리 · 목록 · 등록 한 파일 · 11-25 시안 반영) · 이전 v0.3.2 작업분 (product-v031.html v0.3.1 복사본 · 공통 속성(BSS Override) · 노출 채널 안에 채널별 노출 제어(가입유형 · 할부 · 바로픽업/도착 · 기프트/티다팩) 추가) · 이전: 상품 전시 관리 v0.3.1 (product-v030.html v0.3 복사본 · 공통 / 통합 앱 전용 영역 구분, 노출 채널 위치 변경, 주문 프로세스 연동 단순화 + 채널 관리 항목 노출 체크) · 이전: 상품 전시 관리 v0.3 (product-v024.html v0.2.4 복사본 · ref/product-admin-prototype-v30.html 검토 → 연관 및 유사 상품: 사용 여부 · 수급 라디오) · 이전: 상품 전시 관리 v0.2.4 (product-v023.html v0.2.3 복사본 · ref/product-admin-prototype-v024.html 주문 구성 방식 · 주문 추가 코너 반영, 주문 구성안 = 주문 프로세스 관리 v0.2.3(order5-create.html) 목록) · 화면 스타일은 product-v013.html과 맞춘다 */
+      /* 상품 전시 관리 v0.4 (12-02: v0.3.1 최종을 v0.4로 변경, 파일 product-v031.html → product-v040.html) · 이전: 상품 전시 관리 v0.3.1 최종 (11-25: v0.3.1 · v0.3.2를 합쳐 v0.3.1로 관리 · 목록 · 등록 한 파일 · 11-25 시안 반영) · 이전 v0.3.2 작업분 (product-v031.html v0.3.1 복사본 · 공통 속성(BSS Override) · 노출 채널 안에 채널별 노출 제어(가입유형 · 할부 · 바로픽업/도착 · 기프트/티다팩) 추가) · 이전: 상품 전시 관리 v0.3.1 (product-v030.html v0.3 복사본 · 공통 / 통합 앱 전용 영역 구분, 노출 채널 위치 변경, 주문 프로세스 연동 단순화 + 채널 관리 항목 노출 체크) · 이전: 상품 전시 관리 v0.3 (product-v024.html v0.2.4 복사본 · ref/product-admin-prototype-v30.html 검토 → 연관 및 유사 상품: 사용 여부 · 수급 라디오) · 이전: 상품 전시 관리 v0.2.4 (product-v023.html v0.2.3 복사본 · ref/product-admin-prototype-v024.html 주문 구성 방식 · 주문 추가 코너 반영, 주문 구성안 = 주문 프로세스 관리 v0.2.3(order-v023.html) 목록) · 화면 스타일은 product-v013.html과 맞춘다 */
       [hidden]{display:none!important}
       #v-edit .builder{grid-template-columns:340px minmax(0,1fr);border-top:0;padding-top:0}
-      /* 11-30 상단(주문 프로세스 관리 order8-create.html과 같은 모양) */
+      /* 11-30 상단(주문 프로세스 관리 order-v040.html과 같은 모양) */
       .pg-crumb{display:flex;align-items:center;gap:9px;font-size:11px;color:var(--muted);margin:0 0 10px}
       .pg-crumb svg{width:10px;height:10px;color:#b2b9c9}
       .pg-crumb .cur{color:var(--text,#1A1A1A)}
@@ -107,6 +107,9 @@
       /* 라디오 (product-create3 전시상태와 같은 모양) */
       .row:has(>.srch-radio){min-height:40px}
       .srch-radio{display:inline-flex;flex-wrap:wrap;gap:20px}
+      /* 12-02 예시화면: 구성 방식 라디오 오른쪽 끝 버튼(누르면 새 창) */
+      .mth-row{display:flex;align-items:center;gap:12px}
+      .mth-row .pv-ex-btns{margin-left:auto;display:flex;gap:6px;flex:none}
       .srch-radio label,.row .srch-radio label{display:inline-flex;align-items:center;gap:6px;min-width:0;color:var(--text);font-size:13px;font-weight:500;cursor:pointer}
       .srch-radio input{width:18px;height:18px;margin:0;accent-color:var(--accent);cursor:pointer}
       .er{font-size:12px;color:var(--bad);margin-top:6px}
@@ -772,7 +775,7 @@
       .ph-rvi span{color:#f5a623;font-size:11px}.ph-rvi p{margin:4px 0 0}
       .ph-bdgs span.au{color:#fff}
       @media(max-width:900px){.olist .or{grid-template-columns:44px 28px 72px minmax(0,1fr);padding:6px 10px}}
-      /* ===== v0.2.4 반영 (ref/product-admin-prototype-v024.html · order5-create.html 연동) ===== */
+      /* ===== v0.2.4 반영 (ref/product-admin-prototype-v024.html · order-v023.html 연동) ===== */
       /* ===== v0.2.4: 선택형 옵션 값 · 디바이스별 이미지 (ref/product-admin-prototype-v026.html) ===== */
       /* 옵션 블록: 옵션 번호 · 옵션명 · 고객 노출 방식(텍스트 · 컬러 · 이미지) · 값 칩 */
       .axb{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:var(--bg)}
@@ -891,6 +894,12 @@
       .rl-tbl .rl-sc i{display:block;height:100%;background:var(--accent)}
       tr.rl-r.drop-b td{box-shadow:inset 0 3px 0 var(--accent)}
       tr.rl-r.drop-a td{box-shadow:inset 0 -3px 0 var(--accent)}
+      /* v0.4(12-02 SB): 연관 및 유사 상품 기본 화면 = 빈 상자 안내 + 오른쪽 아래 [CVM 상품 불러오기] · [상품 설정] */
+      #relList .rl-empty{display:grid;place-items:center;min-height:120px;margin-top:24px;border:1px solid #e3e6ec;border-radius:12px;background:#f7f8fa;font-size:14px;color:#707c91}
+      #relList .rl-head{margin:24px 0 10px;gap:8px}
+      #relList .rl-head .rl-src{margin-left:4px;font-size:12px;color:var(--muted)}
+      #relList .rl-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
+      #relList .rl-btns .btn{height:40px;padding:0 18px}
       .ph-sim .ph-simi{display:grid;place-items:center;aspect-ratio:1;border-radius:12px;background:var(--ph-soft);overflow:hidden}
       .ph-sim .ph-simi img{width:100%;height:100%;object-fit:cover}
       .ph-sim .ph-simi i{font-style:normal;font-size:14px;font-weight:700;color:var(--ph-cta)}
@@ -914,9 +923,9 @@
       #v-edit #sec-order.closed>header{border-bottom-color:transparent}
       #v-edit #sec-order>header>b{font-size:14px;font-weight:600;color:var(--text)}
       #v-edit #sec-order>.body{padding:16px 20px 22px}
-      /* 컨테이너 · 코너 스타일은 src/order5-container.css (order5-create.html에서 그대로 옮김) */
+      /* 컨테이너 · 코너 스타일은 src/order5-container.css (order-v023.html에서 그대로 옮김) */
       /* 미리보기: 주문 프로세스 컨테이너 이동 · 진행 막대 · 코너 선택지(가격 · 배지) */
-      /* 컨테이너 전환 슬라이드: 직전 화면 복사본(.pv-ghost)을 위에 얹어 밀어 낸다 (order5-create.html과 같음) */
+      /* 컨테이너 전환 슬라이드: 직전 화면 복사본(.pv-ghost)을 위에 얹어 밀어 낸다 (order-v023.html과 같음) */
       #v-edit .pv-panel .pv{position:relative}
       .pv-ghost{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--ph-bg);pointer-events:none}
       .pv-ghost>.ph-scroll{flex:1;min-height:0;overflow:hidden}
@@ -1160,7 +1169,8 @@
       #sb-gift .ft-row.rl-dis label{cursor:not-allowed}
       /* 주문 프로세스 연동: 스위치는 접기 버튼 바로 왼쪽 */
       #v-edit #sec-order>header .hsw{margin-left:auto}
-      #v-edit #sec-order>header>.fold{margin-left:8px}
+      /* v0.4(12-02): 주문 받기 스위치를 빼서 접기 버튼을 오른쪽 끝으로 민다 */
+      #v-edit #sec-order>header>.fold{margin-left:auto}
       #sec-order .ord-sw:empty{display:none}
       .op-box{padding:24px 28px;border:1px solid var(--line);border-radius:12px;background:#fff}
       .op-bh{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#1A1A1A}
@@ -1178,11 +1188,11 @@
 <main>
 
 <!-- 상품 전시 관리 v0.3.1: 목록과 등록을 한 파일에서 관리한다. 화면 구성은 아래 HTML에서 직접 수정하세요.
-     화면 선택 src/page-product-v031.ts · src/unify.ts (파라미터 없음 = 목록, ?view=new = 등록, ?id=N = 상세)
+     화면 선택 src/page-product-v040.ts · src/unify.ts (파라미터 없음 = 목록, ?view=new = 등록, ?id=N = 상세)
      등록 스크립트 src/display-create-v31.ts · 목록 스크립트 src/display-list3.ts · 목록 마크업은 아래 <template data-list="main"> · <template data-list="body"> -->
 <!-- 전시 등록/수정 -->
 <section data-mode="edit" class="view on" id="v-edit">
-  <!-- 11-30: 주문 프로세스 관리(order8-create.html)와 같은 상단 = 브레드크럼 → 제목 → 구분선 → 탭(상세에서만: 상세 정보 · 변경/승인 이력) -->
+  <!-- 11-30: 주문 프로세스 관리(order-v040.html)와 같은 상단 = 브레드크럼 → 제목 → 구분선 → 탭(상세에서만: 상세 정보 · 변경/승인 이력) -->
   <nav class="pg-crumb" aria-label="현재 위치">홈 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg> 상품 관리 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg> 상품 전시 관리 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg> <span class="cur" id="crCur">전시 등록</span></nav>
   <div class="pg-head"><h1 id="editTitle">전시 등록</h1><button type="button" class="btn" id="goList">전시 목록 보기</button></div>
   <div class="pg-hr"></div>
@@ -1263,7 +1273,7 @@
         <div class="body" id="sb-td"></div>
       </div>
       <div class="step" id="sec-order">
-        <header><b>주문 프로세스 연동</b><span class="req" id="odReq" hidden>필수</span><label class="switch hsw" id="odSw" title="주문 받기"><input type="checkbox" id="odOn" aria-label="주문 받기"><span aria-hidden="true"></span></label><span class="ord-sw" id="odOnT"></span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
+        <header><b>주문 프로세스 연동</b><span class="req" id="odReq" hidden>필수</span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
         <div class="body" id="sb-order"></div>
       </div>
       <!-- v0.3.1: 컨테이너 · 코너 설정은 뺐다(주문 프로세스 관리에서 확인). 미리보기 코드가 참조하므로 빈 자리만 둔다 -->
@@ -1316,21 +1326,29 @@
     </div>
   </form>
 
-  <!-- 12-01 SB: 조회 결과 제목 오른쪽 = 일괄 변경 항목 선택 상자 + [일괄 변경]. 행을 고르고 항목을 정한 뒤 누르면 일괄 변경 팝업이 열린다 -->
+  <!-- 12-02 SB: 조회 결과 제목 오른쪽 = 일괄 변경 항목 선택 상자 + [일괄 변경]. 행을 고르고 항목을 정한 뒤 누르면 일괄 변경 레이어 팝업(#dlgBulk)이 열린다.
+       고른 항목은 팝업에서 [변경]이 체크된 채로 열리고, 전체 항목은 체크 없이 연다 -->
   <div class="dl-rhead">
     <h2 class="lst-count">조회 결과 <span><b id="lCount">0</b>건</span></h2>
     <div class="dl-bulk" aria-label="일괄 변경">
       <select id="bulkField" aria-label="일괄 변경 항목">
         <option value="">일괄 변경 항목 선택</option>
-        <option value="disp">전시 여부</option><option value="period">전시 기간</option>
-        <option value="review">구매 후기</option><option value="expert">전문가 리뷰</option>
+        <option value="all">전체 항목</option>
+        <optgroup label="전시 채널">
+          <option value="ch">전시 채널</option>
+          <option value="stock">채널별 재고</option><option value="join">가입 유형</option><option value="months">할부 개월 수</option>
+          <option value="ship">배송 방식</option><option value="svc">노출 서비스</option>
+        </optgroup>
+        <optgroup label="전시 정보">
+          <option value="disp">전시 여부</option><option value="period">전시 기간</option>
+        </optgroup>
       </select>
       <button class="btn" type="button" id="bulkGo">일괄 변경</button>
     </div>
   </div>
   <p class="pb-selall" id="selAllBar" hidden></p>
 
-  <!-- 전시 ID를 누르면 같은 파일의 상세 화면(product-v031.html?id=N). 행은 읽기 전용. 12-01 SB: EPC 상태 열 제외, 관리 → 복사. 열 폭은 src/display-list2.css + src/display-list3.css · 목록 스크립트 src/display-list3.ts -->
+  <!-- 전시 ID를 누르면 같은 파일의 상세 화면(product-v040.html?id=N). 행은 읽기 전용. 12-01 SB: EPC 상태 열 제외, 관리 → 복사. 열 폭은 src/display-list2.css + src/display-list3.css · 목록 스크립트 src/display-list3.ts -->
   <div class="lst-tw"><table class="lst-table" id="listTable">
     <colgroup><col class="w-chk"><col class="w-id"><col class="w-ver"><col class="w-nm"><col class="w-ch"><col class="w-mt"><col class="w-st"><col class="w-appr"><col class="w-disp"><col class="w-pd"><col class="w-ow"><col class="w-at"><col class="w-mng"></colgroup>
     <thead><tr>
@@ -1401,33 +1419,20 @@
 </div>
 <!-- 목록 화면 팝업 · 안내(목록 모드일 때만 꺼내 붙인다) -->
 <template data-list="body">
-<!-- ===== 2. 일괄 변경 팝업 ===== -->
-<dialog class="pb-dlg" id="dlgBulk" aria-labelledby="bTitle">
-  <form method="dialog" class="pb-dlg-in" id="bForm">
-    <header class="pb-dlg-h"><h2 id="bTitle">일괄 변경</h2><button class="pb-x" type="button" data-close aria-label="닫기">×</button></header>
-    <div class="pb-dlg-b">
-      <div class="pb-field">
-        <label for="bField">변경 항목</label>
-        <select id="bField">
-          <option value="disp">전시여부</option><option value="period">전시기간</option>
-          <option value="review">구매 후기</option><option value="expert">전문가 리뷰</option>
-        </select>
+<!-- ===== 2. 일괄 변경 레이어 팝업 (12-02 SB) =====
+     대상 상품 · 전시 채널(+ 채널별 설정: 통합 App · Web) · 전시 정보(기본 설정). 항목마다 [변경]을 체크한 것만 적용. 내용은 src/display-list3.ts bkRender()가 그린다 -->
+<dialog class="pb-dlg bk-dlg" id="dlgBulk" aria-labelledby="bkTitle">
+  <div class="pb-dlg-in">
+    <header class="pb-dlg-h bk-head"><h2 id="bkTitle">일괄 변경</h2><button class="pb-x bk-x" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+    <div class="pb-dlg-b bk-body" id="bkBody"></div>
+    <footer class="bk-foot">
+      <p class="bk-info" id="bkMsgWrap"><span class="bk-ic" aria-hidden="true">!</span><span id="bkMsg" aria-live="polite">변경할 항목을 체크하세요.</span></p>
+      <div class="bk-btns">
+        <button class="btn lg" type="button" data-close>취소</button>
+        <button class="btn primary lg" type="button" id="bkApply" disabled>적용</button>
       </div>
-      <div class="pb-field">
-        <label id="bValLabel">변경 값</label>
-        <div id="bVal" class="pb-val"></div>
-      </div>
-      <h3 class="pb-h3">변경 미리보기 <span class="pill" id="bSum"></span></h3>
-      <div class="tw pb-preview"><table>
-        <thead><tr><th>전시ID</th><th>전시명</th><th>현재</th><th></th><th>변경 후</th></tr></thead>
-        <tbody id="bPrev"></tbody>
-      </table></div>
-    </div>
-    <footer class="pb-dlg-f">
-      <button class="btn" type="button" data-close>취소</button>
-      <button class="btn primary" type="submit" id="bApply">변경</button>
     </footer>
-  </form>
+  </div>
 </dialog>
 
 <!-- ===== 3. 엑셀 업로드 팝업 ===== -->
@@ -1460,6 +1465,6 @@
 
 <div class="toast pb-toast" id="toast" role="status"><span id="toastMsg"></span><button type="button" id="toastUndo" hidden>되돌리기</button></div>
 </template>
-    <script type="module" src="/src/page-product-v031.ts"></script>
+    <script type="module" src="/src/page-product-v040.ts"></script>
   </body>
 </html>

@@ -570,7 +570,7 @@ table.lt.lt-pv th.l,table.lt.lt-pv td.l{text-align:left;padding-left:16px}
 #pCreate .cc-val,#pDetail .cc-val{font-size:13px;color:#20293b}
 #pCreate .cc-val.none,#pDetail .cc-val.none{color:#a3a9b5}
 
-/* ===== 코너 상세 제목 · 탭 : 주문 프로세스 상세(order7-create.html #scrForm)와 같은 값 =====
+/* ===== 코너 상세 제목 · 탭 : 주문 프로세스 상세(order-v030.html #scrForm)와 같은 값 =====
    위치 13px 회색 → 제목 22px 700(-.65px, 줄높이 1.5) → 구분선(위 20 · 아래 24) → 탭(13px, 선택 #4320d4 600 + 2px 밑줄, 간격 8px, 아래 32px) */
 #pDetail .ph.dph{margin:0;align-items:center}
 #pDetail .ph.dph h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.65px;line-height:1.5;color:#20293b}

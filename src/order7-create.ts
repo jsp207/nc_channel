@@ -1,5 +1,5 @@
 // @ts-nocheck
-// 주문 프로세스 관리 v0.3 (order6-create.html v0.2.4 복사본, 2026-11-09) · 이전 기록 : 주문 프로세스 관리 v0.2.4 (order5-create.html v0.2.3 복사본 · 목록을 주문 코너 관리 목록 기준으로 정리, 코너 그룹 배치 추가). 화면 로직 대부분은 페이지 안 인라인 스크립트에 있고,
+// 주문 프로세스 관리 v0.3 (order-v024.html v0.2.4 복사본, 2026-11-09) · 이전 기록 : 주문 프로세스 관리 v0.2.4 (order-v023.html v0.2.3 복사본 · 목록을 주문 코너 관리 목록 기준으로 정리, 코너 그룹 배치 추가). 화면 로직 대부분은 페이지 안 인라인 스크립트에 있고,
 // 이 모듈은 코너 상세의 '문구'와 '노출 규칙' 영역을 채운다: 코너 관리 기본값 중 허용된 항목만 '이 프로세스에서 변경'으로 덮어쓴다.
 // 코너 상세 순서는 문구 → 노출 목록(인라인 스크립트) → 노출 규칙이다 (인라인 스크립트의 전역 함수를 감싼다).
 //
@@ -144,7 +144,7 @@ const coreSave = W.doSave;
 if (typeof coreSave === 'function') W.doSave = function () { const r = coreSave.apply(this, arguments); publish(); return r; };
 publish();
 
-// 상품 전시 관리 v0.3.1(product-v031.html)의 [주문 프로세스에서 확인 ↗]: ?id=프로세스 ID로 열면 그 프로세스 상세로 바로 들어간다
+// 상품 전시 관리 v0.4(product-v040.html)의 [주문 프로세스에서 확인 ↗]: ?id=프로세스 ID로 열면 그 프로세스 상세로 바로 들어간다
 {
   const id = new URLSearchParams(location.search).get('id');
   const t = id && typeof W.tById === 'function' ? W.tById(id) : null;

@@ -197,7 +197,7 @@ function usesCard(){
   const latest=g.live?g.live.ver:'';
   return card('사용 위치<em>'+g.procs.length+'개 프로세스</em>','<div class="utw"><table class="ut"><thead><tr><th>프로세스 ID</th><th>구분</th><th>프로세스명</th><th>참조 버전</th><th>적용 상태</th></tr></thead><tbody>'
     +g.procs.map(p=>{const pr=PROC[p[0]];return '<tr><td class="mono">'+p[0]+'</td><td>'+pr[0]+'</td><td class="l">'+esc(pr[1])+'</td><td>'+p[1]+'</td><td>'+(p[1]===latest?'<span class="ap live">최신</span>':'<span class="ap wt">이전 버전</span>')+'</td></tr>';}).join('')
-    +'</tbody></table></div><p class="hint">새 버전을 발행해도 프로세스는 지금 참조 중인 버전을 계속 씁니다. 새 버전 적용은 <a href="order7-create.html">주문 프로세스 관리</a>에서 프로세스별로 합니다.</p>',sub,'','useBox');
+    +'</tbody></table></div><p class="hint">새 버전을 발행해도 프로세스는 지금 참조 중인 버전을 계속 씁니다. 새 버전 적용은 <a href="order-v030.html">주문 프로세스 관리</a>에서 프로세스별로 합니다.</p>',sub,'','useBox');
 }
 function viewCards(){
   const g=cur,d=shownData(),isDraft=!!g.draft&&d===g.draft.data;
@@ -222,7 +222,7 @@ function membersEdit(w){
        +'<td><select class="sel" data-ms="'+i+'"'+(c.req?' disabled title="필수 코너는 숨길 수 없습니다"':'')+'><option value="Y"'+(m.show?' selected':'')+'>노출</option><option value="N"'+(m.show?'':' selected')+'>숨김</option></select></td>'
        +(br?'<td class="l">'+brEdit(w,m,i)+'</td>':'')+'<td><button type="button" class="xbtn" data-mdel="'+i+'" aria-label="연결 해제" title="그룹에서 연결 해제">✕</button></td></tr>';}).join('')+'</tbody></table>';
 }
-/* 등록 · 수정 : 주문 프로세스 관리 등록(order7-create.html)과 같은 아코디언 영역 · 표 · 점선 코너 추가 버튼
+/* 등록 · 수정 : 주문 프로세스 관리 등록(order-v030.html)과 같은 아코디언 영역 · 표 · 점선 코너 추가 버튼
    그룹 ID · 버전은 상세에서만 보인다. 설명은 받지 않는다 */
 const G6F={};   // 접힌 영역
 const G6CAR='<svg class="g6-car" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';

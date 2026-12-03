@@ -763,7 +763,7 @@ function planBox(p){ const plan=E.orderPlan;
  return `<div class="op-plan"><div class="op-plan-tx"><p class="op-lb">사용할 주문 구성안<span>*</span></p><b>${plan?esc(plan.name):'구성안을 선택해 주세요'}</b>${plan?`<p class="op-meta">${plan.id} · ${plan.ver} · ${ordKind(plan.name)}</p>`:p?`<p>${p.ord}에 쓸 수 있는 구성안을 골라요</p>`:''}</div>
  <div class="op-acts"><button type="button" class="btn" data-op="pick">구성안 선택</button><button type="button" class="btn" data-op="make">저장하고 구성안 만들기</button>${plan?'<button type="button" class="btn" data-op="rm">해제</button>':''}</div></div>`; }
 function bindPlan(){
- $$('#sb-order [data-op]').forEach(b=>b.addEventListener('click',()=>{ const k=b.dataset.op; if(k==='pick') openPlanModal(); else if(k==='rm'){ E.orderPlan=null; rOrder(); refresh(); } else { orderHandoff(); window.open('/order3-create.html?from=display','_blank'); } }));
+ $$('#sb-order [data-op]').forEach(b=>b.addEventListener('click',()=>{ const k=b.dataset.op; if(k==='pick') openPlanModal(); else if(k==='rm'){ E.orderPlan=null; rOrder(); refresh(); } else { orderHandoff(); window.open('/order-v021.html?from=display','_blank'); } }));
  $$('#sb-order [data-jump]').forEach(b=>b.addEventListener('click',()=>goSec(b.dataset.jump)));
 }
 function rOrder(){

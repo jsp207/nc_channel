@@ -1,6 +1,6 @@
 // @ts-nocheck
-// 주문 템플릿 관리 · 조회(목록) 화면: order1.html
-// 템플릿 ID → 상세(order1-create.html?id=), 복사하기 → 복사 등록(?copy=), 등록 → 신규 등록(order1-create.html)
+// 주문 템플릿 관리 · 조회(목록) 화면: order-v010.html
+// 템플릿 ID → 상세(order-v010-create.html?id=), 복사하기 → 복사 등록(?copy=), 등록 → 신규 등록(order-v010-create.html)
 import "./order1.css";
 import { requireAuthentication } from "./auth";
 import { $, esc, toast, apBadge, PS, pagerHTML, bindPager, APS, loadTemplates } from "./order1-common";
@@ -8,7 +8,7 @@ import { $, esc, toast, apBadge, PS, pagerHTML, bindPager, APS, loadTemplates } 
 requireAuthentication();
 
 const DATA=loadTemplates();
-const CREATE='order1-create.html';
+const CREATE='order-v010-create.html';
 
 var LQ={use:'',aps:APS.slice(),cat:'',id:'',nm:'',from:'2026-09-01',to:'2026-10-31',page:1};
 function readQ(){

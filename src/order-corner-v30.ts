@@ -499,3 +499,5 @@ $('eAdd').onclick=function(){
 $('bCreate').onclick=function(){showPage('create');openCornerCreate({setCrumb:setCrumb,toast:toast,onClose:openList,onSaved:function(c){Q.page=1;openList();toast('「'+c.n+'」 코너를 등록했습니다. ('+c.id+')')}})};
 setCrumb(['홈','주문 관리','코너 유형 관리']);
 renderList();
+// 12-02 주문 프로세스 관리 v0.4 코너 상세의 [상세 보기] : ?id=코너 ID로 열면 그 코너 상세로 바로 들어간다
+{ const id=new URLSearchParams(location.search).get('id'); if(id&&anyById(id)) openDetail(id); }

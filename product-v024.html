@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet" />
     <style data-mode="edit">
-      /* 상품 전시 관리 v0.2.4 (product-v023.html v0.2.3 복사본 · ref/product-admin-prototype-v024.html 주문 구성 방식 · 주문 추가 코너 반영, 주문 구성안 = 주문 프로세스 관리 v0.2.3(order5-create.html) 목록) · 화면 스타일은 product-v013.html과 맞춘다 */
+      /* 상품 전시 관리 v0.2.4 (product-v023.html v0.2.3 복사본 · ref/product-admin-prototype-v024.html 주문 구성 방식 · 주문 추가 코너 반영, 주문 구성안 = 주문 프로세스 관리 v0.2.3(order-v023.html) 목록) · 화면 스타일은 product-v013.html과 맞춘다 */
       [hidden]{display:none!important}
       #v-edit .builder{grid-template-columns:340px minmax(0,1fr);border-top:0;padding-top:0}
       #v-edit>.toolbar{margin-bottom:24px}
@@ -717,7 +717,7 @@
       .ph-rvi span{color:#f5a623;font-size:11px}.ph-rvi p{margin:4px 0 0}
       .ph-bdgs span.au{color:#fff}
       @media(max-width:900px){.olist .or{grid-template-columns:44px 28px 72px minmax(0,1fr);padding:6px 10px}}
-      /* ===== v0.2.4 반영 (ref/product-admin-prototype-v024.html · order5-create.html 연동) ===== */
+      /* ===== v0.2.4 반영 (ref/product-admin-prototype-v024.html · order-v023.html 연동) ===== */
       /* ===== v0.2.4: 선택형 옵션 값 · 디바이스별 이미지 (ref/product-admin-prototype-v026.html) ===== */
       /* 옵션 블록: 옵션 번호 · 옵션명 · 고객 노출 방식(텍스트 · 컬러 · 이미지) · 값 칩 */
       .axb{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:var(--bg)}
@@ -858,9 +858,9 @@
       #v-edit #sec-order.closed>header{border-bottom-color:transparent}
       #v-edit #sec-order>header>b{font-size:14px;font-weight:600;color:var(--text)}
       #v-edit #sec-order>.body{padding:16px 20px 22px}
-      /* 컨테이너 · 코너 스타일은 src/order5-container.css (order5-create.html에서 그대로 옮김) */
+      /* 컨테이너 · 코너 스타일은 src/order5-container.css (order-v023.html에서 그대로 옮김) */
       /* 미리보기: 주문 프로세스 컨테이너 이동 · 진행 막대 · 코너 선택지(가격 · 배지) */
-      /* 컨테이너 전환 슬라이드: 직전 화면 복사본(.pv-ghost)을 위에 얹어 밀어 낸다 (order5-create.html과 같음) */
+      /* 컨테이너 전환 슬라이드: 직전 화면 복사본(.pv-ghost)을 위에 얹어 밀어 낸다 (order-v023.html과 같음) */
       #v-edit .pv-panel .pv{position:relative}
       .pv-ghost{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--ph-bg);pointer-events:none}
       .pv-ghost>.ph-scroll{flex:1;min-height:0;overflow:hidden}
@@ -955,7 +955,7 @@
         <header><b>주문 프로세스 연동</b><label class="switch hsw" title="주문 받기"><input type="checkbox" id="odOn" aria-label="주문 받기"><span aria-hidden="true"></span></label><span class="ord-sw" id="odOnT"></span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
         <div class="body" id="sb-order"></div>
       </div>
-      <!-- v0.2.4: 연결한 주문 프로세스의 컨테이너 · 코너 (order5-create.html '컨테이너·코너 설정' 카드와 같은 구성 · 아코디언) -->
+      <!-- v0.2.4: 연결한 주문 프로세스의 컨테이너 · 코너 (order-v023.html '컨테이너·코너 설정' 카드와 같은 구성 · 아코디언) -->
       <section class="o5card" id="ctnSecs" aria-label="컨테이너·코너 설정" hidden></section>
     </div>
   </div>
