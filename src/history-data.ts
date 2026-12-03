@@ -179,7 +179,8 @@ export const POLICIES: Record<Tab, Policy[]> = {
   common: [
     { name: '구조도', ver: '0.5', seg: '구조도', file: 'bo-intro-v05.html', date: '2026-11-26', note: 'Overview 탭 신설, BSS · EPC 연동 경계 보완, 주문 관리 구성도 최신본 반영(v0.3 · v0.4 이력 포함), 원본 ref/BO_structural_diagram_20261126.html', for: [] },
     { name: '구조도', ver: '0.2', seg: '구조도', file: 'bo-intro.html', date: '2026-10-21', note: 'BO 개발 리뷰 Intro 원본(구조도 · IA · 거버넌스 탭), 원본 ref/BO_Intro_20261014.html', for: [] },
-    { name: 'EPC 학습자료', ver: '0.1', seg: 'EPC', file: 'epc-study.html', date: '2026-12-02', note: 'EPC 상품구성(PO/MP 구성 · 분류체계 · 채번규칙) 온보딩, 원본 ref/EPC_study_261201.html', for: [] },
+    // 12-03 숨김: 히스토리 목록에서 뺐다(파일은 남김)
+    // { name: 'EPC 학습자료', ver: '0.1', seg: 'EPC', file: 'epc-study.html', date: '2026-12-02', note: 'EPC 상품구성(PO/MP 구성 · 분류체계 · 채번규칙) 온보딩, 원본 ref/EPC_study_261201.html', for: [] },
     { name: '공통 정책서', ver: '0.1', seg: '공통정책', file: 'common-policy.html', date: '2026-11-23', for: [] },
   ],
 };
