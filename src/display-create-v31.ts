@@ -1391,31 +1391,27 @@ function badgeRow(k,label,on){ return `<div class="row" style="margin:14px 0 0">
 // 채널별 노출 제어에서 미리보기 채널의 T기프트 · 티다팩을 N으로 두면 미리보기에서 뺀다
 function svcOff(k){ if(!needPP(E)) return false; const ch=ctlChs(E)[0]; if(!ch) return false; const c=chOf(E,ch); return !!(c.svc&&c.svc[k]==='N'); }
 const epcNote=k=>`<p class="pill" style="margin:0 0 10px">${k==='gift'?'연결한 단말기의 T기프트를 EPC에서 조회해 자동으로 불러와요.':'연결한 요금제의 티다팩을 EPC에서 조회해 자동으로 불러와요.'} 채널별 노출 여부는 채널별 노출 제어에서 정해요</p>`;
-const GIFT_SRC=[['epc','EPC 연동'],['manual','운영자 설정']];
 function rGift(){
  const box=$('#sb-gift'); if(!box) return;
  if(!hasDev(E)){ box.innerHTML=''; return; }
  const gQty=g=>g.total==null?'제한 없음':`${g.left.toLocaleString()} / ${g.total.toLocaleString()}개`;
  const rows=E.gifts.map((x,i)=>{ const g=GM(x.id), st=benefitState(g), jw=joinWarn(E,g), t=stTag(st);
   return `<tr class="gf-r ${st.auto?'dim':''}" data-gk="${x.id}"><td><div class="gnm">${gripBtn(i,esc(g.n))}<span class="gic" aria-hidden="true">${g.ic}</span><div><b>${esc(g.n)}${x.src==='own'?'<span class="gtag own">전시 전용</span>':'<span class="gtag auto">조건 매칭</span>'}</b><small>${esc(g.mode)} · ${esc(g.ship)}</small>${t?`<div>${t}</div>`:''}${jw?`<div class="gwarn">${jw}</div>`:''}</div></div></td><td>${condText(g)}</td><td>${dot(g.from)} ~<br>${dot(g.to)}</td><td><span class="qty">${gQty(g)}</span></td><td class="c"><button type="button" class="lnk" data-gx="${x.id}">연결 해제</button></td></tr>`; }).join('');
- // 11-25 시안 5: 사용 여부(Y/N) · 수급(EPC 연동 / 운영자 설정) 표. EPC 연동이면 EPC 값을 그대로 써서 목록을 두지 않는다
- const on=E.giftOn!==false, src=E.giftSrc||'epc';
- const head=`<div class="ftbl">${seoRow('사용 여부',null,yn('gUse','T기프트 사용 여부',on))}
- ${seoRow('수급',null,`<span class="srch-radio" role="radiogroup" aria-label="T기프트 수급">${GIFT_SRC.map(([k,l])=>`<label><input type="radio" name="gSrc" value="${k}" ${src===k?'checked':''} ${on?'':'disabled'}>${l}</label>`).join('')}</span>`)}</div>`;
- const bindHead=()=>{ $$('#sb-gift .ft-row').forEach((row,i)=>row.classList.toggle('rl-dis',!on&&i>0));
-  $$('#sb-gift input[name=gUse]').forEach(x=>x.addEventListener('change',()=>{ E.giftOn=x.value==='Y'; rGift(); rBasic(); refresh(); toast(E.giftOn?'T기프트를 노출해요':'T기프트를 숨겼어요'); }));
-  $$('#sb-gift input[name=gSrc]').forEach(x=>x.addEventListener('change',()=>{ E.giftSrc=x.value; rGift(); refresh(); toast(x.value==='epc'?'EPC에 등록된 T기프트를 그대로 보여줘요':'운영자가 정한 목록과 순서로 보여줘요'); })); };
- if(!on||src==='epc'){ box.innerHTML=head; bindHead(); return; }
- box.innerHTML=`${head}<div class="sec-h" style="margin:20px 0 10px"><b>적용 목록</b><button type="button" class="btn sm" id="gLink" style="margin-left:auto">T기프트 조회</button></div>
+ // 12-03: 수급(EPC 연동 / 운영자 설정) 라디오를 뺐다. 사용 여부가 Y면 연결한 단말기의 T기프트를 EPC에서 조회해 적용 목록에 자동으로 보여준다
+ const on=E.giftOn!==false;
+ const head=`<div class="ftbl">${seoRow('사용 여부',null,yn('gUse','T기프트 사용 여부',on))}</div>`;
+ const bindHead=()=>{
+  $$('#sb-gift input[name=gUse]').forEach(x=>x.addEventListener('change',()=>{ E.giftOn=x.value==='Y'; rGift(); rBasic(); refresh(); toast(E.giftOn?'T기프트를 노출해요':'T기프트를 숨겼어요'); })); };
+ if(!on){ box.innerHTML=head; bindHead(); return; }
+ // 12-03: 안내 문구 · '적용 목록' 타이틀 · T기프트 배지 설정 행을 뺐다. [T기프트 조회] 버튼만 목록 위 오른쪽에 둔다
+ box.innerHTML=`${head}<div class="sec-h" style="margin:20px 0 10px"><button type="button" class="btn sm" id="gLink" style="margin-left:auto">T기프트 조회</button></div>
  ${E.gifts.length?`<div class="cl gtbl"><table><thead><tr><th>T기프트명 · 혜택</th><th>대상 조건</th><th>기간</th><th>남은 수량</th><th class="c">연결 해제</th></tr></thead><tbody>${rows}</tbody></table></div>`
- :'<div class="empty">연결한 단말기에 해당하는 T기프트가 EPC에 없어요. 기획전 전용 T기프트는 <b>T기프트 조회</b>로 붙일 수 있어요</div>'}
- ${badgeRow('gBadge','T기프트 배지',E.giftBadge)}`;
+ :'<div class="empty">연결한 단말기에 해당하는 T기프트가 EPC에 없어요. 기획전 전용 T기프트는 <b>T기프트 조회</b>로 붙일 수 있어요</div>'}`;
  bindHead();
  const after=()=>{ rGift(); rBasic(); refresh(); };
  dndList('#sb-gift','gk',E.gifts,after,null,'tr.gf-r');
  // 조건 매칭 항목을 해제하면 giftCut에 남겨 연결 상품이 바뀌어도 다시 올라오지 않게 한다
  $$('#sb-gift [data-gx]').forEach(b=>b.addEventListener('click',()=>{ const [x]=E.gifts.splice(E.gifts.findIndex(y=>y.id===b.dataset.gx),1); if(x.src==='auto') (E.giftCut=E.giftCut||[]).push(x.id); after(); toast(`${GM(x.id).n} 연결을 해제했어요`); }));
- $$('#sb-gift input[name=gBadge]').forEach(r=>r.addEventListener('change',()=>{ E.giftBadge=r.value==='1'; after(); }));
  $('#gLink').addEventListener('click',()=>openBenefitModal('gift'));
 }
 let tdMore=false; // 티다팩 목록: 처음 TD_TOP개만 보이고 나머지는 더보기
