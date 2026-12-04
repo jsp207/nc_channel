@@ -1,0 +1,12 @@
+/* EPC 상품 관리 v0.4 상세(epc-v04.ts, body.p4d)에서만 불러온다.
+   상세 레이아웃은 admin-shell.css · payment2.css · payment4.css · list-unified.css를 그대로 쓰고,
+   v0.1 상세가 payment5.css에서 빌려 쓰던 칩 · 보조 줄 · 링크 버튼 규칙만 여기에 둔다
+   (payment5.css는 결제수단 화면용으로 바뀌어 이 규칙이 없을 수 있음). */
+
+body.p4d .p5-chips{display:flex;flex-wrap:wrap;gap:4px}
+body.p4d .p5-chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:5px;background:var(--ac2);color:var(--ac);font-size:12px;font-weight:600;white-space:nowrap}
+body.p4d .p5-chip.gray{background:var(--th);color:var(--ink2)}
+body.p4d .p5-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+
+/* [목록] 같은 화면 이동 버튼은 <a>로 둔다 */
+body.p4d a.btn{text-decoration:none;color:inherit}
