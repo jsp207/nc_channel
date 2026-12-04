@@ -28,9 +28,9 @@ const ICONS = {
 // 같은 메뉴로 켜 둘 화면(상세, 등록, 이전 버전)은 history-data.ts에서 menu가 같은 화면을 자동으로 찾습니다.
 // pending: href가 빈 메뉴를 눌렀을 때 띄울 안내 문구(기본 '준비중입니다.')
 export const MENU = [
-  { items: [{ label: '구조도', icon: 'map', href: 'bo-intro.html' }] },
+  { items: [{ label: '구조도', icon: 'map', href: 'bo-intro-v05.html' }] },
   { label: '상품관리', items: [
-    { label: 'EPC 상품조회', icon: 'search', href: 'epc-list.html' },
+    { label: 'EPC 상품조회', icon: 'search', href: 'epc-v02.html' },
     // 상품 전시 일괄 관리는 상품 전시 목록(display-list2.html)에 합쳤다
     // 상품 전시 관리는 등록 화면 v0.3.2(product-v032.html)로 바로 연다. 목록(display-list2.html)은 v0.3 그대로
     { label: '상품 전시 관리', icon: 'display', href: 'product-v032.html' },
@@ -39,7 +39,7 @@ export const MENU = [
     // 상품 정책(policy.html)은 메뉴에서 빼고 히스토리 > 상품 > 정책으로 옮겼다
   ] },
   { label: '주문관리', items: [
-    { label: '주문 프로세스 관리', icon: 'process', href: 'order7-create.html' },
+    { label: '주문 프로세스 관리', icon: 'process', href: 'order8-create.html' },
     // 주문 코너 그룹 관리는 메뉴에서 뺐다. 히스토리 > 주문 > 주문 코너 그룹 관리(메뉴 없음)로만 연다
     { label: '주문 코너 관리', icon: 'corner', href: 'order-corner-v30.html' },
     // 주문 코너 유형 관리 v0.3(order-corner-type-v30.html)은 메뉴에서 뺐다. 히스토리 > 주문 코너 유형 관리(메뉴 없음)로만 연다

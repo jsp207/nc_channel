@@ -23,14 +23,18 @@ export interface Policy {
   date: string;
   for: { menu: string; ver: string }[]; // 이 정책서가 기준이 되는 화면 버전(공통 정책서는 비워 둡니다)
   note?: string;
+  seg?: string;     // 공통 탭 서브탭(COMMON_SEGS 중 하나). 공통 탭에만 씁니다
 }
 
 export const TABS: { key: Tab; label: string; group: string }[] = [
   { key: 'prod', label: '상품', group: '상품관리' },
   { key: 'order', label: '주문', group: '주문관리' },
   { key: 'pay', label: '결제', group: '결제관리' },
-  { key: 'common', label: '공통', group: '' }, // 상품 · 주문 · 결제 공통 정책만 둡니다
+  { key: 'common', label: '공통', group: '' }, // 상품 · 주문 · 결제 공통 자료(정책서 · 구조도 · 학습자료)
 ];
+
+// 공통 탭의 서브탭. 순서대로 보여 주며, POLICIES.common 항목의 seg에 이 중 하나를 적습니다.
+export const COMMON_SEGS = ['공통정책', '구조도', 'EPC'];
 
 // LNB에 없는(메뉴에서 빠진) 메뉴. 히스토리에서는 탭 뒤쪽에 '메뉴 없음'으로 보여 줍니다.
 export const LEGACY_MENUS: Record<Tab, string[]> = {
@@ -42,7 +46,8 @@ export const LEGACY_MENUS: Record<Tab, string[]> = {
 
 export const SCREENS: Screen[] = [
   // ── 상품 ──────────────────────────────────────────
-  { menu: 'EPC 상품조회', ver: '0.1', screen: '목록', file: 'epc-list.html', date: '2026-10-31' },
+  { menu: 'EPC 상품조회', ver: '0.2', screen: '목록·상세', file: 'epc-v02.html', date: '2026-12-02', note: '목록 · 상세를 한 파일로 통합(상세는 ?epc=EPC 상품ID), 공제항목 반영 ON/OFF · 변경이력조회 탭' },
+  { menu: 'EPC 상품조회', ver: '0.1', screen: '목록·상세', file: 'epc-list.html', date: '2026-10-31', note: '상세를 목록 파일로 통합(상세는 ?epc=EPC 상품ID)' },
 
   { menu: '상품 전시 관리', ver: '0.3.2', screen: '등록', file: 'product-v032.html', date: '2026-11-19', note: '공통 속성 BSS Override, 채널별 노출 제어(가입유형 · 할부 · 기프트/티다팩)' },
   { menu: '상품 전시 관리', ver: '0.3.1', screen: '등록', file: 'product-v031.html', date: '2026-11-18', note: '공통 · 통합 앱 전용 영역 구분, 채널 관리 항목 노출 체크' },
@@ -73,6 +78,7 @@ export const SCREENS: Screen[] = [
   { menu: '상품 목록', ver: '0.1', screen: '목록', file: 'product-list.html', date: '2026-09-29' },
 
   // ── 주문 ──────────────────────────────────────────
+  { menu: '주문 프로세스 관리', ver: '0.3.1', screen: '목록·등록', file: 'order8-create.html', date: '2026-11-30', note: '목록 · 등록 화면 · 코너 추가 팝업 SB 기준 정리' },
   { menu: '주문 프로세스 관리', ver: '0.3', screen: '목록·등록', file: 'order7-create.html', date: '2026-11-09' },
   { menu: '주문 프로세스 관리', ver: '0.2.4', screen: '목록·등록', file: 'order6-create.html', date: '2026-11-05' },
   { menu: '주문 프로세스 관리', ver: '0.2.3', screen: '목록·등록', file: 'order5-create.html', date: '2026-11-02' },
@@ -156,7 +162,11 @@ export const POLICIES: Record<Tab, Policy[]> = {
       for: ['결제수단 기준정보 관리', '결제 이력 관리', 'PG 수수료 조회'].map(menu => ({ menu, ver: '0.1' })) },
   ],
   common: [
-    { name: '공통 정책서', ver: '0.1', file: 'common-policy.html', date: '2026-11-23', note: '상품 · 주문 · 결제 공통 케이스', for: [] },
+    { name: '구조도', ver: '0.5', seg: '구조도', file: 'bo-intro-v05.html', date: '2026-11-26', note: 'Overview 탭 신설, BSS · EPC 연동 경계 보완, 주문 관리 구성도 최신본 반영(v0.3 · v0.4 이력 포함), 원본 ref/BO_structural_diagram_20261126.html', for: [] },
+    { name: '구조도', ver: '0.2', seg: '구조도', file: 'bo-intro.html', date: '2026-10-21', note: 'BO 개발 리뷰 Intro 원본(구조도 · IA · 거버넌스 탭), 원본 ref/BO_Intro_20261014.html', for: [] },
+    // 12-03 숨김: 히스토리 목록에서 뺐다(파일은 남김)
+    // { name: 'EPC 학습자료', ver: '0.1', seg: 'EPC', file: 'epc-study.html', date: '2026-12-02', note: 'EPC 상품구성(PO/MP 구성 · 분류체계 · 채번규칙) 온보딩, 원본 ref/EPC_study_261201.html', for: [] },
+    { name: '공통 정책서', ver: '0.1', seg: '공통정책', file: 'common-policy.html', date: '2026-11-23', note: '상품 · 주문 · 결제 공통 케이스', for: [] },
   ],
 };
 

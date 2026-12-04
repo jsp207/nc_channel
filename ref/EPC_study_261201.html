@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="홍길동">
+<title>EPC 상품구성 온보딩</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, 사내 온보딩 교재
+   IDEA 상품을 조립하는 부품 명세서(BOM): PO는 부품을 끼워 만든 완성품
+   PICTURE 첫 화면의 조립식 공식 PS + Policy + 관리정보 = PO/MP, 각 부품을 누르면 해당 장으로 이동
+   COLOUR NC BO 토큰: Primary #3617CE, 본문 #1A1A1A, 보조 #454F59, 보더 #E8ECEF, APS 블루와 CPS 그린은 원본 자료 색 유지
+   TYPE Pretendard(설치 시) + Noto Sans KR
+   LAYOUT 제목 상단, 조립 공식 전체폭, 그 아래 섹션 링크 한 줄, 본문은 설명과 도식 2단. 600px 이하 1단 */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121216);--soft:light-dark(#f6f5fd,#1b1a24);--card:light-dark(#ffffff,#1a1a20);
+--ink:light-dark(#1A1A1A,#ecebf2);--sub:light-dark(#454F59,#a9b0b8);--line:light-dark(#E8ECEF,#2c2c36);
+--pri:light-dark(#3617CE,#9a87ff);--priS:light-dark(#ece8ff,#24203f);
+--aps:light-dark(#2B5BB0,#7ea6ef);--apsS:light-dark(#e7eefb,#1b2538);
+--cps:light-dark(#00897B,#4cc2b4);--cpsS:light-dark(#e2f4f1,#14302c);
+--mgm:light-dark(#0E6E8C,#62bcd8);--mgmS:light-dark(#e3f2f7,#132a33);
+--warn:light-dark(#B4500A,#f0a868);--warnS:light-dark(#fff3e6,#33230f);
+--ok:light-dark(#1d7a3a,#6fd08f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Pretendard,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.2;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h3{font-size:19px;margin:28px 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+.lead{font-size:17px;color:var(--sub)}
+.muted{color:var(--sub);font-size:14px}
+a{color:var(--pri)}
+.top{background:var(--pri);color:#fff}
+.top .lead{color:#e4defe}
+.top h1{color:#fff}
+.meta{font-size:14px;color:#d6cffc;margin-top:6px}
+.eq{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1.1fr);gap:10px;align-items:stretch;margin-top:26px}
+.op{display:grid;place-items:center;font-size:30px;font-weight:800;color:#fff}
+.part{display:block;text-decoration:none;color:var(--ink);background:var(--card);border-radius:14px;padding:16px;border:2px solid transparent;transition:transform .2s}
+.part:hover,.part:focus-visible{transform:translateY(-3px);border-color:#fff;outline:none}
+.part b{display:block;font-size:18px;margin-bottom:2px}
+.part small{display:block;color:var(--sub);font-size:13px;margin-bottom:10px}
+.chip{display:inline-block;font-size:13px;padding:3px 9px;border-radius:999px;margin:2px 2px 0 0;white-space:nowrap}
+.c-aps{background:var(--apsS);color:var(--aps)}.c-cps{background:var(--cpsS);color:var(--cps)}
+.c-pri{background:var(--priS);color:var(--pri)}.c-mgm{background:var(--mgmS);color:var(--mgm)}
+.c-warn{background:var(--warnS);color:var(--warn)}
+.part.ps{box-shadow:inset 0 6px 0 var(--aps)}.part.pol{box-shadow:inset 0 6px 0 var(--pri)}.part.mg{box-shadow:inset 0 6px 0 var(--mgm)}
+.part.po{background:#1d0f6e;color:#fff}.part.po small{color:#cfc6ff}
+.part.po .chip{background:#33208f;color:#fff}
+@media(max-width:860px){.eq{grid-template-columns:minmax(0,1fr)}.op{font-size:22px;height:18px}}
+nav.sec{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.sec .scroll{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);scrollbar-width:thin}
+nav.sec a{flex:none;text-decoration:none;color:var(--sub);font-size:14px;padding:8px 12px;border-radius:8px;min-height:40px;display:flex;align-items:center;gap:6px}
+nav.sec a:hover{background:var(--soft);color:var(--ink)}
+nav.sec a.done::after{content:"✓";color:var(--ok);font-weight:700}
+.path{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:18px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.step b{display:block;margin-bottom:4px}
+.step span{font-size:14px;color:var(--sub)}
+section.band{border-top:1px solid var(--line)}
+section.alt{background:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.src{font-size:13px;color:var(--sub);margin-top:10px}
+.key{border-left:4px solid var(--pri);background:var(--priS);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0;max-width:72ch}
+.key.w{border-color:var(--warn);background:var(--warnS)}
+/* tree diagrams */
+.tree{display:flex;flex-direction:column;align-items:center;gap:0}
+.node{border-radius:10px;padding:9px 14px;font-size:14px;font-weight:600;text-align:center;color:#fff;max-width:100%}
+.n-po{background:#1d1b3a}.n-cps{background:#00897B}.n-aps{background:#2B5BB0}.n-mp{background:#3617CE}.n-grp{background:#00897B}
+.n-ps{background:var(--apsS);color:var(--aps);border:1px solid var(--aps);font-weight:500}
+.vline{width:2px;height:18px;background:var(--sub)}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.node small{display:block;font-weight:400;opacity:.85;font-size:12px}
+/* tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+.tabs button{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+.tabs button:focus-visible,.ex tbody tr:focus-visible,.q button:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.cell{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.cell h4{margin:0 0 6px;font-size:15px;color:var(--pri)}
+.cell ul{margin:0;padding-left:18px;font-size:14px}
+.cell li{margin:2px 0}
+.conds{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+/* tables */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card)}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:700;white-space:nowrap}
+.ex tbody tr{cursor:pointer}
+.ex tbody tr:hover{background:var(--soft)}
+.ex tbody tr.on{background:var(--priS)}
+.ex td.c{text-align:center}
+.trail{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 10px}
+.trail .lv{border-radius:8px;padding:6px 10px;font-size:14px;font-weight:600;background:var(--card);border:1px solid var(--line)}
+.trail .lv i{font-style:normal;color:var(--sub);font-weight:400;font-size:12px;margin-right:6px}
+.trail .ar{color:var(--sub)}
+.rules{counter-reset:r;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}
+.rule{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.rule b{display:block;font-size:16px;margin-bottom:4px}
+.rule b::before{counter-increment:r;content:counter(r);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--pri);color:#fff;font-size:14px;margin-right:8px}
+.rule span{font-size:14px;color:var(--sub)}
+/* quiz */
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+.q p{font-weight:600;margin-bottom:10px}
+.q .opts{display:grid;gap:6px}
+.q button{font:inherit;font-size:15px;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;cursor:pointer}
+.q button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.q button.wrong{border-color:var(--warn);background:var(--warnS)}
+.q .fb{font-size:14px;color:var(--sub);margin-top:8px;display:none}
+.q.done .fb{display:block}
+.score{font-weight:700;font-size:18px}
+.btn{font:inherit;font-size:15px;background:var(--pri);color:#fff;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
+.chk{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--sub);margin-top:16px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--pri)}
+.gl td:first-child{font-weight:700;white-space:nowrap}
+footer{font-size:13px;color:var(--sub)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--sub);font-size:12px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+ <div class="wrap">
+  <h1>EPC 상품구성, 한 번에 이해하기</h1>
+  <p class="lead">EPC에서 상품(PO)과 마케팅프로그램(MP)은 세 가지 부품을 조립해서 만듭니다. 아래 부품을 누르면 해당 설명으로 이동합니다.</p>
+  <div class="eq" role="list">
+   <a class="part ps" href="#spec" role="listitem"><b>① Product Spec</b><small>서비스 제공 최소 단위, "무엇을 주는가"</small><span class="chip c-aps">APS 원자 단위</span><span class="chip c-cps">CPS 조합 단위</span></a>
+   <div class="op" aria-hidden="true">+</div>
+   <a class="part pol" href="#policy" role="listitem"><b>② Policy (업무정책)</b><small>제공 방식과 조건, "어떻게 파는가"</small><span class="chip c-pri">ⓐ 가격</span><span class="chip c-pri">ⓑ 계약</span><span class="chip c-pri">ⓒ 관계</span><span class="chip c-pri">ⓓ 가입</span><span class="chip c-pri">ⓔ 적용</span></a>
+   <div class="op" aria-hidden="true">+</div>
+   <a class="part mg" href="#manage" role="listitem"><b>③ 관리정보</b><small>식별·운영 기준, "무엇이라 부르고 어떻게 관리하는가"</small><span class="chip c-mgm">ID·상품명</span><span class="chip c-mgm">버전·상태</span><span class="chip c-mgm">승인</span></a>
+   <div class="op" aria-hidden="true">=</div>
+   <a class="part po" href="#structure" role="listitem"><b>PO / MP</b><small>고객에게 판매·제공되는 계약 단위. 상품과 마케팅프로그램은 동일 레벨</small><span class="chip">+ Delivery형태로 PS 선택·제공 방식 정의</span></a>
+  </div>
+  <p class="meta">출처: EPC 상품구성 설명자료 첨부 캡처 16장(p.2, 4~13, 15~18, 20) · 정리일 2026-12-01 · 작성 홍길동</p>
+ </div>
+</header>
+
+<nav class="sec" aria-label="섹션"><div class="scroll" id="nav"></div></nav>
+
+<section class="band" id="guide">
+ <div class="wrap">
+  <h2>이 자료를 읽는 순서</h2>
+  <p>원본 설명자료는 세 파트로 구성되어 있음(p.2 목차). 상품을 "만드는 법"을 먼저 익히고, 만든 상품을 "어디에 분류하는지", 마지막으로 "어떤 번호를 붙이는지" 순서로 보면 흐름이 자연스럽습니다. 각 섹션 끝의 "읽음" 표시는 이 브라우저에만 저장됩니다.</p>
+  <div class="path">
+   <div class="step"><b>PART 1 상품 구성</b><span>PS(APS/CPS), Delivery형태, Policy 5종, 관리정보, 실제 구성 예시</span></div>
+   <div class="step"><b>PART 2 상품 체계(분류규칙)</b><span>LV1~LV4 분류, Spec 기반 자동분류, 개선 분류체계(한 레벨 한 축)</span></div>
+   <div class="step"><b>PART 3 채번규칙</b><span>ID 발번 공통 원칙 4가지(RQ-BP-E514-01)</span></div>
+   <div class="step"><b>마무리</b><span>헷갈리는 포인트, 셀프 체크 퀴즈, 원본 확인 필요 사항</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="terms">
+ <div class="wrap">
+  <h2>먼저 알아둘 용어 14개</h2>
+  <p>설명자료 전반에 반복되는 용어입니다. 약어가 많아서 처음에는 이 표를 옆에 두고 읽는 것을 권합니다.</p>
+  <div class="scroll"><table class="gl stack">
+   <thead><tr><th>용어</th><th>뜻</th><th>원본 위치</th></tr></thead>
+   <tbody id="gloss"></tbody>
+  </table></div>
+  <p class="src">EPC 약어의 정식 명칭은 첨부 범위에 없어 미확인. 원본 p.1 또는 p.3에 있을 가능성 있음.</p>
+ </div>
+</section>
+
+<section class="band" id="structure">
+ <div class="wrap two">
+  <div>
+   <h2>PO와 MP는 같은 레벨의 판매 단위</h2>
+   <p>Product Offering(PO)은 고객에게 판매·제공되는 계약 단위입니다. 마케팅프로그램(MP, 할인·혜택 등)도 PO와 같은 레벨로 취급하므로, 요금제와 할인제도는 같은 틀(Product Spec + Policy + 관리정보)로 정의됩니다.</p>
+   <p>세 부품의 역할을 한 문장씩 정리하면 다음과 같습니다. Product Spec은 고객이 실제로 받는 서비스 내용이고, Policy는 그 서비스를 얼마에, 어떤 계약으로, 어떤 조건에서 제공할지에 대한 규칙이며, 관리정보는 그 상품을 식별하고 운영 상태를 관리하기 위한 기준정보입니다.</p>
+   <div class="key">같은 Product Spec이라도 Policy가 다르면 다른 PO가 됩니다. 반대로 동일 자원·동일 제공조건의 Spec은 새로 만들지 않고 재사용합니다(PART 3 원칙 3).</div>
+   <p class="src">원본 p.4 상품 구조 정의</p>
+  </div>
+  <div class="box">
+   <div class="tree" aria-label="PO 구조 도식">
+    <div class="node n-po">Product Offering / 마케팅프로그램<small>판매·제공 계약 단위</small></div>
+    <div class="vline"></div>
+    <div class="row">
+     <div class="node n-aps">① Product Spec<small>CPS / APS</small></div>
+     <div class="node n-mp">② Policy<small>가격·계약·관계·가입·적용</small></div>
+     <div class="node" style="background:var(--mgm)">③ 관리정보<small>ID·명칭·버전·상태</small></div>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="wrap"><label class="chk"><input type="checkbox" data-read="structure">읽음</label></div>
+</section>
+
+<section class="band alt" id="spec">
+ <div class="wrap two">
+  <div>
+   <h2>Product Spec은 APS와 CPS 2단계 (TO-BE)</h2>
+   <p><b>APS(Atomic Product Spec)</b>는 서비스 제공의 최소 단위이며 Product Spec Type 기반의 표준 개체입니다. APS 하나만으로도 PO를 구성할 수 있습니다. 예: 5GX플래티넘 스펙, 국가유공자 기본료 할인.</p>
+   <p><b>CPS(Composite Product Spec)</b>는 N개의 APS를 묶어 정의한 단위입니다. Composite 레벨의 계층 제약이 없으며, 여러 혜택·구성을 하나로 묶을 때 사용합니다. 예: 국가유공자할인(기본료 할인 APS + 데이터통화료 할인 APS).</p>
+   <div class="key">판단 기준: 단일 서비스면 APS 단독 PO, 여러 서비스를 하나로 팔면 CPS로 묶어 PO 구성. 구독 상품은 PS가 따로 팔리는지에 따라 단일형 또는 패키지형으로 나뉨(아래 예시 참고).</div>
+   <p class="src">원본 p.5, 근거 요구사항 RQ_BP_7002</p>
+  </div>
+  <div class="box">
+   <div class="tree">
+    <div class="node n-cps">CPS 국가유공자할인<small>N개 APS 조합 · 계층 제약 없음</small></div>
+    <div class="vline"></div>
+    <div class="row">
+     <div class="node n-aps">APS 기본료 할인<small>OC00000230</small></div>
+     <div class="node n-aps">APS 데이터통화료 할인<small>OC00000231</small></div>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="wrap"><label class="chk"><input type="checkbox" data-read="spec">읽음</label></div>
+</section>
+
+<section class="band" id="delivery">
+ <div class="wrap two">
+  <div>
+   <h2>Delivery형태는 PS를 어떻게 골라 주는지 정의</h2>
+   <p>Delivery형태는 PO/MP의 구성요소이며, 소속된 Product Spec을 어떤 방식으로 선택·제공할지를 정합니다. 구성 요소는 세 가지입니다.</p>
+   <p><b>필수가입대상 PS</b>는 가입 시 무조건 가입되는 PS입니다. <b>선택그룹</b>은 소속 PS가 2개 이상이고 고객이 골라서 받을 때 정의하며, 선택그룹명/ID, 소속 선택 PS, 선택가능수(최대/최소)를 가집니다. <b>업무방식</b>은 가입/해지를 수동 또는 자동(조건)으로 할지 정합니다.</p>
+   <p>특정 PO에 종속되지 않고 MP 하나로 혜택을 구성하는 경우에도 Delivery형태로 선택 정책을 관리합니다.</p>
+   <p class="src">원본 p.6</p>
+  </div>
+  <div class="box">
+   <p class="muted" style="margin-bottom:10px">예시: 0히어로 할인제도(MP)</p>
+   <div class="tree">
+    <div class="node n-po">필수가입대상 PS<small>요금제 월정액 20% 할인</small></div>
+    <div class="vline"></div>
+    <div class="node n-grp">선택그룹 "0히어로 추가혜택" (택 1)</div>
+    <div class="vline"></div>
+    <div class="row">
+     <div class="node n-ps">일과 시간외 매일 추가 데이터 5GB</div>
+     <div class="node n-ps">커피 50% 할인 쿠폰</div>
+     <div class="node n-ps">영화 50% 할인 쿠폰</div>
+    </div>
+   </div>
+   <p class="muted" style="margin-top:12px">선택가능수 최대 1, 최소 1. 고객은 20% 할인은 무조건 받고, 추가혜택 3개 중 정확히 1개를 고름.</p>
+  </div>
+ </div>
+ <div class="wrap"><label class="chk"><input type="checkbox" data-read="delivery">읽음</label></div>
+</section>
+
+<section class="band alt" id="policy">
+ <div class="wrap">
+  <h2>Policy 5종: 가격, 계약, 관계, 가입, 적용</h2>
+  <p>Policy는 같은 서비스를 "어떻게 팔지"를 정하는 규칙 묶음입니다. 탭을 눌러 항목별로 보세요. 각 탭 아래 강조 박스는 실무에서 자주 묻는 기준입니다.</p>
+  <div class="tabs" role="tablist" id="ptabs"></div>
+  <div id="ppanel" role="tabpanel"></div>
+  <label class="chk"><input type="checkbox" data-read="policy">읽음</label>
+ </div>
+</section>
+
+<section class="band" id="manage">
+ <div class="wrap">
+  <h2>관리정보는 PO/MP를 식별하고 운영하는 기준정보</h2>
+  <p>관리정보는 버전별로 상태를 관리합니다. 상품 ID는 NOVA 채번체계(RQ-BP-E514)를 따라 자동 채번되며, 상품명은 중복 시 알림이 뜹니다.</p>
+  <div class="grid4" id="mgrid"></div>
+  <div class="key">운영상태는 기획 단계(기획, 기획중단, 검토, 개발, 검증, 출시)와 운영 단계(운영, 운영중단, 가입중단, 퇴출)로 나뉘며 버전 단위로 관리됨. 퇴출된 ID는 재사용하지 않음(PART 3).</div>
+  <p class="src">원본 p.11</p>
+  <label class="chk"><input type="checkbox" data-read="manage">읽음</label>
+ </div>
+</section>
+
+<section class="band alt" id="instance">
+ <div class="wrap">
+  <h2>실제 상품으로 보는 구성 패턴 3가지</h2>
+  <p>같은 구조 규칙이 상품 성격에 따라 어떻게 다르게 나타나는지 비교하면 이해가 빠릅니다.</p>
+  <div class="grid4" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+   <div class="box">
+    <h3 style="margin-top:0">이동전화: APS 단독</h3>
+    <div class="tree">
+     <div class="node n-po">PO 5GX 플래티넘<small>NA00006405</small></div><div class="vline"></div>
+     <div class="node n-aps">APS 5GX플래티넘 스펙<small>APS0000001</small></div>
+    </div>
+    <p class="muted" style="margin-top:10px">APS 하나가 PO를 구성. 5GX 프라임(NA00007790)도 APS0000002 하나로 구성.</p>
+   </div>
+   <div class="box">
+    <h3 style="margin-top:0">마케팅프로그램: APS → CPS</h3>
+    <div class="tree">
+     <div class="node n-mp">MP 국가유공자할인</div><div class="vline"></div>
+     <div class="node n-cps">CPS 국가유공자할인</div><div class="vline"></div>
+     <div class="row"><div class="node n-aps">기본료 할인<small>OC00000230</small></div><div class="node n-aps">데이터통화료 할인<small>OC00000231</small></div></div>
+    </div>
+    <p class="muted" style="margin-top:10px">그 외 예시: 선택약정할인제도(NA00004430, 12개월/24개월), 복지할인(DC00000034, 아동복지 기본료 할인 OC00000234 등).</p>
+   </div>
+   <div class="box">
+    <h3 style="margin-top:0">구독: 패키지형과 단일형</h3>
+    <div class="tree">
+     <div class="node n-po">PO T우주패스 쇼핑 11번가<small>PR00000104</small></div><div class="vline"></div>
+     <div class="node n-cps">CPS 11번가/Amazon혜택<small>PR00000001</small></div><div class="vline"></div>
+     <div class="node n-aps">APS 6종<small>FLO 앤 데이터 플러스, Wavve 콘텐츠 팩 플러스 등</small></div>
+    </div>
+    <p class="muted" style="margin-top:10px">PS가 독립 판매되면 단일형 PO. 예: PO 밀리의 서재 이용권(PR00000589) = APS 밀리의 서재 이용권 단독.</p>
+   </div>
+  </div>
+  <p class="src">원본 p.12, p.13</p>
+  <label class="chk"><input type="checkbox" data-read="instance">읽음</label>
+ </div>
+</section>
+
+<section class="band" id="class">
+ <div class="wrap two">
+  <div>
+   <h2>분류 체계는 LV1부터 LV4까지 4단계</h2>
+   <p>상품 분류는 성격, 도메인, 서비스 유형, Spec 순서로 좁혀집니다. LV4가 곧 Product Spec이므로, 분류 체계의 끝은 PART 1에서 본 PS와 연결됩니다.</p>
+   <p>개선안의 설계 원칙은 "한 레벨에는 한 분류 축만"입니다. 예전처럼 레벨 안에 계약유형이나 회선 여부 같은 기준이 섞여 있으면 같은 상품이 두 곳에 들어갈 수 있으므로, 이런 기준은 레벨에서 빼고 속성으로 붙입니다.</p>
+   <div class="key">레벨에서 분리한 속성 7개: 계약유형, 회선필수, 제공주체, override, 판매채널, 단일/복합, 서비스원천</div>
+   <p class="src">원본 p.15, p.17</p>
+  </div>
+  <div class="box" id="lvbox"></div>
+ </div>
+ <div class="wrap">
+  <h3>개선 분류체계: LV2별 LV3와 분리 속성</h3>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>LV2 서비스 도메인</th><th>LV3 서비스유형(단일 축)</th><th>레벨에서 분리한 속성 / 비고</th></tr></thead>
+   <tbody id="lv3"></tbody>
+  </table></div>
+  <label class="chk"><input type="checkbox" data-read="class">읽음</label>
+ </div>
+</section>
+
+<section class="band alt" id="rules">
+ <div class="wrap">
+  <h2>분류 운영 규칙: 분류는 Spec이 결정</h2>
+  <p>기획자가 LV3를 직접 고르는 것이 아니라, 사용한 Product Spec에 따라 LV3가 정해지는 상향식 구조입니다.</p>
+  <div class="rules">
+   <div class="rule"><b>LV2 단일/복합 선택</b><span>기획자가 LV2를 단일 또는 복합으로 선택하며, 선택에 따라 고를 수 있는 Product Spec 범위가 달라짐</span></div>
+   <div class="rule"><b>Spec → LV3 자동분류</b><span>LV2 카테고리 안에서 Product Spec을 검색·사용하면 사용된 Spec에 따라 LV3가 자동 분류됨(상향식)</span></div>
+   <div class="rule"><b>LV3 = 계약기능 상속</b><span>계약 관련 기능은 LV3 기준으로 상속. LV4 이하는 정산·영업정책·계약생성 로직이 분기될 때 생성</span></div>
+   <div class="rule"><b>복합 → 대표 Spec 귀속</b><span>복합으로 N개 Spec을 선택하면 대표 Product Spec을 지정하여 복합 PO도 하나의 유형에 귀속</span></div>
+  </div>
+  <p class="src">원본 p.16</p>
+  <label class="chk"><input type="checkbox" data-read="rules">읽음</label>
+ </div>
+</section>
+
+<section class="band" id="examples">
+ <div class="wrap">
+  <h2>적용 예시 탐색기</h2>
+  <p>행을 누르면 해당 상품이 LV1부터 LV4까지 어떤 경로로 분류되고, 어떤 속성이 붙는지 보여줍니다. "메인/옵션" 병기는 계약유형이 상품이 아니라 Product Spec/계약 속성으로 결정된다는 의미입니다.</p>
+  <div class="box" id="trailbox" aria-live="polite"></div>
+  <div class="scroll" style="margin-top:12px"><table class="ex stack">
+   <thead><tr><th>상품 예시</th><th>LV2</th><th>LV3</th><th>LV4</th><th>계약유형</th><th>회선필수</th><th>제공주체</th></tr></thead>
+   <tbody id="extb"></tbody>
+  </table></div>
+  <p class="src">원본 p.18. 모든 예시의 LV1은 "상품". 원본 출처 표기: 상품분류 체계, NOVA 통합기획, TDE 2.0 Confluence</p>
+  <label class="chk"><input type="checkbox" data-read="examples">읽음</label>
+ </div>
+</section>
+
+<section class="band alt" id="numbering">
+ <div class="wrap">
+  <h2>채번 공통 원칙: 한 번 받은 ID는 바뀌지도, 다시 쓰이지도 않음</h2>
+  <p>요구사항 RQ-BP-E514-01의 발번 공통 원칙 4가지입니다. 분류나 기술방식이 바뀌어도 ID는 그대로 두고 속성으로 관리한다는 점이 PART 2의 "속성 분리" 원칙과 같은 방향입니다.</p>
+  <div class="rules">
+   <div class="rule"><b>ID 불변</b><span>유형 재분류, 제공주체 변경, 기술방식 변경 시에도 발번된 ID는 변경하지 않고 속성으로 관리</span></div>
+   <div class="rule"><b>재사용 금지</b><span>퇴출·판매중지·사용종료 ID는 회수하거나 재사용하지 않음</span></div>
+   <div class="rule"><b>Spec 재사용</b><span>동일 자원·동일 제공조건의 Spec은 신규 발번하지 않고 기존 Spec 재사용</span></div>
+   <div class="rule"><b>자동 채번</b><span>기획 Stage에서 채번에 필요한 속성을 모두 입력하면 자동 채번</span></div>
+  </div>
+  <div class="key w">PO 코드와 Product Spec 코드의 구조(자릿수, 접두어 의미)는 원본 PART 3에 있을 것으로 보이나 첨부 범위에 없어 미확인. 예시에 NA, APS, OC, DC, PR 접두어가 섞여 있음.</div>
+  <p class="src">원본 p.20, p.2 목차</p>
+  <label class="chk"><input type="checkbox" data-read="numbering">읽음</label>
+ </div>
+</section>
+
+<section class="band" id="confusing">
+ <div class="wrap">
+  <h2>처음에 헷갈리는 기준 7가지</h2>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>질문</th><th>정리</th><th>근거</th></tr></thead>
+   <tbody id="faq"></tbody>
+  </table></div>
+ </div>
+</section>
+
+<section class="band alt" id="quiz">
+ <div class="wrap">
+  <h2>셀프 체크 퀴즈 10문항</h2>
+  <p>답을 고르면 바로 해설이 나옵니다. 전부 맞히면 위 내용을 실무에서 설명할 수 있는 수준입니다.</p>
+  <div id="qbox"></div>
+  <p class="score" id="score"></p>
+  <button class="btn" id="qreset" type="button">다시 풀기</button>
+ </div>
+</section>
+
+<section class="band" id="open">
+ <div class="wrap">
+  <h2>원본 확인이 필요한 사항</h2>
+  <p>정리하면서 원본 자료에서 표현이 모순되거나 페이지 간 명칭이 다른 부분을 찾았습니다. 온보딩 중 질문할 때 참고하세요.</p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>위치</th><th>내용</th><th>확인할 것</th></tr></thead>
+   <tbody id="opentb"></tbody>
+  </table></div>
+ </div>
+</section>
+
+<footer class="band"><div class="wrap">
+ <p>출처: EPC 상품구성 설명자료(첨부 캡처 p.2, 4~13, 15~18, 20). p.1, 3, 14, 19는 첨부되지 않아 내용 미확인. 정리일 2026-12-01. 작성 홍길동, (주)다름.</p>
+</div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const secs=[['guide','읽는 순서'],['terms','용어'],['structure','상품 구조'],['spec','APS/CPS'],['delivery','Delivery'],['policy','Policy'],['manage','관리정보'],['instance','구성 예시'],['class','분류 체계'],['rules','분류 규칙'],['examples','예시 탐색'],['numbering','채번'],['confusing','헷갈리는 점'],['quiz','퀴즈'],['open','확인 필요']];
+const nav=document.getElementById('nav');
+nav.innerHTML=secs.map(([id,t])=>`<a href="#${id}" data-n="${id}">${t}</a>`).join('');
+
+const gloss=[
+['PO','Product Offering. 고객에게 판매·제공되는 계약 단위 상품','p.4'],
+['MP','마케팅프로그램. 할인·혜택 등. PO와 동일 레벨로 같은 구조를 가짐','p.4'],
+['PS','Product Spec. 상품의 서비스 제공 최소 단위','p.4'],
+['APS','Atomic Product Spec. 원자 단위 PS. 단독으로 PO 구성 가능','p.5'],
+['CPS','Composite Product Spec. N개 APS 조합. 계층 제약 없음','p.5'],
+['Policy','업무정책. 가격, 계약, 관계정보, 가입, 적용의 5종','p.4, 7~10'],
+['관리정보','ID, 상품명, 승인, 버전, 운영상태 등 식별·운영 기준정보','p.11'],
+['Delivery형태','PO/MP에 소속된 PS를 어떻게 선택·제공할지 정의(필수가입 PS, 선택그룹)','p.6'],
+['선택그룹','소속 PS가 2개 이상이고 선택적으로 제공할 때 정의. 선택가능수 최대/최소 보유','p.6'],
+['LV1~LV4','상품 성격, 서비스 도메인, 서비스 유형, Product Spec의 4단계 분류','p.15'],
+['계약유형','메인(기본형, 단독 메인계약) 또는 옵션(부가형, 종속 옵션계약). PO 기준','p.8, 17'],
+['회선필수','회선 가입이 전제되는지 여부(Y/N). 분류 레벨이 아니라 속성','p.17, 18'],
+['제공주체','자사, 타사, 제휴사 등 서비스를 제공하는 주체. 속성','p.17, 18'],
+['Swing','현행 시스템으로 보임(추정). 상품관계·Rule 기준의 원천으로 언급됨','p.9, 10']];
+document.getElementById('gloss').innerHTML=gloss.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+
+const pol={
+'ⓐ 가격':{d:'상품의 가격정보, 청구방식, 매출관리를 정의. 청구/납부방식은 Product Offering 단위로 정함.',src:'p.7',
+ cells:[['① 기본납부금액',['정액(금액·차감요율)','종량(요율·기본료·한도)','정률 / 혼합형 / 비과금','판매가(일시불)']],['② 추가납부금액',['위약금(약정·정액·정률)','보증금','임대 변상금·자기소유전환금']],['③ 청구/납부방식',['방식: 일시불·정기·분납','주기: 월·연·일','납부: 선불·후불·당월']],['④ 요금계산조건',['정지·철회/취소 시 과금','자동납부 할인','계산방식·기산일·할인우선순위']],['⑤ 분할납부정보',['분납 개월·일·주수','이자']],['⑥ 충전정보',['정액(충전량·금액)','종량(요율)']],['⑦ 보증방식',['보증금','보증보험']],['⑧ 관리정보(청구·매출·회계)',['매출·청구·청구서 코드','부가세·대손·가산금','수납 우선순위']]],
+ key:'청구·매출·회계 항목이 매핑되어 전표·계정까지 연결됨. 옵션상품은 메인상품의 청구/납부방식을 승계함.'},
+'ⓑ 계약':{d:'상품을 구매할 때 체결하는 계약의 형태를 정의.',src:'p.8',
+ cells:[['계약유형',['기본형(단독 메인계약)','부가형(종속 옵션계약)','예: 표준요금제 / FLO앤데이터']],['제공유형',['상품: 판매·임대·가입(구독)','일시불·구매·소유형','MP: 기본제공·임대·소유형']],['계약기간',['계약기간(가입기간)','연장정보(연장횟수·연장기간)','만기 시 만기해지 처리']],['계약상태관리',['사용중 · 정지','해지예약 · 해지']],['수집정보',['계약 / Spec / Item 기준','계약 시 필수 수집 항목']],['업무방식',['가입 · 해지 · 적용','수동 / 자동 / 일괄','자동해지 후속업무 정의']]],
+ key:'계약유형은 Product Offering 기준, 제공유형은 Product Spec 기준. 둘의 기준 단위가 다르다는 점을 기억할 것.'},
+'ⓒ 관계정보':{d:'① 상품과 마케팅프로그램 간의 혜택관계, ② 상품과 상품 간의 관계를 정의.',src:'p.9',
+ cells:[['상품 / 혜택 관계',['혜택정보: 마케팅프로그램명(1개 이상)','제공방식: 모두제공 / 선택제공','상품기준 혜택 가입·적용 기간']],['상품 간 관계',['가입 시: 선가입 / 자동가입 상품','해지 시: 선해지 / 자동해지 상품','Swing 상품관계·상품유형간관계 기준 준용']],['선택제공 상세',['선택가능 수','선택가능 혜택 간 배타조건']],['가입 / 해지 방식',['수동 / 자동(조건) / 일괄','업무방식의 가입·해지 방식과 Align']]],
+ key:'프로모션프로그램도 요금프로그램처럼 전시·노출·선택제공으로 구성 가능.'},
+'ⓓ 가입':{d:'상품에 대한 가입·유지·해지 조건을 정의. 현재 Swing Rule 영역이며 기획자가 Config로 설정.',src:'p.10',
+ conds:['채널','회원','이력','구매횟수','단말','상품','기간','계약','미납','수집항목','가입자수(선착순)','그룹'],
+ cells:[['당첨정책(프로모션)',['당첨방법: 무조건 / 추첨, 당첨일·당첨자수','당첨조건: 우선순위, 조건별 당첨자수']],['업무방식',['가입: 수동 / 자동 / 일괄','해지: 수동 / 자동(+후처리 업무) / 일괄','적용: 수동 / 자동 / 일괄']]],
+ key:'조건 조합 규칙: 서로 다른 Level2 조건끼리는 AND, 동일 조건 안에서 3Level 값이 여러 개면 OR. 예: 0청년 요금제 가입 시 연령 18세 이하 체크.'},
+'ⓔ 적용':{d:'마케팅프로그램의 Product Spec 적용조건·방식. 마케팅프로그램에 한해 추가로 정의함.',src:'p.4, p.8',cells:[],
+ key:'적용 Policy의 상세 항목은 첨부된 페이지에 없어 미확인. 원본 전체본에서 확인 필요.'}};
+const pt=document.getElementById('ptabs'),pp=document.getElementById('ppanel');
+const ks=Object.keys(pol);
+pt.innerHTML=ks.map((k,i)=>`<button role="tab" type="button" id="pt${i}" aria-selected="${i?'false':'true'}" data-k="${i}">${k}</button>`).join('');
+const showP=i=>{const p=pol[ks[i]];
+ pt.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k==i));
+ pp.innerHTML=`<p>${p.d}</p>`+(p.conds?`<h3 style="margin-top:4px">가입 업무조건 12종(조건 만족 시 가입/해지/변경)</h3><div class="conds">${p.conds.map(c=>`<span class="chip c-pri">${c}</span>`).join('')}</div>`:'')+
+ (p.cells.length?`<div class="grid4">${p.cells.map(c=>`<div class="cell"><h4>${c[0]}</h4><ul>${c[1].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`:'')+
+ `<div class="key${ks[i]==='ⓔ 적용'?' w':''}">${p.key}</div><p class="src">원본 ${p.src}</p>`;};
+pt.addEventListener('click',e=>{const b=e.target.closest('button');if(b)showP(+b.dataset.k)});
+pt.addEventListener('keydown',e=>{const c=+document.activeElement.dataset.k;if(isNaN(c))return;let n=e.key==='ArrowRight'?c+1:e.key==='ArrowLeft'?c-1:null;if(n===null)return;n=(n+ks.length)%ks.length;showP(n);document.getElementById('pt'+n).focus()});
+showP(0);
+
+const mg=[['식별',['상품 ID(자동 채번·가독성)','상품명(중복 시 알림)']],['운영상태(버전별)',['기획·기획중단·검토·개발·검증·출시','운영·운영중단·가입중단·퇴출']],['분류·마케팅',['상품 라인업','마케팅 키워드(N개·중복 가능)','상품유형 · 상품설명']],['승인·버전·기간',['기획자·승인자·승인일시·Comment','상품 버전','상품 운영기간']],['고객 필수안내·수집',['필수 수집 데이터','필수 안내 내용(고객·판매조직)']],['고객 알림',['알림수단','알림메시지(메시지·Callback)','알림계획(업무·시점)']]];
+document.getElementById('mgrid').innerHTML=mg.map(c=>`<div class="cell"><h4 style="color:var(--mgm)">${c[0]}</h4><ul>${c[1].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+
+const lv=[['LV1','상품 성격','상품 / 마케팅프로그램','#1d1b3a'],['LV2','서비스 도메인','이동전화 · 제휴 · 기기 · 범용 · 기술 · 인터넷 · TV · 전화 · 기업데이터 …','#00897B'],['LV3','서비스 유형','요금제형 · 옵션형 · 로밍형 · 제휴/보험/클럽/플랫폼 · 인터넷 요금제_IP · TV요금제 POP …','#3617CE'],['LV4','Product Spec','LV3에 속하는 개별 Spec(계약기준 상속·오버라이드)','#2B5BB0']];
+document.getElementById('lvbox').innerHTML=lv.map((l,i)=>`<div style="display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;${i?'margin-top:10px':''}"><div class="node" style="background:${l[3]};font-size:17px">${l[0]}</div><div><b>${l[1]}</b><div class="muted">${l[2]}</div></div></div>`).join('');
+
+const lv3=[['이동전화','요금제형 · 로밍형 · 옵션형','계약유형(메인/옵션) · override(Cat.M1·M2M) = 속성'],['제휴','제휴연계 · 보험 · 클럽 · 플랫폼형','회선필수=N · 제공주체 · 계약유형 = 속성'],['기기','(device 속성 기반)','휴대폰/태블릿/IoT/Wearable · device 속성 확정 후'],['범용','앱서비스형 · 계약base 범용형','제공주체 = 자사/타사'],['인터넷','인터넷 · 인터넷 부가','계약유형 메인/옵션'],['TV','TV요금제_IPTV · TV요금제_8VSB','계약유형 메인/옵션'],['마케팅프로그램','프로그램 유형(요금제·고객·멤버십 …)','구조: PO ▸ PS ▸ APS/CPS']];
+document.getElementById('lv3').innerHTML=lv3.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+
+const ex=[['5GX 플래티넘','이동전화','이동전화 요금제형','이동전화 Product spec','메인','Y','자사'],['LTE-M (원본 표기 LLTE-M)','이동전화','이동전화 요금제형','M2M Product spec','메인','Y','자사'],['데이터 충전+13GB','이동전화','이동전화 base 옵션형','데이터 Product spec','옵션','Y','자사'],['컬러링','제휴','이동전화 base 제휴형','컬러링 Product spec','옵션','Y','자사 + 제휴사(VAS)'],['안심문자','제휴','이동전화 base 제휴형','안심문자 Product spec','옵션','Y','자사 + 제휴사(VAS)'],['아이폰16 AI클럽','제휴','클럽형','클럽 Product spec','메인/옵션','N','자사 + 보험사 + SKP'],['T우주 베스킨라빈스','제휴','플랫폼형','제휴-플랫폼-쿠폰 Product spec','메인/옵션','N','제휴사(다수)'],['baro 요금제','이동전화','로밍형','OB로밍서비스 Product spec','메인/옵션','Y','자사'],['에이닷(자사)','범용','앱서비스형','에이닷(자사) Product spec','메인','Y','자사'],['에이닷(타사)','범용','앱서비스형','에이닷(타사) Product spec','메인','N','타사'],['법인실사용자 상품','범용','계약base형','법인실사용자 Product spec','메인','N','자사']];
+const tb=document.getElementById('extb'),tr=document.getElementById('trailbox');
+tb.innerHTML=ex.map((r,i)=>`<tr tabindex="0" data-i="${i}"><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td class="c">${r[4]}</td><td class="c">${r[5]}</td><td>${r[6]}</td></tr>`).join('');
+const showE=i=>{const r=ex[i];tb.querySelectorAll('tr').forEach(t=>t.classList.toggle('on',t.dataset.i==i));
+ tr.innerHTML=`<b style="font-size:18px">${esc(r[0])}</b><div class="trail"><span class="lv"><i>LV1</i>상품</span><span class="ar">▸</span><span class="lv"><i>LV2</i>${esc(r[1])}</span><span class="ar">▸</span><span class="lv"><i>LV3</i>${esc(r[2])}</span><span class="ar">▸</span><span class="lv"><i>LV4</i>${esc(r[3])}</span></div><div><span class="chip c-pri">계약유형 ${esc(r[4])}</span><span class="chip c-mgm">회선필수 ${esc(r[5])}</span><span class="chip c-cps">제공주체 ${esc(r[6])}</span></div><p class="muted" style="margin:8px 0 0">${r[4]==='메인/옵션'?'계약유형이 상품이 아니라 Product Spec/계약 속성으로 결정되는 케이스.':r[5]==='N'?'회선 없이 가입 가능한 상품. 회선필수는 레벨이 아니라 속성으로 구분.':'레벨 경로와 별개로 계약유형·회선필수·제공주체가 속성으로 붙음.'}</p>`;};
+tb.addEventListener('click',e=>{const t=e.target.closest('tr');if(t)showE(+t.dataset.i)});
+tb.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const t=e.target.closest('tr');if(t){e.preventDefault();showE(+t.dataset.i)}}});
+showE(3);
+
+const faq=[['계약유형과 제공유형은 어디에 붙나?','계약유형(메인/옵션)은 PO 기준, 제공유형(판매·임대·가입 등)은 PS 기준','p.8'],['청구/납부방식은 어느 단위에서 정하나?','PO 단위. 옵션상품은 메인상품의 청구·납부방식을 승계','p.7'],['APS만으로 PO를 만들 수 있나?','가능. 이동전화 요금제가 대표적인 APS 단독 PO','p.5, 12'],['MP가 특정 PO에 안 묶여 있으면 선택혜택은 어떻게 관리하나?','MP 하나에서 혜택을 구성할 때도 Delivery형태로 선택 정책을 관리','p.6'],['가입 조건이 여러 개면 AND인가 OR인가?','서로 다른 조건(Level2) 간은 AND, 같은 조건 안의 3Level 값 복수는 OR','p.10'],['LV3는 누가 정하나?','기획자가 고른 Product Spec에 따라 자동 분류(상향식). 복합이면 대표 Spec으로 귀속','p.16'],['상품 유형이 바뀌면 ID도 바꾸나?','바꾸지 않음. 변경은 속성으로 관리하고, 퇴출 ID도 재사용하지 않음','p.20']];
+document.getElementById('faq').innerHTML=faq.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td style="white-space:nowrap">${r[2]}</td></tr>`).join('');
+
+const opn=[['p.6','"PS 단독 기획 불가 · PO 또는 PS 단위로 기획" 문구가 앞뒤로 모순됨','"PO 또는 MP 단위로 기획"의 오기인지 확인(추정)'],['p.18','상품 예시 "LLTE-M"','LTE-M 오기로 보임. 확인 필요'],['p.17 vs p.18','LV3 명칭 불일치: "옵션형" vs "이동전화 base 옵션형", "요금제형" vs "이동전화 요금제형", "계약base 범용형" vs "계약base형"','p.18이 AS-IS 명칭인지, 개선안 적용 후 명칭인지 확인'],['p.17 vs p.18','컬러링·안심문자의 LV3 "이동전화 base 제휴형"이 p.17 제휴 LV3 목록(제휴연계·보험·클럽·플랫폼형)에 없음','개선안에서 어느 LV3로 매핑되는지 확인'],['p.15 vs p.17','마케팅프로그램이 p.15에서는 LV1, p.17에서는 LV2 행으로 등장. LV2 중 기술·전화·기업데이터는 p.17 표에 없음','MP의 레벨 위치와 누락 도메인의 LV3 정의 확인'],['p.15 vs p.17','TV LV3: p.15 "TV요금제 POP" vs p.17 "TV요금제_IPTV · TV요금제_8VSB"','최종 명칭 확인'],['p.12, 13','ID 접두어 NA, APS, OC, DC, PR 혼재. p.13에서 PO와 APS가 같은 ID(PR00000589)','현행 ID인지 TO-BE 채번 결과인지, PO와 PS가 ID 체계를 공유하는지 확인'],['p.1, 3, 14, 19','첨부되지 않은 페이지','EPC 정의, AS-IS 분류, PO/Spec 코드 구조 내용 확인']];
+document.getElementById('opentb').innerHTML=opn.map(r=>`<tr><td style="white-space:nowrap"><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+
+const qs=[['PO/MP를 구성하는 세 요소로 맞는 것은?',['Product Spec + Policy + 관리정보','Product Spec + 분류체계 + 채번','APS + CPS + Delivery형태'],0,'PO/MP = Product Spec + Policy(업무정책) + 관리정보 (p.4)'],
+['APS 하나만으로 PO를 구성할 수 있나?',['불가능, 항상 CPS가 필요','가능','MP일 때만 가능'],1,'APS는 단독으로 PO를 구성할 수 있음. 예: 5GX 플래티넘 (p.5, 12)'],
+['계약유형(메인/옵션)의 기준 단위는?',['Product Spec','Product Offering','LV3'],1,'계약유형은 PO 기준, 제공유형은 PS 기준 (p.8)'],
+['옵션상품의 청구/납부방식은?',['옵션상품이 별도로 정의','메인상품의 방식을 승계','항상 일시불'],1,'옵션상품은 메인상품의 청구·납부방식을 승계 (p.7)'],
+['0히어로 할인제도에서 선택가능수 최대 1·최소 1의 의미는?',['추가혜택을 안 골라도 됨','추가혜택 3개 중 정확히 1개를 골라야 함','3개 모두 제공'],1,'최소 1이므로 반드시 고르고, 최대 1이므로 1개만 받음 (p.6)'],
+['가입조건에서 "채널" 조건과 "회원" 조건을 함께 걸면?',['AND','OR','우선순위 높은 쪽만 적용'],0,'서로 다른 Level2 간은 AND. 동일 조건의 3Level 복수 값은 OR (p.10)'],
+['LV3는 어떻게 정해지나?',['기획자가 직접 입력','사용한 Product Spec에 따라 자동 분류','채번 시 랜덤 배정'],1,'Spec → LV3 자동분류, 상향식 (p.16)'],
+['복합으로 N개 Spec을 고른 PO의 분류는?',['N개 유형에 중복 분류','대표 Spec을 지정해 단일 유형에 귀속','분류하지 않음'],1,'복합 → 대표 Spec 귀속 (p.16)'],
+['개선 분류체계에서 "회선필수"는 무엇으로 관리하나?',['LV2','LV3','레벨이 아닌 속성'],2,'한 레벨 = 한 분류 축. 계약유형·회선필수·제공주체 등은 속성 (p.17)'],
+['판매중지된 상품의 ID는?',['회수 후 신규 상품에 재사용','재사용하지 않음','유형 변경 시 새 ID로 교체'],1,'재사용 금지. 유형 재분류 등에도 ID는 불변 (p.20)']];
+const qb=document.getElementById('qbox'),sc=document.getElementById('score');
+let ans={};
+const renderQ=()=>{ans={};qb.innerHTML=qs.map((q,i)=>`<div class="q" data-q="${i}"><p>${i+1}. ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button type="button" data-o="${j}">${o}</button>`).join('')}</div><div class="fb">${q[3]}</div></div>`).join('');sc.textContent=''};
+qb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const box=b.closest('.q'),i=+box.dataset.q;if(i in ans)return;const j=+b.dataset.o;ans[i]=j===qs[i][2];
+ box.classList.add('done');box.querySelectorAll('button').forEach(x=>{if(+x.dataset.o===qs[i][2])x.classList.add('right');else if(x===b)x.classList.add('wrong')});
+ const n=Object.keys(ans).length,r=Object.values(ans).filter(Boolean).length;sc.textContent=`${n}문항 중 ${r}문항 정답`+(n===qs.length?(r===qs.length?' · 모두 맞혔습니다':' · 틀린 문항의 해설과 원본 페이지를 다시 보세요'):'')});
+document.getElementById('qreset').addEventListener('click',renderQ);
+renderQ();
+
+let read={};try{read=JSON.parse(localStorage.getItem('epc-read')||'{}')}catch(e){}
+const mark=()=>nav.querySelectorAll('a').forEach(a=>a.classList.toggle('done',!!read[a.dataset.n]));
+document.querySelectorAll('[data-read]').forEach(c=>{c.checked=!!read[c.dataset.read];c.addEventListener('change',()=>{read[c.dataset.read]=c.checked;try{localStorage.setItem('epc-read',JSON.stringify(read))}catch(e){}mark()})});
+mark();
+}
+</script>
+</body>
+</html>

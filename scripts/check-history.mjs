@@ -7,7 +7,7 @@ import { SCREENS, POLICIES, LEGACY_MENUS, screenTitle, policyTitle } from '../sr
 
 const FIX = process.argv.includes('--fix');
 const SUFFIX = ' | NC-Channel Product Admin';
-const NOT_HISTORY = new Set(['index.html', 'bo-intro.html']); // 히스토리 대상이 아닌 화면
+const NOT_HISTORY = new Set(['index.html', 'bo-intro.html', 'epc-study.html']); // 히스토리 대상이 아닌 화면
 const problems = [];
 
 const entries = [
@@ -37,7 +37,7 @@ const lnbMenus = new Set();
 for (const [, label, href] of lnb.matchAll(/label: '([^']+)', icon: '[^']+', href: '([^']*)'/g)) {
   lnbMenus.add(label);
   if (!href || NOT_HISTORY.has(href)) continue;
-  if (!SCREENS.some(s => s.menu === label && s.file === href)) problems.push(`LNB '${label}' → ${href}: 히스토리에 같은 메뉴로 등록되어 있지 않아 Latest가 표시되지 않음`);
+  if (!SCREENS.some(s => s.menu === label && s.file === href) && !Object.values(POLICIES).flat().some(p => p.file === href)) problems.push(`LNB '${label}' → ${href}: 히스토리에 같은 메뉴로 등록되어 있지 않아 Latest가 표시되지 않음`);
 }
 const legacy = new Set(Object.values(LEGACY_MENUS).flat());
 for (const m of new Set(SCREENS.map(s => s.menu))) {
