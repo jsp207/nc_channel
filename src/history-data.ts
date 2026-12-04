@@ -46,8 +46,10 @@ export const LEGACY_MENUS: Record<Tab, string[]> = {
 
 export const SCREENS: Screen[] = [
   // ── 상품 ──────────────────────────────────────────
-  { menu: 'EPC 상품조회', ver: '0.2', screen: '목록·상세', file: 'epc-v02.html', date: '2026-12-02', note: '목록 · 상세를 한 파일로 통합(상세는 ?epc=EPC 상품ID), 공제항목 반영 ON/OFF · 변경이력조회 탭' },
-  { menu: 'EPC 상품조회', ver: '0.1', screen: '목록·상세', file: 'epc-list.html', date: '2026-10-31', note: '상세(epc-detail.html, 2026-11-23)를 목록 파일로 통합(상세는 ?epc=EPC 상품ID)' },
+  // 12-04: 메뉴명 EPC 상품조회를 없애고 v0.2 · v0.1도 EPC 상품 관리 아래에 둔다
+  { menu: 'EPC 상품 관리', ver: '0.4', screen: '목록·상세', file: 'epc-v04.html', date: '2026-12-04', note: 'EPC 상품조회에서 메뉴명 변경, 목록 · 상세 한 파일(상세는 ?epc=EPC 상품ID). 화면 구성은 v0.2와 같음' },
+  { menu: 'EPC 상품 관리', ver: '0.2', screen: '목록·상세', file: 'epc-v02.html', date: '2026-12-02', note: '목록 · 상세를 한 파일로 통합(상세는 ?epc=EPC 상품ID), 공제항목 반영 ON/OFF · 변경이력조회 탭' },
+  { menu: 'EPC 상품 관리', ver: '0.1', screen: '목록·상세', file: 'epc-list.html', date: '2026-10-31', note: '상세(epc-detail.html, 2026-11-23)를 목록 파일로 통합(상세는 ?epc=EPC 상품ID)' },
 
   { menu: '상품 전시 관리', ver: '0.4', screen: '목록·등록', file: 'product-v040.html', date: '2026-12-02', note: 'v0.3.1 최종(product-v031.html, 2026-11-25)을 v0.4로 변경' },
   { menu: '상품 전시 관리', ver: '0.3', screen: '목록·등록', file: 'product-v030.html', date: '2026-11-11' },

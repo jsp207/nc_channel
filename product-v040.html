@@ -999,8 +999,8 @@
       .at-sep{color:var(--muted);font-size:12px;margin:0 2px}
       .itabs .ch-each{align-self:center;margin-left:12px;padding-bottom:4px}
       /* 노출 채널: 테두리 상자 없이 체크박스만 */
-      #sb-ch .chc,#sb-ch .chc:has(input:checked){min-height:0;padding:0;border:0;background:none}
-      #sb-ch .chg{gap:20px}
+      #sb-ch .chc,#sb-ch .chc:has(input:checked),#sb-basic .chc,#sb-basic .chc:has(input:checked){min-height:0;padding:0;border:0;background:none}
+      #sb-ch .chg,#sb-basic .chg{gap:20px}
       .ch-res{display:grid;gap:4px;font-size:13px}
       .ch-res div{display:flex;gap:12px}
       .ch-res b{min-width:130px;font-weight:600}
@@ -1035,6 +1035,16 @@
       .cn-tbl td{padding:10px;border-bottom:1px solid var(--line);text-align:center;color:#1A1A1A}
       .cn-tbl :is(th,td).l{text-align:left}
       .cn-tbl .cn-ded{justify-content:center;gap:12px}
+      /* 12-04 연결한 상품 · 주문 프로세스 표 열 폭 맞춤 (src/display-create-v31.ts cnCols) */
+      #sb-conn .cn-tbl table,#sb-order .cn-tbl table{table-layout:fixed}
+      #sb-conn .cn-tbl col.c-id,#sb-order .cn-tbl col.c-id{width:90px}
+      #sb-conn .cn-tbl col.c-ver,#sb-order .cn-tbl col.c-ver{width:56px}
+      #sb-conn .cn-tbl col.c-a,#sb-order .cn-tbl col.c-a{width:70px}
+      #sb-conn .cn-tbl col.c-b,#sb-order .cn-tbl col.c-b{width:130px}
+      #sb-conn .cn-tbl col.c-sp,#sb-order .cn-tbl col.c-sp{width:120px}
+      #sb-conn .cn-tbl col.c-ded,#sb-order .cn-tbl col.c-ded{width:96px}
+      #sb-conn .cn-tbl col.c-act,#sb-order .cn-tbl col.c-act{width:140px}
+      #sb-conn .cn-tbl td,#sb-order .cn-tbl td{overflow-wrap:anywhere}
       .cn-tbl tr.none td{padding:30px 10px;color:var(--muted)}
       .cn-tbl .lk{padding:0;border:0;background:none;font:inherit;font-weight:600;color:#1A1A1A;text-align:left;cursor:pointer}
       .cn-tbl .lk:hover{color:var(--accent);text-decoration:underline}
@@ -1172,6 +1182,54 @@
       /* v0.4(12-02): 주문 받기 스위치를 빼서 접기 버튼을 오른쪽 끝으로 민다 */
       #v-edit #sec-order>header>.fold{margin-left:auto}
       #sec-order .ord-sw:empty{display:none}
+      /* 12-04 연결 상품 하위 주문 프로세스 : 다른 구성 영역과 같은 소제목(.bh) + 라벨 · 값 표(.ftbl) */
+      #v-edit #sb-connOd[hidden]{display:none}
+      #v-edit #sb-connOd .bh{margin-top:8px}
+      #v-edit #sb-connOd #odProcRow{margin-top:16px}
+      #v-edit #sb-connOd #odProcRow[hidden]{display:none}
+      #v-edit #sb-connOd .ft-v .cn-foot{margin-top:12px}
+      #v-edit #sb-connOd .od-hint{margin:6px 0 0;font-size:12px;color:var(--muted)}
+      /* 12-04 주문 프로세스 컨테이너 목록(화면 아래) : v0.3 아코디언(src/order5-container.css) + 코너 상세는 다른 영역과 같은 소제목 · 라벨 표 */
+      /* 12-04 구성 방식 : 연결 상품 1개 이하일 때 선택형 · 복합형 비활성 */
+      #sb-method .srch-radio label.dis{color:#A3A9B5;cursor:not-allowed}
+      #sb-method .ft-v .ft-hint{padding-left:0;margin-top:6px}
+      #sb-method .ft-v .m-err{margin:6px 0 0;font-size:12px;font-weight:500;color:#E5333A}
+      #sb-method #ae.ae-fixed:not(:has(.ali,.cs-optbox,.ntc,.cs-note)) *{margin-top:0;padding-top:0}
+      /* 12-04 연결한 주문 프로세스 : 이름 · 정보 한 줄 */
+      #v-edit .op-box.one .op-bh{flex-wrap:wrap;row-gap:2px}
+      #v-edit .op-box.one .op-meta{margin-left:8px;font-size:12px;font-weight:400;color:var(--muted)}
+      #v-edit .op-box.one .op-meta::before{content:"·";margin-right:8px;color:#C4C9D4}
+      /* 12-04 T기프트 · 사은품 / 티다팩 (SB) : 노출 결과 + 표 + 오른쪽 아래 버튼 */
+      #sb-gift .bf-h,#sb-td .bf-h,#sb-plan .bf-h{display:flex;align-items:center;gap:8px;margin:24px 0 12px;font-size:14px;color:#1A1A1A}
+      #sb-gift .bf-h b,#sb-td .bf-h b,#sb-plan .bf-h b{font-weight:700}
+      #sb-gift .bf-h span,#sb-td .bf-h span,#sb-plan .bf-h span{font-size:14px;color:#20293B}
+      #sb-gift .bf-h em,#sb-td .bf-h em,#sb-plan .bf-h em{font-style:normal;color:var(--accent)}
+      .bf-tbl,#v-edit .bf-tbl{border:0 !important;border-radius:0 !important;border-top:1px solid #E5E7F0 !important;max-height:none;overflow:visible}
+      .bf-tbl table{width:100%;border-collapse:collapse}
+      .bf-tbl th{vertical-align:middle !important;position:static !important}
+      .bf-tbl td{vertical-align:middle}
+      .bf-tbl td:nth-child(4),.bf-tbl td:nth-child(5){white-space:normal !important;min-width:90px}
+      #sb-plan .bf-tbl td:nth-child(5){white-space:nowrap !important}
+      .bf-tbl th{height:50px;background:#F0F2F8;font-size:13px;font-weight:600;color:#20293B;text-align:left;padding:0 14px;white-space:nowrap}
+      .bf-tbl td{height:60px;padding:0 14px;font-size:13px;color:#20293B;border-bottom:1px solid #E5E7F0;white-space:nowrap}
+      .bf-tbl th.c,.bf-tbl td.c{text-align:center}
+      .bf-tbl td.l{white-space:normal}
+      .bf-tbl .bf-img{display:inline-grid;place-items:center;width:34px;height:34px;border:1px solid #E5E7F0;border-radius:6px;background:#fff}
+      .bf-tbl .bf-img svg{width:14px;height:14px;fill:none;stroke:#C4C9D4;stroke-width:1.6}
+      .bf-tbl tr.none td{height:72px;text-align:center;color:var(--muted);white-space:normal}
+      #sb-gift .srch-radio label.dis,#sb-td .srch-radio label.dis,#sb-plan .srch-radio label.dis{color:#A3A9B5;cursor:not-allowed}
+      #ctnSecs .ctn-h{margin:0 0 12px}
+      #ctnSecs .ctn-h span{margin-left:6px;font-size:12px;font-weight:400;color:var(--muted)}
+      #ctnSecs .ctn-h b{color:var(--accent);font-weight:700}
+      #ctnSecs .o5det .cd-hd{margin:0 0 4px}
+      #ctnSecs .o5det .cd-hd b{font-size:16px;font-weight:700;color:#1A1A1A}
+      #ctnSecs .o5det .cd-no{display:none}
+      #ctnSecs .o5det .bh{margin:16px 0 12px}
+      #ctnSecs .o5det .ftbl{border-top:1px solid #E5E7F0}
+      #ctnSecs .o5det .ft-row{display:grid;grid-template-columns:110px minmax(0,1fr);border-bottom:1px solid #E5E7F0}
+      #ctnSecs .o5det .ft-l{padding:12px 14px;background:#F7F8FB;border-right:1px solid #E5E7F0;font-size:13px;color:#20293B}
+      #ctnSecs .o5det .ft-v{padding:12px 16px;font-size:13px;color:#20293B;overflow-wrap:anywhere}
+      #ctnSecs .o5det .cd-note{margin:14px 0 0;font-size:12px;color:var(--muted)}
       .op-box{padding:24px 28px;border:1px solid var(--line);border-radius:12px;background:#fff}
       .op-bh{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#1A1A1A}
       .op-bh>b{font-size:14px;font-weight:700}
@@ -1180,7 +1238,11 @@
       .op-ul{margin:12px 0 0;padding-left:30px;font-size:12px;color:#454F59}
       .op-ul li::marker{color:var(--muted)}
       #sb-order .cn-foot .btn.primary{min-width:44px}
-    </style>
+          /* 12-04 하단 바 : 스크롤을 따라다니지 않고 페이지 맨 아래에 둔다. 연결 상품 · 바텀시트는 뺐다(저장 · 취소만 오른쪽) */
+      #v-edit .dock{position:static;box-shadow:none;border-top-left-radius:0;border-top-right-radius:0}   /* 12-04: 버튼 위 라인은 둥글리지 않은 일반 선 */
+      #v-edit .dock-toggle,#v-edit .dock-sheet,#dockDim{display:none !important}
+      #v-edit .dock-bar{justify-content:flex-end;cursor:default}
+</style>
   </head>
   <body>
 <div class="app">
@@ -1221,7 +1283,18 @@
       </div>
       <div class="step" id="sec-conn">
         <header><b>연결 상품</b><span class="st"><span class="chip" id="st-conn"></span></span><span class="req">필수</span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
-        <div class="body" id="sb-conn"></div>
+        <div class="body">
+        <div id="sb-conn"></div>
+        <!-- 12-04 주문 프로세스 : 연결 상품 하위 영역. 가입 유무 Y일 때만 주문 프로세스 행이 보인다 (src/display-create-v31.ts rOrder) -->
+        <div class="sub-od" id="sb-connOd">
+          <div class="bh">주문 프로세스<span id="odCnt"></span></div>
+          <div class="ftbl">
+            <div class="ft-row" id="odJoinRow"><div class="ft-l">가입 유무</div><div class="ft-v" id="odJoin"></div></div>
+          </div>
+          <!-- 12-04 연결한 주문 프로세스 : 연결한 상품과 같은 표(열) + 오른쪽 아래 [주문 프로세스 추가]. 가입 유무 Y일 때만 -->
+          <div id="odProcRow"><div id="sb-order"></div></div>
+        </div>
+        </div>
       </div>
       <div class="step" id="sec-method">
         <header><b>고객 선택 방식</b><span class="st"><span class="chip" id="st-method"></span></span><span class="req">필수</span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
@@ -1232,17 +1305,17 @@
         <header><b>전시 채널</b><span class="st"><span class="chip" id="st-ch"></span></span><span class="req">필수</span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
         <div class="body" id="sb-ch"></div>
       </div>
-      <!-- v0.3.2 채널별 노출 제어: 노출 채널 섹션 바로 아래. 통합 APP · WEB을 고를 때만 보인다 -->
-      <div class="step" id="sec-chset">
-        <header><b>통합 APP · 통합 WEB 전용 노출</b><span class="st"><span class="chip" id="st-chset"></span></span><span class="req">필수</span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
-        <div class="body" id="sb-chset"><div id="chsetBox"></div></div>
-      </div>
       <!-- 기본 정보 · 상세 설명: 콘텐츠 정보와 같은 목록 + 상세 구성. 처음에는 기본 정보 -->
       <div class="step" id="sec-info">
         <header><b>전시 정보</b><span class="st"><span class="chip" id="st-info"></span></span><span class="req">필수</span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
         <div class="body" id="sb-info"><div class="itabs" id="infoList" role="tablist" aria-label="전시 정보"></div><div id="sb-basic"></div><div id="sb-desc" hidden></div><div id="sb-search" hidden></div><div id="sb-cvm" hidden></div><div class="cn-foot" id="infoFoot"></div></div>
         <input type="file" id="descFile" accept="image/*" multiple hidden>
         <input type="file" id="ogFile" accept=".jpg,.jpeg,.png,.gif,.bmp,image/jpeg,image/png,image/gif,image/bmp" hidden>
+      </div>
+      <!-- v0.3.2 채널별 노출 제어(12-04 '노출 설정'): 전시 정보 아래. 통합 APP · WEB을 고를 때만 보인다 -->
+      <div class="step" id="sec-chset">
+        <header><b>노출 설정</b><span class="st"><span class="chip" id="st-chset"></span></span><span class="req">필수</span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
+        <div class="body" id="sb-chset"><div id="chsetBox"></div></div>
       </div>
       <div class="step" id="sec-extra">
         <header><b>콘텐츠 정보</b><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
@@ -1258,26 +1331,32 @@
         <header><b>전문가 리뷰</b><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
         <div class="body" id="sb-expert"></div>
       </div>
-      <!-- v0.3 연관 및 유사 상품: 머리줄 스위치 대신 표 첫 줄 사용 여부(N/Y, 기본 N) · 수급(CVM 데이터 연동 기본 · 운영자 설정) · 타이틀 · 소타이틀 + 노출 결과 -->
-      <div class="step" id="sec-rel">
-        <header><b>연관 및 유사상품</b><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
-        <div class="body" id="sb-rel"><div id="sb-sim"></div><div id="relList"></div></div>
+      <!-- 12-04 요금제 : 연결 상품이 단말기뿐일 때만. T기프트 · 사은품과 같은 구성 (src/display-create-v31.ts rPlan) -->
+      <div class="step" id="sec-plan" hidden>
+        <header><b>요금제</b><span class="cond">단말기만 연결 시</span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
+        <div class="body" id="sb-plan"></div>
       </div>
       <!-- v0.3.2 T기프트 · 티다팩 재적용: 단말기 연결 시 T기프트, 요금제 연결 시 티다팩. 목록은 EPC에서 조회한다(CVM 아님) -->
       <div class="step" id="sec-gift">
-        <header><b>T기프트</b><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
+        <header><b>T기프트 · 사은품</b><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
         <div class="body" id="sb-gift"></div>
       </div>
       <div class="step" id="sec-td">
         <header><b>티다팩</b><span class="cond">요금제 연결 시</span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
         <div class="body" id="sb-td"></div>
       </div>
+      <!-- v0.3 연관 및 유사 상품: 머리줄 스위치 대신 표 첫 줄 사용 여부(N/Y, 기본 N) · 수급(CVM 데이터 연동 기본 · 운영자 설정) · 타이틀 · 소타이틀 + 노출 결과 -->
+      <div class="step" id="sec-rel">
+        <header><b>연관 및 유사상품</b><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
+        <div class="body" id="sb-rel"><div id="sb-sim"></div><div id="relList"></div></div>
+      </div>
       <div class="step" id="sec-order">
         <header><b>주문 프로세스 연동</b><span class="req" id="odReq" hidden>필수</span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
-        <div class="body" id="sb-order"></div>
+        <!-- 12-04 주문 프로세스 연동은 연결 상품 하위(#sb-connOd)로 옮겼다. 상태 계산이 이 섹션 이름을 쓰므로 빈 섹션만 남기고 숨긴다 -->
+        <div class="body"></div>
       </div>
       <!-- v0.3.1: 컨테이너 · 코너 설정은 뺐다(주문 프로세스 관리에서 확인). 미리보기 코드가 참조하므로 빈 자리만 둔다 -->
-      <section id="ctnSecs" hidden></section>
+      <section class="o5card" id="ctnSecs" aria-label="주문 프로세스 컨테이너" hidden></section>
     </div>
   </div>
   <!-- 하단 고정 1라인: 검사 요약·연결 상품 수 + 저장 버튼. 라인을 누르면 바텀시트로 섹션별 검사(O/X) 상세가 펼쳐진다 -->

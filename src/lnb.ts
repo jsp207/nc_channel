@@ -30,7 +30,8 @@ const ICONS = {
 export const MENU = [
   { items: [{ label: '구조도', icon: 'map', href: 'bo-intro-v05.html' }] },
   { label: '상품관리', items: [
-    { label: 'EPC 상품조회', icon: 'search', href: 'epc-v02.html' },
+    // 12-04 v0.4: EPC 상품조회 → EPC 상품 관리로 메뉴명 변경. 목록 · 상세 한 파일(epc-v04.html, 상세는 ?epc=EPC 상품ID)
+    { label: 'EPC 상품 관리', icon: 'search', href: 'epc-v04.html' },
     // 상품 전시 일괄 관리는 상품 전시 목록(display-list2.html)에 합쳤다
     // 상품 전시 관리 v0.4(product-v040.html): 목록 · 등록을 한 파일에서 관리한다. 파라미터 없이 열면 목록
     { label: '상품 전시 관리', icon: 'display', href: 'product-v040.html' },

@@ -23,6 +23,7 @@ document.getElementById('cpBody').innerHTML = CASE_GROUPS.map(g => `
       <article class="cp-case" id="${caseId(g, ci)}">
         <h3><span class="cp-no">${caseId(g, ci)}</span><span>${esc(c.q)}</span>${c.status ? `<span class="cp-open">${c.status}</span>` : ''}</h3>
         <dl>
-          <dt>정책</dt><dd>${esc(c.a)}</dd>        </dl>
+          <dt>정책</dt><dd>${esc(c.a)}</dd>
+        </dl>
       </article>`).join('') : '<p class="cp-none">등록된 케이스가 없습니다</p>'}
   </section>`).join('');
