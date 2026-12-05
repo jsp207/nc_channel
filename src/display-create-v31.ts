@@ -1364,11 +1364,11 @@ function relCvm(){
 // 12-02: 노출 상품 목록에서 적합도 열, 상품명 아래 EPC ID · LV3 줄, CVM 수급 안내 문구를 뺐다
 const relRowCvm=(p,i)=>`<tr class="rl-r"><td class="c"><span class="rl-no">${i+1}</span></td><td><span class="rimg">${relImg(p)}</span></td><td><b>${esc(p.name)}</b></td><td class="rl-pr">${priceTxt(p)}</td><td class="rl-op" title="${esc(relOpt(p))}">${esc(relOpt(p))}</td></tr>`;
 // v0.4(12-02 SB): 연관 및 유사 상품 기본 화면
-// - 사용 여부 N(새 전시 기본): 수급은 비활성, 빈 상자 '연관 및 유사 상품을 선택하세요', [CVM 상품 불러오기] · [상품 설정]은 비활성
+// - 사용 여부 N(새 전시 기본): 수급은 비활성, 빈 상자 '연관 및 유사 상품을 선택하세요', [CVM 상품 설정] · [상품 설정]은 비활성
 // - 사용 여부 Y: 연결 상품을 기준으로 상품을 자동으로 불러와 목록으로 보여 준다
 //   연결 상품이 없으면 '연결 상품을 선택하세요' 안내만 보이고 목록은 없다(버튼도 비활성)
 // - [상품 설정]: 팝업에서 노출할 상품을 고른다(지금 목록이 체크된 채로 열림). 고르면 수급이 운영자 설정이 된다
-// - [CVM 상품 불러오기]: CVM 추천 상품으로 목록을 다시 채운다. 수급이 CVM 연동이 된다
+// - [CVM 상품 설정]: CVM 추천 상품으로 목록을 다시 채운다. 수급이 CVM 연동이 된다
 function rRel(){
  const box=$('#relList'); if(!box) return;
  if(E.kind==='ps'||!E.related){ box.innerHTML=''; return; }   // 12-04: 사용 여부 N이면 목록 · 버튼을 숨긴다
@@ -1378,19 +1378,19 @@ function rRel(){
  if(on&&hasConn&&!manual){ r.cvm=relCvm(); if(!r.cvmAt) r.cvmAt=nowStamp(); }
  const ids=on&&hasConn?relIds():[], dis=!on||!hasConn;
  const empty=t=>`<div class="rl-empty">${t}</div>`;
- const table=!ids.length?'':manual
-  ?`<div class="cl gtbl rl-tbl"><table><thead><tr><th class="c">순서</th><th>이미지</th><th>상품명</th><th>가격</th><th>옵션 사항</th><th class="c">연결 해제</th></tr></thead><tbody>${ids.map((id,i)=>relRow(poBy(id),i,true)).join('')}</tbody></table></div>`
-  :`<div class="cl gtbl rl-tbl"><table><thead><tr><th class="c">순서</th><th>이미지</th><th>상품명</th><th>가격</th><th>옵션 사항</th></tr></thead><tbody>${ids.map((id,i)=>relRowCvm(poBy(id),i)).join('')}</tbody></table></div>`;
- const head=ids.length?`<div class="sec-h rl-head"><b>노출 상품</b><span class="chip acc">${ids.length}건</span>${manual?'<span class="rl-src">운영자 설정 · 끌어서 순서를 바꿀 수 있어요</span>':''}</div>`:'';
+ // 12-05 T기프트 · 사은품과 같은 스타일 : 노출 결과 N건 → 표(순서 · 이미지 · 상품명 · 가격) → 오른쪽 버튼. 옵션 사항 · 연결 해제 컬럼은 뺐다(빼기는 [상품 설정] 팝업에서 체크 해제)
+ //  컬럼 폭은 T기프트 표와 같다 : 상품명 = 사은품명 + 조건(colspan 2), 가격 = 기간
+ const relTr=(p,i)=>`<tr class="rl-r" ${manual?`data-rk="${p.id}"`:''}><td class="c">${manual?gripBtn(i,esc(p.name)):`<span class="rl-no">${i+1}</span>`}</td><td class="c"><span class="bf-img rl-img">${relImg(p)}</span></td><td class="l" colspan="2"><b>${esc(p.name)}</b></td><td>${priceTxt(p)}</td></tr>`;
+ const table=!ids.length?'':`<div class="cl gtbl bf-tbl bf-fix rl-tbl2"><table>${BF_COLS(true)}<thead><tr><th class="c">순서</th><th class="c">이미지</th><th class="l" colspan="2">상품명</th><th>가격</th></tr></thead><tbody>${ids.map((id,i)=>relTr(poBy(id),i)).join('')}</tbody></table></div>`;
+ const head=ids.length?`<div class="bf-h"><b>노출 결과</b><span><em>${ids.length}</em>건</span></div>`:'';
  box.innerHTML=`${head}${!on?empty('연관 및 유사 상품을 선택하세요'):!hasConn?empty('연결 상품을 선택하세요'):ids.length?table:empty('연관 및 유사 상품을 선택하세요')}
- <div class="rl-btns">${on&&manual?'':`<button type="button" class="btn" id="rlCvm" ${dis?'disabled':''}>CVM 상품 불러오기</button>`}${on&&!manual?'':`<button type="button" class="btn primary" id="rlSet" ${dis?'disabled':''}>상품 설정</button>`}</div>`;
- // 12-04: 사용 Y일 때 수급이 CVM 연동이면 [상품 설정]을, 운영자 설정이면 [CVM 상품 불러오기]를 뺀다(N이면 둘 다 비활성으로 둔다)
+ <div class="cn-foot">${on&&manual?'':`<button type="button" class="btn" id="rlCvm" ${dis?'disabled':''}>CVM 상품 설정</button>`}${on&&!manual?'':`<button type="button" class="btn" id="rlSet" ${dis?'disabled':''}>상품 설정</button>`}</div>`;
+ // 12-04: 사용 Y일 때 수급이 CVM 연동이면 [상품 설정]을, 운영자 설정이면 [CVM 상품 설정]를 뺀다(N이면 둘 다 비활성으로 둔다)
  if(dis) return;
  const after=()=>{ rRel(); refresh(); };
  if($('#rlCvm')) $('#rlCvm').addEventListener('click',()=>{ r.mode='auto'; E.sim.mode='def'; r.cvm=relCvm(); r.cvmAt=nowStamp(); rSim(); after(); toast(`CVM 추천 상품 ${r.cvm.length}개를 불러왔어요`); });
  if($('#rlSet')) $('#rlSet').addEventListener('click',openRelModal);
  if(!manual) return;
- $$('#relList [data-rx]').forEach(b=>b.addEventListener('click',()=>{ r.items=r.items.filter(x=>x!==b.dataset.rx); after(); toast(`${poBy(b.dataset.rx).name} 연결을 해제했어요`); }));
  r.items=ids; dndList('#relList','rk',r.items,after,null,'tr.rl-r',y=>y);
 }
 // [상품 설정] 팝업: 검색 + 표 체크. 지금 노출 중인 상품은 체크된 채로 열리고, 체크를 풀면 목록에서 빠진다(최대 REL_MAX개)
@@ -1454,57 +1454,71 @@ const BF_IMG='<span class="bf-img" aria-hidden="true"><svg viewBox="0 0 24 24"><
 const bfQty=g=>g.total==null?'제한 없음':`${g.left.toLocaleString()}/${g.total.toLocaleString()}개`;
 const bfPeriod=g=>g.from?`${dot(g.from)}~${dot(g.to)}`:'-';
 const bfCond=g=>{ const c=[]; if(g.cond&&g.cond.model) c.push(g.cond.model); if(g.cond&&g.cond.pos) c.push(g.cond.pos.map(id=>(poBy(id)||{name:id}).name).join(', ')); if(g.cond&&g.cond.join) c.push(g.cond.join.join('·')+' 가입'); return c.join(' · ')||'-'; };
+// 12-05 요금제 · T기프트 컬럼 폭 : 순서 64 · 연결 해제 112는 같게, 요금제명(240) = 이미지(56) + 사은품명(184), 혜택 = 조건 + 기간(조건 · 기간은 같은 폭)
+const BF_COLS=gift=>gift?'<colgroup><col style="width:64px"><col style="width:56px"><col style="width:184px"><col><col></colgroup>':'<colgroup><col style="width:64px"><col style="width:240px"><col></colgroup>';
 function benefitBox(k){
  const G=k==='gift', box=$(G?'#sb-gift':'#sb-td'); if(!box) return;
  if(G?!hasDev(E):!hasPlan(E)){ box.innerHTML=''; return; }
+ if(G&&E.giftSrc!=='own') E.giftSrc='epc';
+ const gOwn=G&&E.giftSrc==='own', gBtn=gOwn?'상품 설정':'EPC 상품 설정';
  const onKey=G?'giftOn':'tdOn', on=E[onKey]!==false, list=G?E.gifts:E.tds, nm=G?'T기프트 · 사은품':'티다팩', meta=id=>G?GM(id):TDM(id);
  const rows=list.map((x,i)=>{ const g=meta(x.id), st=benefitState(g), tg=stTag(st,!G), name=G?g.n:g.brand;
   // 12-04 티다팩 : 순서 · 이미지 · 상품명 · 혜택 · 조건 · 기간 · 연결 해제(수량 · 상품명 배지 없음)
-  return `<tr class="${G?'gf-r':'td-r'} ${st.auto?'dim':''}" data-${G?'gk':'tk'}="${x.id}"><td class="c">${gripBtn(i,esc(name))}</td><td>${BF_IMG}</td><td class="l"><b>${esc(name)}</b>${G&&tg?` ${tg}`:''}</td><td>${esc(G?g.mode:g.benefit)}</td><td>${esc(bfCond(g))}</td>${G?`<td>${bfQty(g)}</td>`:''}<td>${bfPeriod(g)}</td><td class="c"><button type="button" class="btn sm" data-${G?'gx':'tx'}="${x.id}">연결 해제</button></td></tr>`; }).join('');
- box.innerHTML=`<div class="ftbl">${seoRow('사용 여부',null,yn(G?'gUse':'tUse',`${nm} 사용 여부`,on))}${on?seoRow('수급',null,`<span class="srch-radio" role="radiogroup" aria-label="수급"><label><input type="radio" name="${k}Src" checked>EPC 연동</label><label class="dis"><input type="radio" name="${k}Src" disabled>운영자 설정[TBD]</label></span>`):''}</div>
+  // 12-05 T기프트 : 순서 · 이미지 · 사은품명 · 조건 · 기간(혜택 · 수량 · 배지 · 연결 해제 없음. 빼기는 [EPC 상품 설정] · [상품 설정] 팝업에서 체크 해제)
+  if(G) return `<tr class="gf-r ${st.auto?'dim':''}" data-gk="${x.id}"><td class="c">${gripBtn(i,esc(name))}</td><td class="c">${BF_IMG}</td><td class="l"><b>${esc(name)}</b></td><td>${esc(bfCond(g))}</td><td>${bfPeriod(g)}</td></tr>`;
+  return `<tr class="td-r ${st.auto?'dim':''}" data-tk="${x.id}"><td class="c">${gripBtn(i,esc(name))}</td><td class="c">${BF_IMG}</td><td class="l"><b>${esc(name)}</b></td><td>${esc(g.benefit)}</td><td>${esc(bfCond(g))}</td><td>${bfPeriod(g)}</td><td class="c"><button type="button" class="btn sm" data-${G?'gx':'tx'}="${x.id}">연결 해제</button></td></tr>`; }).join('');
+ box.innerHTML=`<div class="ftbl">${seoRow('사용 여부',null,yn(G?'gUse':'tUse',`${nm} 사용 여부`,on))}${on?seoRow('수급',null,G?`<span class="srch-radio" role="radiogroup" aria-label="수급"><label><input type="radio" name="giftSrc" value="epc" ${gOwn?'':'checked'}>EPC 설정</label><label><input type="radio" name="giftSrc" value="own" ${gOwn?'checked':''}>운영자 설정</label></span>`:`<span class="srch-radio" role="radiogroup" aria-label="수급"><label><input type="radio" name="${k}Src" checked>EPC 연동</label><label class="dis"><input type="radio" name="${k}Src" disabled>운영자 설정[TBD]</label></span>`):''}</div>
  ${on?`<div class="bf-h"><b>노출 결과</b><span><em>${list.length}</em>건</span></div>
- <div class="cl gtbl bf-tbl"><table><thead><tr><th class="c">순서</th><th>이미지</th><th class="l">${G?nm+'명':'상품명'}</th><th>혜택</th><th>조건</th>${G?'<th>수량</th>':''}<th>기간</th><th class="c">연결 해제</th></tr></thead>
- <tbody>${rows||`<tr class="none"><td colspan="${G?8:7}">연결한 ${G?'단말기':'요금제'}에 해당하는 ${nm}가 없어요. 상품 설정으로 붙일 수 있어요</td></tr>`}</tbody></table></div>
- <div class="cn-foot"><button type="button" class="btn" data-bf="epc">EPC 상품 불러오기</button><button type="button" class="btn" data-bf="set">상품 설정</button></div>`:''}`;
+ ${G?`<div class="cl gtbl bf-tbl bf-fix"><table>${BF_COLS(true)}<thead><tr><th class="c">순서</th><th class="c">이미지</th><th class="l">사은품명</th><th>조건</th><th>기간</th></tr></thead>
+ <tbody>${rows||`<tr class="none"><td colspan="5">연결한 단말기에 해당하는 ${nm}가 없어요. ${gBtn}으로 붙일 수 있어요</td></tr>`}</tbody></table></div>
+ <div class="cn-foot"><button type="button" class="btn" data-bf="set">${gBtn}</button></div>`:`<div class="cl gtbl bf-tbl"><table><thead><tr><th class="c">순서</th><th class="c">이미지</th><th class="l">상품명</th><th>혜택</th><th>조건</th><th>기간</th><th class="c">연결 해제</th></tr></thead>
+ <tbody>${rows||`<tr class="none"><td colspan="7">연결한 요금제에 해당하는 ${nm}가 없어요. 상품 설정으로 붙일 수 있어요</td></tr>`}</tbody></table></div>
+ <div class="cn-foot"><button type="button" class="btn" data-bf="epc">EPC 상품 불러오기</button><button type="button" class="btn" data-bf="set">상품 설정</button></div>`}`:''}`;
  $$(`${G?'#sb-gift':'#sb-td'} input[name=${G?'gUse':'tUse'}]`).forEach(x=>x.addEventListener('change',()=>{ E[onKey]=x.value==='Y'; benefitBox(k); rBasic(); refresh(); toast(E[onKey]?`${nm}를 노출해요`:`${nm}를 숨겼어요`); }));
  if(!on) return;
+ if(G) $$('#sb-gift input[name=giftSrc]').forEach(x=>x.addEventListener('change',()=>{ E.giftSrc=x.value; benefitBox(k); refresh(); }));
  const after=()=>{ benefitBox(k); rBasic(); refresh(); };
  dndList(G?'#sb-gift':'#sb-td',G?'gk':'tk',list,after,null,G?'tr.gf-r':'tr.td-r');
  // 조건 매칭 항목을 해제하면 Cut에 남겨 연결 상품이 바뀌어도 다시 올라오지 않게 한다
  $$(`${G?'#sb-gift':'#sb-td'} [data-${G?'gx':'tx'}]`).forEach(b=>b.addEventListener('click',()=>{ const id=b.dataset[G?'gx':'tx'], [x]=list.splice(list.findIndex(y=>y.id===id),1); if(x.src==='auto') (E[G?'giftCut':'tdCut']=E[G?'giftCut':'tdCut']||[]).push(x.id); after(); toast(`${G?meta(x.id).n:meta(x.id).brand} 연결을 해제했어요`); }));
  // [EPC 상품 불러오기] : 해제했던 조건 매칭 항목까지 EPC 기준으로 다시 불러온다. [상품 설정] : EPC 조회 팝업에서 이 전시 전용 항목을 붙인다
- box.querySelector('[data-bf=epc]').addEventListener('click',()=>{ E[G?'giftCut':'tdCut']=[]; syncBenefitsV(E); after(); toast(`EPC에서 ${nm} ${(G?E.gifts:E.tds).length}건을 불러왔어요`); });
+ const epcB=box.querySelector('[data-bf=epc]'); if(epcB) epcB.addEventListener('click',()=>{ E[G?'giftCut':'tdCut']=[]; syncBenefitsV(E); after(); toast(`EPC에서 ${nm} ${(G?E.gifts:E.tds).length}건을 불러왔어요`); });
  box.querySelector('[data-bf=set]').addEventListener('click',()=>G?openBenefitModal(k):openTdPick());
 }
 // 12-04 요금제 : 연결 상품이 단말기(기기서비스)뿐일 때만 나온다. 레이아웃 · 스타일은 T기프트 · 사은품과 같다
-//  주문 단계의 요금제 선택에서 고객에게 보여 줄 요금제 목록. 사용 여부 → 수급(EPC 연동 · 운영자 설정[TBD]) → 노출 결과 → 표 → [EPC 상품 불러오기] [상품 설정]
+//  주문 단계의 요금제 선택에서 고객에게 보여 줄 요금제 목록. 사용 여부 → 수급(EPC 설정 · 운영자 설정) → 노출 결과(순서 · 요금제명 · 혜택 · 연결 해제) → [EPC 상품 설정] 또는 [상품 설정]
 //  전제(확인 필요) : EPC 연동 목록 = 판매 중(운영)인 이동전화 요금제형 상품을 월정액 높은 순으로 6개(단말기 · 요금제 호환 기준은 EPC 정의 전). 미리보기 요금제 코너와는 아직 연결하지 않음
 const planPool=()=>PO.filter(p=>p.lv3==='이동전화 요금제형');
 const planAuto=()=>planPool().filter(p=>p.st==='운영').sort((a,b)=>b.base-a.base).slice(0,6).map(p=>({id:p.id,src:'auto'}));
 const devOnly=d=>d.kind==='po'&&d.conn.length>0&&connPOs(d).every(p=>p.type==='기기서비스');
+// 12-05 혜택 축약 : EPC 설명 문장에서 혜택 부분만 남긴다(예: '데이터 무제한에 넷플릭스를 기본으로 주고, …' → '데이터 무제한 + 넷플릭스')
+const planBnf=p=>{ const t=String(p.desc||'').trim(); if(!t) return '-'; let m=t.match(/^(.+?)에 (.+?)[을를] 기본으로 주고/); if(m) return `${m[1]} + ${m[2]}`; m=t.match(/^(.+?)에 (.+?) 하나를 고르/); if(m) return `${m[1]} + ${m[2]} 1개 선택`; return t.split(/\.\s/)[0].replace(/\s*\([^)]*\)/g,'').replace(/[을를] 쓰는.*$/,'').trim()||'-'; };
+// 12-05 수급 : EPC 설정(기본) · 운영자 설정. 버튼은 수급별로 한 개(EPC 설정 → [EPC 상품 설정], 운영자 설정 → [상품 설정])
+//  12-05 연결 해제 컬럼은 뺐다. 노출 목록에서 빼려면 [EPC 상품 설정] · [상품 설정] 팝업에서 체크를 푼다
+//  전제(확인 필요) : 두 버튼 모두 이동전화 요금제형 상품 조회 팝업을 연다. 수급을 바꿔도 지금 노출 목록은 그대로 둔다
 function rPlan(){
  const step=$('#sec-plan'), box=$('#sb-plan'); if(!step||!box) return;
  const show=devOnly(E); step.hidden=!show; if(!show){ box.innerHTML=''; return; }
  if(!Array.isArray(E.plans)) E.plans=planAuto();
- const on=E.planOn!==false, list=E.plans;
- const rows=list.map((x,i)=>{ const p=poBy(x.id); if(!p) return ''; return `<tr class="pl-r" data-pk="${x.id}"><td class="c">${gripBtn(i,esc(p.name))}</td><td>${BF_IMG}</td><td class="l"><b>${esc(p.name)}</b></td><td>${esc(p.desc||'-')}</td><td>월 ${p.base.toLocaleString()}원</td><td>${esc(p.sale||'-')}</td><td class="c"><button type="button" class="btn sm" data-px="${x.id}">연결 해제</button></td></tr>`; }).join('');
- box.innerHTML=`<div class="ftbl">${seoRow('사용 여부',null,yn('pUse','요금제 사용 여부',on))}${on?seoRow('수급',null,`<span class="srch-radio" role="radiogroup" aria-label="수급"><label><input type="radio" name="planSrc" checked>EPC 연동</label><label class="dis"><input type="radio" name="planSrc" disabled>운영자 설정[TBD]</label></span>`):''}</div>
+ if(E.planSrc!=='own') E.planSrc='epc';
+ const on=E.planOn!==false, list=E.plans, own=E.planSrc==='own';
+ const rows=list.map((x,i)=>{ const p=poBy(x.id); if(!p) return ''; return `<tr class="pl-r" data-pk="${x.id}"><td class="c">${gripBtn(i,esc(p.name))}</td><td class="l"><b>${esc(p.name)}</b></td><td>${esc(planBnf(p))}</td></tr>`; }).join('');
+ box.innerHTML=`<div class="ftbl">${seoRow('사용 여부',null,yn('pUse','요금제 사용 여부',on))}${on?seoRow('수급',null,`<span class="srch-radio" role="radiogroup" aria-label="수급"><label><input type="radio" name="planSrc" value="epc" ${own?'':'checked'}>EPC 설정</label><label><input type="radio" name="planSrc" value="own" ${own?'checked':''}>운영자 설정</label></span>`):''}</div>
  ${on?`<div class="bf-h"><b>노출 결과</b><span><em>${list.length}</em>건</span></div>
- <div class="cl gtbl bf-tbl"><table><thead><tr><th class="c">순서</th><th>이미지</th><th class="l">요금제명</th><th>혜택</th><th>월정액</th><th>판매 상태</th><th class="c">연결 해제</th></tr></thead>
- <tbody>${rows||'<tr class="none"><td colspan="7">노출할 요금제가 없어요. EPC 상품 불러오기나 상품 설정으로 추가하세요</td></tr>'}</tbody></table></div>
- <div class="cn-foot"><button type="button" class="btn" data-pf="epc">EPC 상품 불러오기</button><button type="button" class="btn" data-pf="set">상품 설정</button></div>`:''}`;
+ <div class="cl gtbl bf-tbl bf-fix pl-tbl"><table>${BF_COLS(false)}<thead><tr><th class="c">순서</th><th class="l">요금제명</th><th>혜택</th></tr></thead>
+ <tbody>${rows||`<tr class="none"><td colspan="3">노출할 요금제가 없어요. ${own?'상품 설정':'EPC 상품 설정'}으로 추가하세요</td></tr>`}</tbody></table></div>
+ <div class="cn-foot"><button type="button" class="btn" data-pf="set">${own?'상품 설정':'EPC 상품 설정'}</button></div>`:''}`;
  $$('#sb-plan input[name=pUse]').forEach(x=>x.addEventListener('change',()=>{ E.planOn=x.value==='Y'; rPlan(); refresh(); toast(E.planOn?'요금제를 노출해요':'요금제를 숨겼어요'); }));
  if(!on) return;
+ $$('#sb-plan input[name=planSrc]').forEach(x=>x.addEventListener('change',()=>{ E.planSrc=x.value; rPlan(); refresh(); }));
  const after=()=>{ rPlan(); refresh(); };
  dndList('#sb-plan','pk',list,after,null,'tr.pl-r');
- $$('#sb-plan [data-px]').forEach(b=>b.addEventListener('click',()=>{ const [x]=list.splice(list.findIndex(y=>y.id===b.dataset.px),1); after(); toast(`${poBy(x.id).name} 연결을 해제했어요`); }));
- box.querySelector('[data-pf=epc]').addEventListener('click',()=>{ E.plans=planAuto(); after(); toast(`EPC에서 요금제 ${E.plans.length}건을 불러왔어요`); });
  box.querySelector('[data-pf=set]').addEventListener('click',openPlanPick);
 }
 // [상품 설정] : 이동전화 요금제형 상품을 골라 노출 목록을 정한다(지금 목록이 체크된 채로 열림, 고른 순서 유지)
 function openPlanPick(){
  const pick=new Set(E.plans.map(x=>x.id));
- modal('상품 설정','요금제',900);
+ modal(E.planSrc==='own'?'상품 설정':'EPC 상품 설정','요금제',900);
  $('#mBody').innerHTML=`<div class="cl" style="max-height:460px"><table><thead><tr><th class="c"></th><th>요금제명</th><th>월정액</th><th>판매 상태</th></tr></thead><tbody>${planPool().map(p=>`<tr><td class="c"><input type="checkbox" data-pp="${p.id}" ${pick.has(p.id)?'checked':''} aria-label="${esc(p.name)}"></td><td><b>${esc(p.name)}</b><br><small class="faint">${p.epc} · ${esc(p.desc||'')}</small></td><td>월 ${p.base.toLocaleString()}원</td><td>${esc(p.sale||'-')}</td></tr>`).join('')}</tbody></table></div>`;
  const ft=()=>{ $('#mFoot').innerHTML=foot(`선택 ${pick.size}개`,pick.size,'적용'); $('#mc').addEventListener('click',closeModal);
   $('#mo').addEventListener('click',()=>{ const cur=E.plans.map(x=>x.id); E.plans=[...cur.filter(id=>pick.has(id)).map(id=>E.plans.find(x=>x.id===id)),...[...pick].filter(id=>!cur.includes(id)).map(id=>({id,src:'own'}))]; closeModal(); rPlan(); refresh(); toast(`요금제 ${E.plans.length}개를 노출해요`); }); };
@@ -1541,21 +1555,25 @@ function openTdPick(){
  draw(); $('#tpq').focus();
 }
 function openBenefitModal(kind){
- const G=kind==='gift', pool=G?GIFT:TDP, list=G?E.gifts:E.tds, nm=G?'T기프트':'티다팩'; let q='', pick=new Set();
+ const G=kind==='gift', pool=G?GIFT:TDP, list=G?E.gifts:E.tds, nm=G?'T기프트':'티다팩'; let q='', pick=new Set(G?list.map(x=>x.id):[]);
+ const cur0=list.map(x=>x.id), diff=()=>[...pick].filter(id=>!cur0.includes(id)).length+cur0.filter(id=>!pick.has(id)).length;
  const draw=()=>{
   const L=pool.filter(x=>{ const n=G?x.n:x.brand; return !q||n.includes(q)||x.id.includes(q.toUpperCase()); });
-  $('#mBody').innerHTML=`<input type="text" class="mq" id="bq" value="${esc(q)}" placeholder="${G?'T기프트명 · 코드 검색':'제휴사 · 쿠폰 코드 검색'}" aria-label="검색" style="width:100%"><div class="cl" style="margin-top:10px;max-height:420px"><table><thead><tr><th class="c"></th><th>${G?'T기프트':'쿠폰'}</th><th>구분</th><th>${G?'지급 방식':'대상'}</th><th>기간</th><th>${G?'남은 수량':'발급 한도'}</th></tr></thead><tbody>${L.map(x=>{ const has=list.some(y=>y.id===x.id), st=benefitState(x), dis=has||st.auto;
-   return `<tr><td class="c"><input type="checkbox" data-bp="${x.id}" ${has||pick.has(x.id)?'checked':''} ${dis?'disabled':''} aria-label="${esc(G?x.n:x.brand)}"></td><td>${G?`${x.ic} ${esc(x.n)}`:`<b>${esc(x.brand)}</b> · ${esc(x.benefit)}`}<br><small class="faint">${x.id}</small>${has?' <span class="chip">적용 중</span>':''}</td><td>${x.own?'<span class="gtag own">전시 전용</span>':'<span class="gtag auto">조건 매칭</span>'}</td><td>${G?x.mode:x.own?'기획전':(x.cond.pos||[]).map(id=>esc((poBy(id)||{name:id}).name)).join(', ')+' · 12개월'}</td><td>${dot(x.from).slice(5)} ~ ${dot(x.to).slice(2)}${st.auto?` <span class="gtag end">${st.t}</span>`:st.k==='wait'?' <span class="gtag wait">시작 전</span>':''}</td><td>${x.total==null?'없음':x.left.toLocaleString()+(G?'개':'명')}</td></tr>`; }).join('')}</tbody></table></div>
-  <p class="pill" style="margin:8px 0 0">EPC에 등록된 ${nm}만 고를 수 있어요. 조건 매칭 ${nm}는 대상 ${G?'단말기':'요금제'}를 연결하면 자동으로 들어와요</p>`;
-  $('#mFoot').innerHTML=foot(`선택 ${pick.size}개`,pick.size,`${pick.size}개 연결`);
+  $('#mBody').innerHTML=`<input type="text" class="mq" id="bq" value="${esc(q)}" placeholder="${G?'T기프트명 · 코드 검색':'제휴사 · 쿠폰 코드 검색'}" aria-label="검색" style="width:100%"><div class="cl" style="margin-top:10px;max-height:420px"><table><thead><tr><th class="c"></th><th>${G?'T기프트':'쿠폰'}</th><th>구분</th><th>${G?'지급 방식':'대상'}</th><th>기간</th><th>${G?'남은 수량':'발급 한도'}</th></tr></thead><tbody>${L.map(x=>{ const has=list.some(y=>y.id===x.id), st=benefitState(x), dis=G?(!has&&st.auto):(has||st.auto);
+   return `<tr><td class="c"><input type="checkbox" data-bp="${x.id}" ${(G?pick.has(x.id):has||pick.has(x.id))?'checked':''} ${dis?'disabled':''} aria-label="${esc(G?x.n:x.brand)}"></td><td>${G?`${x.ic} ${esc(x.n)}`:`<b>${esc(x.brand)}</b> · ${esc(x.benefit)}`}<br><small class="faint">${x.id}</small>${has?' <span class="chip">적용 중</span>':''}</td><td>${x.own?'<span class="gtag own">전시 전용</span>':'<span class="gtag auto">조건 매칭</span>'}</td><td>${G?x.mode:x.own?'기획전':(x.cond.pos||[]).map(id=>esc((poBy(id)||{name:id}).name)).join(', ')+' · 12개월'}</td><td>${dot(x.from).slice(5)} ~ ${dot(x.to).slice(2)}${st.auto?` <span class="gtag end">${st.t}</span>`:st.k==='wait'?' <span class="gtag wait">시작 전</span>':''}</td><td>${x.total==null?'없음':x.left.toLocaleString()+(G?'개':'명')}</td></tr>`; }).join('')}</tbody></table></div>
+  <p class="pill" style="margin:8px 0 0">${G?'체크를 풀면 노출 목록에서 빠져요. 조건 매칭 T기프트는 대상 단말기를 연결하면 자동으로 들어와요':`EPC에 등록된 ${nm}만 고를 수 있어요. 조건 매칭 ${nm}는 대상 요금제를 연결하면 자동으로 들어와요`}</p>`;
+  $('#mFoot').innerHTML=G?foot(`선택 ${pick.size}개`,diff(),'적용'):foot(`선택 ${pick.size}개`,pick.size,`${pick.size}개 연결`);
   keepQ('#bq',v=>q=v,draw);
   $$('#mBody [data-bp]').forEach(c=>c.addEventListener('change',()=>{ c.checked?pick.add(c.dataset.bp):pick.delete(c.dataset.bp); draw(); }));
   // 행 아무 곳이나 눌러도 선택된다 (고를 수 없는 행은 제외)
   $$('#mBody [data-bp]:not(:disabled)').forEach(c=>{ const tr=c.closest('tr'); tr.style.cursor='pointer'; tr.addEventListener('click',e=>{ if(e.target===c) return; c.checked=!c.checked; c.dispatchEvent(new Event('change')); }); });
   $('#mc').addEventListener('click',closeModal);
+  // T기프트 : 체크를 푼 항목은 빼고(조건 매칭 항목은 Cut에 남겨 다시 올라오지 않게), 새로 고른 항목은 뒤에 붙인다
+  if(G){ $('#mo').addEventListener('click',()=>{ for(let i=list.length-1;i>=0;i--){ const x=list[i]; if(!pick.has(x.id)){ list.splice(i,1); if(x.src==='auto') (E.giftCut=E.giftCut||[]).push(x.id); } }
+   pick.forEach(id=>{ if(!list.some(y=>y.id===id)){ list.push({id,src:'own',show:true}); E.giftCut=(E.giftCut||[]).filter(y=>y!==id); } }); closeModal(); rGift(); rBasic(); refresh(); toast(`T기프트 ${list.length}개를 노출해요`); }); return; }
   $('#mo').addEventListener('click',()=>{ pick.forEach(id=>{ list.push({id,src:'own',show:true}); const k=G?'giftCut':'tdCut'; E[k]=(E[k]||[]).filter(y=>y!==id); }); closeModal(); G?rGift():rTd(); rBasic(); refresh(); toast(`${nm} ${pick.size}개를 연결했어요`); });
  };
- modal(`${nm} 조회`,`EPC에 등록된 ${nm}를 조회해 이 전시에 붙여요`,900); draw();
+ modal(G?(E.giftSrc==='own'?'상품 설정':'EPC 상품 설정'):`${nm} 조회`,G?'T기프트 · 사은품':`EPC에 등록된 ${nm}를 조회해 이 전시에 붙여요`,900); draw();
 }
 
 // ---------- 7. 검색 노출 설정 (SEO) ----------
@@ -1657,7 +1675,7 @@ const optOff=(c,i)=>c.off.includes(i);
 //  v0.3.1 정책대로 상품에서는 문구 · 노출 목록을 바꾸지 않으므로 코너 상세는 조회 전용(코너 정보 표 + 노출 목록)이다. 스타일은 src/order5-container.css(#ctnSecs)
 const CARET='<svg class="car" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 const GRIP='<i class="grip" style="visibility:hidden" aria-hidden="true">⠿</i>';
-const pillOf=c=>`<span class="pill ${c.t==='상품 연동'?'p-green':'p-blue'}">${c.t==='상품 연동'?'연동':esc(c.t)}</span>`;
+const pillOf=c=>`<span class="pill ${c.t==='결제'?'p-pay':c.t==='상품 연동'||c.t==='상품'?'p-green':'p-blue'}">${c.t==='상품 연동'?'연동':esc(c.t)}</span>`;
 function rCtn(){
  const box=$('#ctnSecs'), plan=E.orderPlan;
  if(E.kind==='ps'||!E.orderOn||!isProcPlan(plan)){ box.innerHTML=''; box.hidden=true; return; }
@@ -2283,7 +2301,7 @@ function pvSlide(box,ghost,fwd){
 // 두 번째 컨테이너부터: 컨테이너 이동 막대 · 상단 바 · 코너 · 다음(마지막은 주문 완료)
 function stepScreenPv(){
  const pl=E.orderPlan, st=pl.stages[PVC], last=PVC===pl.stages.length-1;
- return `${ctnNavPv()}<div class="ph-top">${phIc('back')}<span>${phIc('share')}${phIc('menu')}</span></div>
+ return `${ctnNavPv()}<div class="ph-top"><button type="button" class="ph-back" data-pvback aria-label="이전 컨테이너로 돌아가기">${phIc('back')}</button><span>${phIc('share')}${phIc('menu')}</span></div>
  <div class="ph-scroll">${st.corners.map(c=>cornerPv(c)).join('<div class="ph-gap"></div>')||'<div class="ph-sec"><div class="pvempty sm">이 컨테이너에는 코너가 없어요</div></div>'}
  <div class="ph-buy"><div class="ph-buy-row"><button type="button" class="ph-cta" data-next>${last?'주문 완료':'다음'}</button></div></div></div>`;
 }
@@ -2375,6 +2393,8 @@ function renderPreview(){
  if(pvMulti()&&PVC>0){
   box.innerHTML=stepScreenPv(); pvScroller().scrollTop=st;
   box.querySelector('[data-next]').addEventListener('click',()=>{ if(PVC<E.orderPlan.stages.length-1) pvGo(PVC+1); else toast('주문 완료 (예시)'); });
+  // 12-05 뒤로 가기 : 이전 컨테이너 화면으로 돌아간다
+  box.querySelector('[data-pvback]').addEventListener('click',()=>pvGo(PVC-1));
   if(ghost) pvSlide(box,ghost,fwd);
   return;
  }

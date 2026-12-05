@@ -1645,6 +1645,9 @@ body.ul #scrList .ltbl td a:hover{color:var(--accent);text-decoration:underline}
 .phone{position:relative;overflow:hidden}
 .pv-ghost{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;background:#fff;pointer-events:none}
 .pv-ghost>.scroll{flex:1;min-height:0;overflow:hidden}
+.pp-back{display:inline-grid;place-items:center;width:21px;height:21px;padding:0;border:0;background:none;cursor:pointer}
+.pp-back:disabled{cursor:default;opacity:.35}
+.pp-back:not(:disabled):hover svg{stroke:#3617CE}
 .pp-top2{display:grid;grid-template-columns:21px minmax(0,1fr) 21px;gap:8px}
 .pp-top2 b{font-size:14px;font-weight:600;color:#1d2230;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 미리보기 제목 아래 컨테이너명 + 진행 표시 */
@@ -2044,6 +2047,7 @@ html body .st31{padding:3px 8px !important;font-size:12px !important;font-weight
 #leftCard .crow.mv-off::after{content:attr(data-why);max-width:72%}
 .mv-hint{position:fixed;left:50%;top:16px;z-index:60;transform:translateX(-50%);padding:8px 14px;border-radius:8px;background:#20293B;color:#fff;font-size:12px;font-weight:600;box-shadow:0 6px 20px rgba(32,41,59,.25);pointer-events:none}
 .mv-hint[hidden]{display:none}
+.p-pay,.pcl:not(#_):not(#_) .p-pay{background:#E3F6EA;color:#16884A}
 </style>
 </head>
 <body class="ul">
@@ -2396,13 +2400,22 @@ var COPYLIST=PROC_LIST.map(function(r){return {id:r[0],n:r[2],cat:r[1],mk:r[3]}}
 var DATA=[], BY='김프로(P000200)', NOW='2026.10.11 14:30';
 function T(id,n,cat,pt,cnt,ap,u,dt,mk,desc){DATA.push({id:id,n:n,cat:cat,pt:pt,t:pt,cnt:cnt,ap:ap,u:u,dt:dt,by:BY,mk:mk,desc:desc||''})}
 // 상세 샘플(조건 노출 예시) : 휴대폰 + 요금제 가입에서 신규가입일 때만 할부 유형에 일시불 노출
-/* 12-02 시연 프로세스(TP-ORD-012) : 드래그 이동 정책을 보여 주는 선행 관계
-   - 컨테이너 1 : 기기 납부 방식 ← 가입 방식(신규가입일 때만 일시불, mkDetail) · 할인 방법 ← 요금제(코너 관리 선행 코너)
-   - 컨테이너 2 → 3 : 결제수단 ← 제휴카드 선택('요금 할인 카드'면 신용·체크카드만 노출) */
+/* 12-05 시연 프로세스(TP-ORD-012) : SB(컨테이너 · 코너 구성 캡처) 기준 4개 컨테이너 · 코너 10/8/9/1
+   - 배지(구분) : SB 표기대로 주문 · 결제 · 상품. 유형(ty) · 타이틀(q)은 SB에 적힌 코너만 넣었다
+   - 12-05 T 기프트 · 티다팩 코너는 뺐다. 상품 전시의 T기프트 · 사은품 · 티다팩 영역에서 따로 구성한다
+   - 1번 컨테이너 5번 코너는 SB 캡처에서 보이지 않아 요금제 선택으로 두었다(전제, 확인 필요)
+   - 코너 관리에 없는 코너는 임시 ID(CN-ORD-9001, CN-PAY-9001~9004)를 붙였다(미확정, 코너 구성 엑셀 확인 필요)
+   - 이름을 바꾼 코너 : 요금 납부 수단 등록 → 요금 납부 수단 설정, 결제수단 → 즉시 결제수단, 최종 금액 확인 → 기기 최종 금액 확인(ID는 그대로, 전제)
+   - 선행 관계(드래그 이동 정책 시연) : 기기 납부 방식 ← 가입 방식(신규가입일 때만 일시불) · 즉시 결제수단 ← 제휴카드 선택('요금 할인 카드'면 신용·체크카드만 노출) */
 function mkDemo(){
-  var st=mkDetail(), pg=st[2].corners.filter(function(x){return x.id==='CN-PAY-0032'})[0];
-  pg.omode='cond'; pg.rules=[{groups:[{conds:[{src:'CN-PAY-0001',ex:false,vals:['요금 할인 카드']}]}],opts:pg.opts.map(function(x){return x==='신용·체크카드'})}];
-  return st;
+  function a(c,o){for(var k in o)c[k]=o[k];return c}
+  var pay=cPay(); pay.omode='cond'; pay.rules=[{groups:[{conds:[{src:'CN-ORD-0003',ex:false,vals:['신규가입']}]}],opts:PAYOPTS.map(function(x){return x==='일시불'})}];
+  var pg=a(cPg(),{n:'즉시 결제수단',t:'결제'}); pg.omode='cond'; pg.rules=[{groups:[{conds:[{src:'CN-PAY-0001',ex:false,vals:['요금 할인 카드']}]}],opts:pg.opts.map(function(x){return x==='신용·체크카드'})}];
+  return [
+   {name:'상품상세_기기상품_메인',scr:'NC-PRD-005-0',corners:[a(cInfo(),{n:'상품 기본 정보-단말',t:'상품',ty:'콘텐츠형'}),cDeliv(),cJoin(),pay,a(cPlan(),{t:'상품'}),cCont(),cSim(),a(cCmp(),{t:'상품'})]},
+   {name:'상품상세_기기상품_선택 상품 선택',scr:'NC-PRD-030-0',corners:[a(cPre(),{ty:'상품 리스트형'}),C('본인인증-이름, 주민번호','CN-ORD-9001','주문'),cRew(),cIns(),cAddv(),C('쿠폰·이용권 적용','CN-PAY-9001','결제'),C('포인트 적용','CN-PAY-9002','결제'),a(cCard(),{t:'결제'})]},
+   {name:'기기 주문하기',scr:'NC-ORD-031-0',corners:[a(cOrdInfo(),{ty:'안내형'}),cShip(),cBill(),C('대표 납부/결제 수단 등록','CN-PAY-9003','결제'),C('예비 납부/결제 수단 등록','CN-PAY-9004','결제'),a(cPm(),{n:'요금 납부 수단 설정'}),pg,a(cRcpt(),{t:'결제'}),a(cTot(),{n:'기기 최종 금액 확인',t:'결제'})]},
+   {name:'기기 최종 약관 동의',scr:'NC-PAY-021-0',corners:[a(cTerm(),{t:'결제',ty:'안내형',q:''})]}];
 }
 function mkDetail(){
   var st=mkDev(), c=st[0].corners;
@@ -2473,7 +2486,8 @@ function hasContent(){return stages.some(function(s){return s.name||s.corners.le
 function show(id,on){$(id).classList.toggle('show',on)}
 /* 코너 구분 표시 이름: 데이터 값 '상품 연동'은 화면에서 '연동'으로 보인다 */
 function tLabel(c){return c.t==='상품 연동'?'연동':c.t}
-function tp(c){return '<span class="pill '+(c.t==='비화면'?'p-nv':(c.t==='상품 연동'?'p-green':'p-blue'))+'">'+tLabel(c)+'</span>'}
+/* 12-05 구분 '결제'(초록) · '상품'(보라) 배지 추가 (TP-ORD-012 SB 표기) */
+function tp(c){return '<span class="pill '+(c.t==='비화면'?'p-nv':c.t==='결제'?'p-pay':(c.t==='상품 연동'||c.t==='상품'?'p-green':'p-blue'))+'">'+tLabel(c)+'</span>'}
 
 /* ---------- Alert ---------- */
 var alOk=null;
@@ -2559,7 +2573,7 @@ function renderProg(){return;
 
 /* ---------- left (v22: 컨테이너 접기/펼치기 + 드로어) ---------- */
 var CARET='<svg class="car" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
-function mbHTML(st){return '<span class="mb">'+st.corners.map(function(c){return '<i class="'+(c.t==='비화면'?'nv':(c.t==='상품 연동'?'pu':''))+'"></i>'}).join('')+'</span>'}
+function mbHTML(st){return '<span class="mb">'+st.corners.map(function(c){return '<i class="'+(c.t==='비화면'?'nv':(c.t==='상품 연동'||c.t==='상품'?'pu':''))+'"></i>'}).join('')+'</span>'}
 function condBad(c){
   var b=false;
   if(c.mode==='cond'){ var cds=[]; c.cg.forEach(function(g){g.conds.forEach(function(cd){cds.push(cd)})}); if(!cds.length||cds.some(function(cd){return !cd.src||!cd.vals.length})) b=true; }
@@ -2876,8 +2890,10 @@ function renderPreview(anim){
   else h=cs().map(foCorner).join('');
   var first=cur<=0;
   ph.classList.add('pp-on');
-  $('foTop').innerHTML=first?'<div class="pp-top">'+ppIc('back')+'<span>'+ppIc('share')+ppIc('bag')+ppIc('menu')+'</span></div>'
-    :'<div class="pp-top pp-top2">'+ppIc('back')+'<b>'+esc(sname(cur))+'</b>'+ppIc('menu')+'</div>';
+  // 12-05 뒤로 가기 : 두 번째 컨테이너부터 이전 컨테이너로 돌아간다(첫 컨테이너는 상품 상세 첫 화면이라 비활성)
+  var bk='<button type="button" class="pp-back" data-pv-back'+(first?' disabled aria-label="뒤로 가기 (첫 화면)"':' aria-label="이전 컨테이너로 돌아가기"')+'>'+ppIc('back')+'</button>';
+  $('foTop').innerHTML=first?'<div class="pp-top">'+bk+'<span>'+ppIc('share')+ppIc('bag')+ppIc('menu')+'</span></div>'
+    :'<div class="pp-top pp-top2">'+bk+'<b>'+esc(sname(cur))+'</b>'+ppIc('menu')+'</div>';
   // 컨테이너명 · 진행 표시는 휴대폰 화면 밖, 미리보기 제목 바로 아래에 둔다(화면이 넘어가도 고정)
   $('pvStg').innerHTML=stg; $('pvStg').hidden=!stg;
   $('sg').innerHTML=first?ppPage(pp,'',h):ppStep('',h);
