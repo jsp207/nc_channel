@@ -51,7 +51,7 @@ export function openDispModal(p) {
     return `<tr><td><a class="ev-lnk" href="${DISP_URL(d.id)}" target="_blank" rel="noopener">${String(d.id).padStart(6, '0')}</a></td>
       <td class="l">${esc(String(d.name || '').replace(/<br\s*\/?>/gi, ' ')) || '-'}</td><td>${KIND[d.kind] || '-'}</td>
       <td class="l">${esc((d.channels || []).join(', ')) || '-'}</td><td>${esc(period)}</td><td><span class="ev-st ${c}">${t}</span></td></tr>`; }).join('');
-  openModal('전시정보', `${p.name} (EPC 상품ID ${p.epc})`,
+  openModal('전시정보', '',
     `<p class="ev-mdl-cnt">전체 <b>${L.length}</b>건</p><div class="ev-tw"><table class="ev-tbl"><thead><tr><th>전시ID</th><th class="l">전시명</th><th>전시 유형</th><th class="l">노출 채널</th><th>전시 기간</th><th>상태</th></tr></thead>
     <tbody>${rows || '<tr><td colspan="6">이 EPC 상품을 연결한 전시가 없습니다.</td></tr>'}</tbody></table></div>`);
 }
@@ -92,7 +92,7 @@ const empty = () => ({ off: {}, ov: {}, chk: {}, log: [] });
 // v1.2에서 상품명 EPC 값이 바뀌어 상품명 BO 수정값은 '확인 필요'로, 상품설명 BO 수정값 · 마케팅 키워드 미노출은 그대로 승계된다
 function seed(all, p) {
   if (p.epc !== '003456' || all[p.epc]) return;
-  all[p.epc] = { 'v1.1': { off: { 'b.kw': true }, chk: {}, log: [], at: '2026-12-01 10:12:40', by: '김상품(P000020)',
+  all[p.epc] = { 'v1.1': { off: { 'b.kw': true }, chk: {}, log: [], at: '2026-12-01 10:12:40', by: '박재성',
     ov: { 'b.name': { v: '5G 프리미엄 (청년 특가)', base: '5G 프리미엄 요금제' }, 'm.desc': { v: '청년 고객 전용 5G 무제한 요금제', base: p.desc } } } };
 }
 /**
@@ -115,7 +115,7 @@ export function boState(p, all = boLoad()) {
     if (o.base === cur[k]) st.ov[k] = { ...o };
     else st.chk[k] = { v: o.v, base: o.base, cur: cur[k] };
   });
-  st.log.push({ at: st.at, by: st.by, ver: p.ver, k: '', act: `${prev} BO 설정 승계 (노출 ${Object.keys(st.off).length}건 · 수정값 ${Object.keys(st.ov).length}건 · 확인 필요 ${Object.keys(st.chk).length}건)`, from: '', to: '' });
+  st.log.push({ at: st.at, by: st.by, ver: p.ver, k: '', act: `${String(prev).replace(/^v/i, '')} BO 설정 승계 (노출 ${Object.keys(st.off).length}건 · 수정값 ${Object.keys(st.ov).length}건 · 확인 필요 ${Object.keys(st.chk).length}건)`, from: '', to: '' });
   byV[p.ver] = st; boSave(all);
   return st;
 }

@@ -80,8 +80,8 @@ function initList() {
   // EPC 상품ID를 누르면 같은 파일의 상세(epc-v04.html?epc=ID)로 이동
   const rowHtml = r => `<tr>
   <td><a class="lid" href="${detailHref(r.epc)}">${esc(r.epc)}</a></td>
-  <td class="c">${esc(r.ver)}</td>
-  <td title="${esc(r.name)}">${esc(r.name)}${(n => n ? ` <span class="ev-chk" title="EPC 새 버전 반영으로 BO 수정값 ${n}건 확인 필요(EPC 버전 정책 §6)">확인 필요 ${n}</span>` : '')(boChkCount(r.p))}</td>
+  <td class="c">${esc(String(r.ver).replace(/^v/i, ''))}</td>
+  <td title="${esc(r.name)}">${esc(r.name)}${(n => n ? ` <span class="ev-chk" title="EPC 새 버전 반영으로 BO 수정값 ${n}건 확인 필요(EPC 버전 정책 §6)">확인 필요</span>` : '')(boChkCount(r.p))}</td>
   <td>${esc(r.lv2)}</td>
   <td title="${esc(r.lv3)}">${esc(r.lv3)}</td>
   <td title="${esc(r.spec)}">${esc(r.spec)}</td>
