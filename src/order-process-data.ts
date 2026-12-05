@@ -57,8 +57,13 @@ const mkPlanOpt = () => { const st = mkPlan(); st[0].corners.push(cAddv()); retu
 const mkAdd = (nm, cs) => () => [S(nm, '', cs()), TERM(), DONE()];
 // 상세 샘플(TP-ORD-002) : 신규가입일 때만 일시불 노출 (조건 노출 예시)
 const mkDetail = () => { const st = mkDev(), pay = st[0].corners.find(c => c.id === 'CN-ORD-0004'); pay.cond = '신규가입일 때만 일시불 노출'; return st; };
-// 12-02 시연(TP-ORD-012) : 결제수단 코너가 제휴카드 선택 값에 따라 선택지를 바꾼다 (order-v040.html mkDemo와 같다)
-const mkDemo = () => { const st = mkDetail(), pg = st[2].corners.find(c => c.id === 'CN-PAY-0032'); pg.cond = '제휴카드 선택 값에 따라 선택지 노출'; return st; };
+// 12-05 시연(TP-ORD-012) : SB 기준 4개 컨테이너 · 코너 10/8/9/1 (order-v040.html mkDemo와 같다. 임시 ID · 이름 변경 · 5번 코너 전제는 그쪽 주석 참고)
+const A = (c, o) => Object.assign(c, o);
+const mkDemo = () => [
+ S('상품상세_기기상품_메인', 'NC-PRD-005-0', [A(cInfo(), { n: '상품 기본 정보-단말', t: '상품' }), cDeliv(), cJoin(), A(cPay(), { cond: '조건에 따라 선택지 노출' }), A(cPlan(), { t: '상품' }), cCont(), cSim(), A(cCmp(), { t: '상품' })]),
+ S('상품상세_기기상품_선택 상품 선택', 'NC-PRD-030-0', [cPre(), C('본인인증-이름, 주민번호', 'CN-ORD-9001', '주문'), cRew(), cIns(), cAddv(), C('쿠폰·이용권 적용', 'CN-PAY-9001', '결제'), C('포인트 적용', 'CN-PAY-9002', '결제'), A(cCard(), { t: '결제' })]),
+ S('기기 주문하기', 'NC-ORD-031-0', [cOrdInfo(), cShip(), cBill(), C('대표 납부/결제 수단 등록', 'CN-PAY-9003', '결제'), C('예비 납부/결제 수단 등록', 'CN-PAY-9004', '결제'), A(cPm(), { n: '요금 납부 수단 설정' }), A(cPg(), { n: '즉시 결제수단', t: '결제', cond: '조건에 따라 선택지 노출' }), A(cRcpt(), { t: '결제' }), A(cTot(), { n: '기기 최종 금액 확인', t: '결제' })]),
+ S('기기 최종 약관 동의', 'NC-PAY-021-0', [A(cTerm(), { t: '결제' })])];
 const PROC_LIST = [
  ['TP-ORD-001', 0, '이동전화 요금제 가입 프로세스', mkPlan, 86, '2026.10.30 10:20'],
  ['TP-ORD-002', 1, '휴대폰 + 요금제 가입 프로세스', mkDetail, 124, '2026.10.29 14:10'],
@@ -80,8 +85,10 @@ function seedProcs() {
 
 // ---------- 읽기 · 쓰기 ----------
 // 저장소 값이 깨졌거나 없으면 샘플을 쓴다. live = order5-create에서 남긴 값인지
+// 12-05 시드 버전 : 프로세스 구성(코드)을 바꾸면 올린다. 저장소에 예전 버전으로 남은 목록은 쓰지 않고 새 시드를 쓴다(브라우저에 남은 옛 구성 방지)
+export const PROC_SEED_VER = '2026-12-05.2';
 export function loadProcs() {
- try { const o = JSON.parse(localStorage.getItem(PROC_KEY) || 'null'); if (o && Array.isArray(o.rows) && o.rows.length) return { rows: o.rows, at: o.at || '', live: true }; } catch {}
+ try { const o = JSON.parse(localStorage.getItem(PROC_KEY) || 'null'); if (o && o.v === PROC_SEED_VER && Array.isArray(o.rows) && o.rows.length) return { rows: o.rows, at: o.at || '', live: true }; } catch {}
  return { rows: seedProcs(), at: '', live: false };
 }
 // order5-create.ts가 부른다: 인라인 스크립트의 DATA(구성은 mk()로 만든다)를 저장소 형식으로 바꿔 남긴다
@@ -93,7 +100,7 @@ export function publishProcs(data, at) {
   let st = []; try { st = d.mk ? d.mk() : []; } catch {}
   return { id: d0.id, n: d.n, cat: d.cat, cnt: d.cnt, ap: d.ap, u: !!d.u, dt: d.dt || d0.dt, by: d.by || d0.by || '', ver: d.ver || '',
    stages: st.map(s => ({ name: s.name || '컨테이너명', scr: s.scr || '', corners: (s.corners || []).filter(c => !c.epc).map(corner) })) }; });
- try { localStorage.setItem(PROC_KEY, JSON.stringify({ at, rows })); return true; } catch { return false; }
+ try { localStorage.setItem(PROC_KEY, JSON.stringify({ v: PROC_SEED_VER, at, rows })); return true; } catch { return false; }
 }
 
 // ---------- 상품 전시에서 쓰는 도움 함수 ----------

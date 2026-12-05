@@ -44,3 +44,6 @@
 .pcl:not(#_):not(#_) .crow.gm{margin:0 8px 8px;padding-left:15px}
 .pcl:not(#_):not(#_) .crow.gm.sel{padding-left:14.5px}
 .pcl:not(#_):not(#_) .crow.gm .grip{display:none}
+
+/* 12-05 구분 '결제' 배지 */
+.pcl:not(#_):not(#_) .p-pay{background:#E3F6EA;color:#16884A}

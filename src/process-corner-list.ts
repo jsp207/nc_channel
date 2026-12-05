@@ -17,7 +17,7 @@ import "./process-corner-list.css";
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 export const XSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
 /* 코너 유형 배지 : 상품 연동 → 연동(보라), 비화면(회색), 그 외(파랑) */
-export const typePill = c => '<span class="pill ' + (c.t === '비화면' ? 'p-nv' : c.t === '상품 연동' ? 'p-green' : 'p-blue') + '">' + esc(c.t === '상품 연동' ? '연동' : c.t) + '</span>';
+export const typePill = c => '<span class="pill ' + (c.t === '비화면' ? 'p-nv' : c.t === '결제' ? 'p-pay' : c.t === '상품 연동' || c.t === '상품' ? 'p-green' : 'p-blue') + '">' + esc(c.t === '상품 연동' ? '연동' : c.t) + '</span>';
 const fn = (f, d) => typeof f === 'function' ? f : () => d;
 
 /* 코너 한 줄 : [손잡이 · 번호] 코너명 / 배지 줄 [삭제] */

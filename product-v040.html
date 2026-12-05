@@ -407,6 +407,8 @@
       /* 고정 상단 바(뒤로·공유·메뉴)와 가입 중단 안내 */
       .ph-top{flex:none;display:flex;justify-content:space-between;align-items:center;padding:14px 14px 10px;background:var(--ph-bg)}
       .ph-top span{display:inline-flex;gap:16px}
+      .ph-back{display:inline-grid;place-items:center;width:21px;height:21px;padding:0;border:0;background:none;cursor:pointer}
+      .ph-back:hover svg{stroke:#3617CE}
       .ph-top svg{width:21px;height:21px;fill:none;stroke:var(--ph-tx);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
       .ph-stop{display:flex;gap:8px;align-items:flex-start;margin:2px 12px 12px;padding:10px 12px;border-radius:12px;background:var(--ph-soft)}
       .ph-stop>svg{width:15px;height:15px;flex:none;margin-top:1px;fill:var(--ph-mu)}
@@ -894,7 +896,7 @@
       .rl-tbl .rl-sc i{display:block;height:100%;background:var(--accent)}
       tr.rl-r.drop-b td{box-shadow:inset 0 3px 0 var(--accent)}
       tr.rl-r.drop-a td{box-shadow:inset 0 -3px 0 var(--accent)}
-      /* v0.4(12-02 SB): 연관 및 유사 상품 기본 화면 = 빈 상자 안내 + 오른쪽 아래 [CVM 상품 불러오기] · [상품 설정] */
+      /* v0.4(12-02 SB): 연관 및 유사 상품 기본 화면 = 빈 상자 안내 + 오른쪽 아래 [CVM 상품 설정] · [상품 설정] */
       #relList .rl-empty{display:grid;place-items:center;min-height:120px;margin-top:24px;border:1px solid #e3e6ec;border-radius:12px;background:#f7f8fa;font-size:14px;color:#707c91}
       #relList .rl-head{margin:24px 0 10px;gap:8px}
       #relList .rl-head .rl-src{margin-left:4px;font-size:12px;color:var(--muted)}
@@ -1200,16 +1202,27 @@
       #v-edit .op-box.one .op-meta{margin-left:8px;font-size:12px;font-weight:400;color:var(--muted)}
       #v-edit .op-box.one .op-meta::before{content:"·";margin-right:8px;color:#C4C9D4}
       /* 12-04 T기프트 · 사은품 / 티다팩 (SB) : 노출 결과 + 표 + 오른쪽 아래 버튼 */
-      #sb-gift .bf-h,#sb-td .bf-h,#sb-plan .bf-h{display:flex;align-items:center;gap:8px;margin:24px 0 12px;font-size:14px;color:#1A1A1A}
-      #sb-gift .bf-h b,#sb-td .bf-h b,#sb-plan .bf-h b{font-weight:700}
-      #sb-gift .bf-h span,#sb-td .bf-h span,#sb-plan .bf-h span{font-size:14px;color:#20293B}
-      #sb-gift .bf-h em,#sb-td .bf-h em,#sb-plan .bf-h em{font-style:normal;color:var(--accent)}
+      #sb-gift .bf-h,#sb-td .bf-h,#sb-plan .bf-h,#relList .bf-h{display:flex;align-items:center;gap:8px;margin:24px 0 12px;font-size:14px;color:#1A1A1A}
+      #sb-gift .bf-h b,#sb-td .bf-h b,#sb-plan .bf-h b,#relList .bf-h b{font-weight:700}
+      #sb-gift .bf-h span,#sb-td .bf-h span,#sb-plan .bf-h span,#relList .bf-h span{font-size:14px;color:#20293B}
+      #sb-gift .bf-h em,#sb-td .bf-h em,#sb-plan .bf-h em,#relList .bf-h em{font-style:normal;color:var(--accent)}
       .bf-tbl,#v-edit .bf-tbl{border:0 !important;border-radius:0 !important;border-top:1px solid #E5E7F0 !important;max-height:none;overflow:visible}
       .bf-tbl table{width:100%;border-collapse:collapse}
       .bf-tbl th{vertical-align:middle !important;position:static !important}
       .bf-tbl td{vertical-align:middle}
       .bf-tbl td:nth-child(4),.bf-tbl td:nth-child(5){white-space:normal !important;min-width:90px}
-      #sb-plan .bf-tbl td:nth-child(5){white-space:nowrap !important}
+      #sb-plan .bf-tbl td:nth-child(3){white-space:normal !important}
+      .bf-fix table{table-layout:fixed}
+      .bf-fix th,.bf-fix td{padding:0 12px}
+      .bf-fix td{white-space:normal !important;min-width:0 !important}
+      .bf-tbl td.c .grip{margin:0 auto}
+      .bf-fix th.c,.bf-fix td.c{padding:0 4px}
+      .bf-fix td{word-break:keep-all}
+      .bf-tbl .rl-img{overflow:hidden;padding:0}
+      .bf-tbl .rl-img img{width:100%;height:100%;object-fit:cover}
+      .bf-tbl .rl-img i{font-style:normal;font-size:10px;font-weight:700;color:var(--accent)}
+      .bf-tbl .rl-no{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:6px;background:var(--surface);font-size:12px;color:var(--muted)}
+      .bf-tbl td.c .bf-img{vertical-align:middle}
       .bf-tbl th{height:50px;background:#F0F2F8;font-size:13px;font-weight:600;color:#20293B;text-align:left;padding:0 14px;white-space:nowrap}
       .bf-tbl td{height:60px;padding:0 14px;font-size:13px;color:#20293B;border-bottom:1px solid #E5E7F0;white-space:nowrap}
       .bf-tbl th.c,.bf-tbl td.c{text-align:center}
@@ -1344,7 +1357,7 @@
       </div>
       <!-- 12-04 요금제 : 연결 상품이 단말기뿐일 때만. T기프트 · 사은품과 같은 구성 (src/display-create-v31.ts rPlan) -->
       <div class="step" id="sec-plan" hidden>
-        <header><b>요금제</b><span class="cond">단말기만 연결 시</span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
+        <header><b>요금제</b><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
         <div class="body" id="sb-plan"></div>
       </div>
       <!-- v0.3.2 T기프트 · 티다팩 재적용: 단말기 연결 시 T기프트, 요금제 연결 시 티다팩. 목록은 EPC에서 조회한다(CVM 아님) -->

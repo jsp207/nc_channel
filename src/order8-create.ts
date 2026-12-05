@@ -150,6 +150,7 @@ function taOf(c) {
   return price ? ['상품형', '세로형'] : ['업무 진입형', '리스트형'];
 }
 function typeOf(c) {
+  if (c.ty) return c.ty;   // 12-05 프로세스 데이터에 유형을 적은 코너(TP-ORD-012 SB)
   if (c.fix) return '상품형';   // 상품 기본 정보 : 코너 관리에 없는 고정 코너라 배열 · 레이아웃은 미확정
   const m = masterOf(c.id); if (!m) return '-';
   const ta = m.form && m.form.m2 ? [m.form.t, m.form.a] : taOf(m);
@@ -157,7 +158,7 @@ function typeOf(c) {
 }
 function cornerInfoHtml(c) {
   const m = masterOf(c.id) || {}, ov = (c.bo && c.bo.ov) || {}, e = W.esc, idx = (W.cs ? W.cs().indexOf(c) : -1) + 1;
-  const title = c.fix ? '상품 전시에서 연결한 상품명' : (ov.q || m.q || c.q || '');
+  const title = c.fix ? '상품 전시에서 연결한 상품명' : (ov.q || ('q' in c ? c.q : (m.q || '')));
   const sub = c.fix ? '' : (ov.sub || m.sub || '');
   const pre = preIds(c).map(id => id + '(' + preName(id) + ')').join(', ');
   const row = (k, v) => '<tr><th scope="row">' + k + '</th><td>' + (v ? e(v) : '-') + '</td></tr>';
@@ -374,3 +375,13 @@ publish();
   // 처음 열 때 : 주소대로 화면을 열고 지금 기록을 그 화면으로 맞춘다
   route();
 }
+
+// ---------- 미리보기 뒤로 가기 (12-05) ----------
+// 미리보기 상단 < 버튼 : 이전 컨테이너를 펼치고 미리보기도 그 컨테이너 화면으로 돌아간다(컨테이너 머리줄을 누른 것과 같다)
+document.addEventListener('click', e => {
+  const b = (e.target as HTMLElement).closest && (e.target as HTMLElement).closest('[data-pv-back]') as HTMLButtonElement;
+  if (!b || b.disabled) return;
+  const i = (W.cur || 0) - 1; if (i < 0 || !W.stages || !W.stages[i]) return;
+  W.stages.forEach(x => { x.open = false; }); W.stages[i].open = true;
+  const sw = W.setCur(i); W.all(sw);
+});

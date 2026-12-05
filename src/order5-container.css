@@ -376,3 +376,6 @@
 #ctnSecs .pill.p-ov { background: #fff0de; color: #c46a0b; }
 /* 이 화면에서는 끌어서 순서를 바꾸지 않는다 */
 #ctnSecs .crow, #ctnSecs .ord { cursor: pointer; }
+
+/* 12-05 구분 '결제' 배지 */
+#ctnSecs .p-pay { background: #E3F6EA; color: #16884A; }
