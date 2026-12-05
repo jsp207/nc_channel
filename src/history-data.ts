@@ -47,7 +47,7 @@ export const LEGACY_MENUS: Record<Tab, string[]> = {
 export const SCREENS: Screen[] = [
   // ── 상품 ──────────────────────────────────────────
   // 12-04: 메뉴명 EPC 상품조회를 없애고 v0.2 · v0.1도 EPC 상품 관리 아래에 둔다
-  { menu: 'EPC 상품 관리', ver: '0.4', screen: '목록·상세', file: 'epc-v04.html', date: '2026-12-04', note: 'EPC 상품조회에서 메뉴명 변경, 목록 · 상세 한 파일(상세는 ?epc=EPC 상품ID). 화면 구성은 v0.2와 같음' },
+  { menu: 'EPC 상품 관리', ver: '0.4', screen: '목록·상세', file: 'epc-v04.html', date: '2026-12-04', note: 'EPC 상품조회에서 메뉴명 변경, 목록 · 상세 한 파일(상세는 ?epc=EPC 상품ID). 12-05 BSS EPC 조회 SB 반영: 목록 전시정보 열, 상세 기본정보 · 연결된 전시 상품(대표 전시 지정) · 상세정보 6개 탭, 영역별 노출 ON/OFF · 수정, 상품 전시 생성 버튼, 결제관리 상세 스타일 적용' },
   { menu: 'EPC 상품 관리', ver: '0.2', screen: '목록·상세', file: 'epc-v02.html', date: '2026-12-02', note: '목록 · 상세를 한 파일로 통합(상세는 ?epc=EPC 상품ID), 공제항목 반영 ON/OFF · 변경이력조회 탭' },
   { menu: 'EPC 상품 관리', ver: '0.1', screen: '목록·상세', file: 'epc-list.html', date: '2026-10-31', note: '상세(epc-detail.html, 2026-11-23)를 목록 파일로 통합(상세는 ?epc=EPC 상품ID)' },
 
@@ -161,6 +161,8 @@ export const SCREENS: Screen[] = [
 
 export const POLICIES: Record<Tab, Policy[]> = {
   prod: [
+    { name: 'EPC 버전 정책', ver: '0.1', file: 'epc-version-policy.html', date: '2026-12-05', note: 'BO 설정(노출 ON/OFF · BO 수정값)의 항목 분류 · 버전 단위 저장 · 새 버전 승계 · EPC 변경 확인 필요 · 이전 버전 조회 규칙',
+      for: [{ menu: 'EPC 상품 관리', ver: '0.4' }] },
     { name: '상품 기준·정책', ver: '0.1', file: 'policy.html', date: '2026-09-23',
       for: [{ menu: '상품 전시 관리', ver: '0.1' }, { menu: '번들 관리', ver: '0.1' }] },
   ],

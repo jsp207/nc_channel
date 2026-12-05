@@ -1242,6 +1242,17 @@
       #v-edit .dock{position:static;box-shadow:none;border-top-left-radius:0;border-top-right-radius:0}   /* 12-04: 버튼 위 라인은 둥글리지 않은 일반 선 */
       #v-edit .dock-toggle,#v-edit .dock-sheet,#dockDim{display:none !important}
       #v-edit .dock-bar{justify-content:flex-end;cursor:default}
+      /* 12-05 미리보기 보기 / 숨기기 : 숨기면 미리보기 칸을 빼고 입력 영역이 전체 폭을 쓴다 (src/display-create-v31.ts pvToggle) */
+      /* 12-05 애니메이션 : 미리보기와 입력 영역이 함께 움직인다(0.35초). 미리보기는 칸 오른쪽 끝에 붙어 있어
+         칸이 줄면 왼쪽으로 밀려 나가고, 늘면 왼쪽에서 밀려 들어온다. 움직이는 동안 칸 밖은 잘라 입력 영역과 겹치지 않는다 */
+      #v-edit .builder{transition:grid-template-columns .35s cubic-bezier(.4,0,.2,1),column-gap .35s cubic-bezier(.4,0,.2,1)}
+      #v-edit .builder>.side{min-width:0;align-items:flex-end;transition:visibility 0s linear 0s}
+      #v-edit .builder>.side>*{flex:none;width:340px;min-width:340px}
+      #v-edit .builder.pv-anim>.side,#v-edit .builder.pv-off>.side{overflow:clip}
+      #v-edit .builder.pv-off{grid-template-columns:0px minmax(0,1fr);column-gap:0}
+      #v-edit .builder.pv-off>.side{visibility:hidden;pointer-events:none;transition:visibility 0s linear .35s}
+      @media(prefers-reduced-motion:reduce){#v-edit .builder,#v-edit .builder>.side{transition:none !important}}
+      @media(max-width:1200px){#pvToggle{display:none}}
 </style>
   </head>
   <body>
@@ -1256,7 +1267,7 @@
 <section data-mode="edit" class="view on" id="v-edit">
   <!-- 11-30: 주문 프로세스 관리(order-v040.html)와 같은 상단 = 브레드크럼 → 제목 → 구분선 → 탭(상세에서만: 상세 정보 · 변경/승인 이력) -->
   <nav class="pg-crumb" aria-label="현재 위치">홈 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg> 상품 관리 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg> 상품 전시 관리 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg> <span class="cur" id="crCur">전시 등록</span></nav>
-  <div class="pg-head"><h1 id="editTitle">전시 등록</h1><button type="button" class="btn" id="goList">전시 목록 보기</button></div>
+  <div class="pg-head"><h1 id="editTitle">전시 등록</h1><button type="button" class="btn" id="pvToggle" aria-controls="pvSide" aria-expanded="true">미리보기 숨기기</button></div>
   <div class="pg-hr"></div>
   <div class="pg-tabs" id="pgTabs" role="tablist" aria-label="전시 상세" hidden><button type="button" class="pg-tab on" role="tab" data-t="info" aria-selected="true">상세 정보</button><button type="button" class="pg-tab" role="tab" data-t="hist" aria-selected="false">변경/승인 이력<i class="nb" id="histNew" hidden>N</i></button></div>
   <div class="editing" id="editingBar"><span id="editingTxt"></span></div>
@@ -1269,7 +1280,7 @@
     <p class="pg-hempty" id="hEmpty" hidden>변경/승인 이력이 없습니다.</p>
   </section>
   <div class="builder">
-    <aside class="side">
+    <aside class="side" id="pvSide">
       <section class="panel pv-panel" aria-label="미리보기">
         <header><b>미리보기</b></header>
         <div class="pvbox"><div class="pv" id="pv"></div></div>
