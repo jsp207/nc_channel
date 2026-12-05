@@ -130,7 +130,13 @@ let E=null, cur=null, PV={}, curX=null, PVTAB='order';
 function showView(){ setDock(false); window.scrollTo(0,0); fitPv(); }
 // 저장 안내는 목록 화면에서 띄운다(display-list2.ts가 읽고 지운다)
 function goList(msg){ if(msg) try { sessionStorage.setItem('display-list.toast',msg); } catch {} location.href=LIST_URL; }
-$('#goList').addEventListener('click',()=>goList());
+// 12-05: 오른쪽 위 [전시 목록 보기]를 [미리보기 숨기기 / 미리보기 보기]로 바꿨다. 목록 이동은 하단 · 취소 버튼으로 한다
+//  고른 상태는 이 브라우저에만 기억한다(저장소를 못 쓰면 매번 보이는 상태로 시작)
+{ const KEY='nova.display.pvOff', b=$('#pvToggle'), bd=$('#v-edit .builder');
+  let animT=0;
+  const set=(off,anim)=>{ if(anim){ bd.classList.add('pv-anim'); clearTimeout(animT); animT=setTimeout(()=>bd.classList.remove('pv-anim'),600); } bd.classList.toggle('pv-off',off); b.textContent=off?'미리보기':'미리보기 숨기기'; b.setAttribute('aria-expanded',String(!off)); try{ localStorage.setItem(KEY,off?'1':'0'); }catch(e){} if(!off) requestAnimationFrame(()=>{ try{ fitPv(); renderPreview(); }catch(e){} }); };
+  let off=false; try{ off=localStorage.getItem(KEY)==='1'; }catch(e){}
+  if(b&&bd){ set(off); b.addEventListener('click',()=>set(!bd.classList.contains('pv-off'),true)); } }
 
 // ---------- 전시 등록/수정 ----------
 // 화면 모드: new = 등록, view = 상세(읽기 전용), edit = 수정. 저장된 전시는 상세로 연다
@@ -2560,4 +2566,6 @@ function rDock(){
 
 // ---------- 시작: 화면 선택은 src/unify.ts가 한다. ?id=N 은 그 전시 상세(?id=N&mode=edit 는 수정), ?view=new 는 새 전시 등록 ----------
 const qs=new URLSearchParams(location.search);
-{ const id=+qs.get('id'); openEdit(id&&DISPLAYS.some(d=>d.id===id)?id:null,qs.get('mode')); }
+{ const id=+qs.get('id'); openEdit(id&&DISPLAYS.some(d=>d.id===id)?id:null,qs.get('mode'));
+ // 12-05: EPC 상품 관리 상세의 [상품 전시 생성](?view=new&po=PO ID)으로 오면 그 EPC 상품을 연결 상품으로 넣은 채 새 전시를 연다
+ const po=qs.get('po'); if(VIEW==='new'&&po&&poBy(po)&&E.kind==='po'&&!E.conn.includes(po)){ E.conn.push(po); onConnChange(); toast(`${poBy(po).name}을(를) 연결 상품으로 넣었어요`); } }

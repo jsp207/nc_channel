@@ -88,6 +88,7 @@ export default defineConfig({
         epcList: 'epc-list.html',
         epcV02: 'epc-v02.html',
         epcV04: 'epc-v04.html',
+        epcVersionPolicy: 'epc-version-policy.html',
         productDisplayBulk: 'product-display-bulk.html',
         productContent: 'product-content.html',
         productContentV02: 'product-content-v02.html',
