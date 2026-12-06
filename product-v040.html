@@ -335,6 +335,25 @@
       #cvmN{flex:none}
       .btn.ai-out{flex:none;width:104px;border-color:var(--accent);color:var(--accent);background:var(--bg)}
       @media(max-width:700px){.ft-row{grid-template-columns:1fr}.ft-l{border-right:0;padding:10px 14px}.ft-hint{padding-left:0}.ft-f{flex-wrap:wrap}}
+      /* 12-06 메타 태그 정보(SEO/GEO): 구분 · 항목명 · 입력 3단 표. 첫 행(검색 엔진 노출 여부)은 앞 두 칸을 합친다 */
+      .mt-tbl{display:grid;grid-template-columns:150px 150px minmax(0,1fr);border-top:1px solid var(--line)}
+      .mt-l{display:flex;align-items:center;padding:16px;background:var(--surface);border-bottom:1px solid var(--line);border-right:1px solid var(--line);font-size:13px;line-height:1.6;color:var(--text)}
+      .mt-span2{grid-column:span 2}
+      .mt-v{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line)}
+      .mt-line{display:flex;align-items:center;gap:12px}
+      .mt-in{flex:1;min-width:0}
+      #v-edit .mt-in[readonly]{background:var(--surface);color:var(--text)}
+      .mt-rd{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--text);cursor:pointer;white-space:nowrap}
+      .mt-rd input{width:18px;height:18px;margin:0;accent-color:var(--accent);cursor:pointer}
+      .mt-rds{display:flex;flex-direction:column;gap:12px}
+      .mt-ogbox{width:160px;height:160px}
+      .mt-ogadd{display:flex;align-items:center;justify-content:center;border:1px dashed var(--line-strong);border-radius:6px;background:var(--bg);color:var(--muted);cursor:pointer}
+      .mt-ogadd:hover{border-color:var(--accent);color:var(--accent)}
+      .mt-ogadd b{font-size:40px;font-weight:300;line-height:1}
+      .mt-alt{width:260px;max-width:100%}
+      .mt-tbl .btn.ai-out{width:auto;padding:0 18px;border-radius:999px}
+      .mt-meta{margin:0;padding:0;list-style:none;font-size:12px;line-height:1.9;color:var(--muted)}
+      @media(max-width:700px){.mt-tbl{grid-template-columns:1fr}.mt-span2{grid-column:auto}.mt-g{grid-row:auto!important}.mt-l{border-right:0;padding:10px 14px}.mt-line{flex-wrap:wrap}}
       /* 검색 키워드: 콤마·Enter로 태그 칩을 만든다 */
       .row.seo-row{align-items:flex-start}
       .row.seo-row>label{padding-top:8px}
@@ -1099,7 +1118,11 @@
       #v-edit #sec-rel.off>.body{opacity:1}
       /* ===== v0.3.1 (11-25 시안 3: 노출 채널 · 통합App · Web 노출 전용) ===== */
       /* 값 칸: 본문 크기 · 세로 가운데 */
-      #sb-ch .ft-v,#chsetBox .ft-v{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;font-size:13px;color:#1A1A1A}
+      /* 12-06 전시 채널 : '상품 원장 노출 여부'가 한 줄에 들어가도록 항목명 칸을 넓힌다 */
+      #sb-ch .ft-row{grid-template-columns:160px minmax(0,1fr)}
+      /* 상세 보기에서 #form.ro가 공용 .ro(10px)를 물려받지 않도록 글자 크기를 고정한다 */
+      #sb-ch .ft-v{font-size:13px;color:#1A1A1A}
+      #chsetBox .ft-v{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;font-size:13px;color:#1A1A1A}
       #chsetBox .ft-v>input[type=text]{width:100%}
       /* 채널 버튼(알약형) · 채널별 따로 설정(오른쪽) */
       .ch-top{display:flex;align-items:center;gap:12px;margin:0 0 16px}
@@ -1114,7 +1137,15 @@
       .ch-cbs .chkl{font-size:13px}
       .ch-cbs input,.ch-top .ch-each input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
       /* 할부개월수: 항목명 | 가입 유형 칸 | 개월 버튼 */
-      #chsetBox .ch-mset{grid-template-columns:130px minmax(0,1fr)}
+      /* 12-06 전시 채널 섹션 아래쪽 통합 App · Web 설정 블록 */
+      #chsetBox:not(:empty){margin-top:28px;padding-top:24px;border-top:1px dashed var(--line)}
+      /* 12-06 문구 행 두 칸 : 왼쪽 통합 App(기준) · 오른쪽 통합 Web. 위에 열 제목 행 */
+      #sb-ch .tx-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+      #sb-ch .tx-2>input{width:100%;min-width:0}
+      #sb-ch .tx-head .ft-l,#sb-ch .tx-head .ft-v{padding-top:10px;padding-bottom:10px}
+      #sb-ch .tx-head .tx-2 span{font-size:12px;font-weight:600;color:#454F59}
+      /* 12-06 채널별 문구 행('마케팅 문구 영문명')이 한 줄에 들어가도록 전시 채널 표와 같은 160px */
+      #chsetBox .ft-row,#chsetBox .ch-mset{grid-template-columns:160px minmax(0,1fr)}
       .ch-msub{min-width:0}
       .ch-mr{display:grid;grid-template-columns:100px minmax(0,1fr)}
       .ch-mr+.ch-mr{border-top:1px solid var(--line)}
@@ -1334,12 +1365,12 @@
         <header><b>전시 정보</b><span class="st"><span class="chip" id="st-info"></span></span><span class="req">필수</span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
         <div class="body" id="sb-info"><div class="itabs" id="infoList" role="tablist" aria-label="전시 정보"></div><div id="sb-basic"></div><div id="sb-desc" hidden></div><div id="sb-search" hidden></div><div id="sb-cvm" hidden></div><div class="cn-foot" id="infoFoot"></div></div>
         <input type="file" id="descFile" accept="image/*" multiple hidden>
-        <input type="file" id="ogFile" accept=".jpg,.jpeg,.png,.gif,.bmp,image/jpeg,image/png,image/gif,image/bmp" hidden>
+        <input type="file" id="ogFile" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>
       </div>
       <!-- v0.3.2 채널별 노출 제어(12-04 '노출 설정'): 전시 정보 아래. 통합 APP · WEB을 고를 때만 보인다 -->
       <div class="step" id="sec-chset">
         <header><b>노출 설정</b><span class="st"><span class="chip" id="st-chset"></span></span><span class="req">필수</span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
-        <div class="body" id="sb-chset"><div id="chsetBox"></div></div>
+        <div class="body" id="sb-chset"><!-- 12-06 전시 채널 섹션(#sb-ch)으로 옮겼다 --></div>
       </div>
       <div class="step" id="sec-extra">
         <header><b>콘텐츠 정보</b><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>

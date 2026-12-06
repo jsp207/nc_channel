@@ -298,7 +298,7 @@ document.addEventListener('keydown',e=>{
  tabIdx=0; window.scrollTo({top:0,behavior:reduceMotion()?'auto':'smooth'});
  toast('모든 영역을 접었어요');
 });
-function goSec(k){ if(k==='ch') k='info'; if(k==='order'){ setDock(false); openSec($('#sec-conn')); setTimeout(()=>$('#sb-connOd').scrollIntoView({behavior:'smooth',block:'center'}),80); return; } if(k==='info'){ curI=secState(E).basic.st==='done'?'desc':'basic'; rInfo(); } const s=$('#sec-'+k); setDock(false); openSec(s); }
+function goSec(k){ if(k==='chset') k='ch'; if(k==='order'){ setDock(false); openSec($('#sec-conn')); setTimeout(()=>$('#sb-connOd').scrollIntoView({behavior:'smooth',block:'center'}),80); return; } if(k==='info'){ curI=secState(E).basic.st==='done'?'desc':'basic'; rInfo(); } const s=$('#sec-'+k); setDock(false); openSec(s); }
 
 function renderAll(){ rKind(); rConn(); rMethod(); rAttr(); rCh(); rChset(); rInfo(); rBasic(); rDesc(); rExtra(); rGuide(); rReview(); rExpert(); rRel(); rSim(); rGift(); rTd(); rSearch(); rCvm(); rOrder(); refresh(); }
 // 섹션 상태·연결 상품 목록·미리보기 갱신
@@ -329,18 +329,9 @@ function onOrderChange(){ rChset(); rBasic(); rOrder(); refresh(); }
 //  PS 상품 전시는 금액이 없어 보이지 않는다. 값: E.deduct(true/false, 기본 false)
 // v0.3.1(11-25 시안): 표 항목명은 '전시 채널', 체크 박스 표기는 통합 App · 통합 Web · T-Gate (저장값은 그대로 통합 APP · 통합 WEB · T-gate)
 const CH_LB={'통합 APP':'통합 App','통합 WEB':'통합 Web','T-gate':'T-Gate'};
-// 12-04: 전시 채널 섹션 · 공통 속성(#attrBox)은 화면에서 뺐다. 전시 채널은 전시 정보 › 기본 설정 표의 '전시 채널' 행(rBasic)에서 고른다
-//  채널에 따라 바뀌는 채널별 노출 제어만 다시 그린다
-function rCh(){ const sb=$('#sb-ch'); if(sb) sb.innerHTML=''; rChset(); }
-const chRow=()=>{ const all=CHS.every(c=>E.channels.includes(c));
- return seoRow('전시 채널',null,`<div class="chg"><label class="chc all"><input type="checkbox" id="chAll" ${all?'checked':''}>전체</label>${CHS.map(c=>`<label class="chc"><input type="checkbox" data-ch="${c}" ${E.channels.includes(c)?'checked':''}>${CH_LB[c]||c}</label>`).join('')}</div>`); };
-function bindChRow(){
- const all=CHS.every(c=>E.channels.includes(c)), ca=$('#chAll'); if(!ca) return;
- ca.indeterminate=!all&&E.channels.length>0;
- const set=v=>{ E.channels=v; onOrderChange(); };
- ca.addEventListener('change',e=>set(e.target.checked?CHS.slice():[]));
- $$('#sb-basic [data-ch]').forEach(c=>c.addEventListener('change',()=>{ const v=c.dataset.ch; set(CHS.filter(x=>x===v?c.checked:E.channels.includes(x))); }));
-}
+// 12-04: 공통 속성(#attrBox)은 화면에서 뺐다
+// 12-06: 전시 채널 섹션을 다시 나눴다. 전시 여부 · 전시 채널 · 전시 카테고리 · 전시명 · 마케팅 문구 · 전시 기간 · 전시 상품 배지는 전시 채널 섹션(rChInfo), 나머지는 전시 정보 › 기본 설정(rBasic)
+function rCh(){ rChInfo(); rChset(); }
 // 11-29 공제 항목 반영: 전시 단위 Y/N(고객 선택 방식 표의 행)에서 연결 상품 단위로 바꿨다
 //  연결 상품에 요금제 · 부가서비스 · 로밍 상품이 있을 때만 연결 상품 표에 '공제 항목 반영' 열이 나온다. 해당 상품 행만 Y/N을 고르고 나머지는 '-'
 //  대상 LV3(전제, 확인 필요): 요금제 = 이동전화 요금제형 · 부가서비스 = 이동전화 base 옵션형, 이동전화 base 제휴형 · 로밍 = 로밍형
@@ -405,8 +396,10 @@ const SVC=[['order','바로주문'],['gift','T기프트'],['td','티다팩']];
 const shipOpts=()=>(chUnion().find(g=>g.k==='ship')||{vals:[]}).vals;
 // 바로주문은 채널 고유 상품 속성으로 단말(휴대폰)이 연결됐을 때만 쓴다
 const svcOf=d=>SVC.filter(([k])=>k!=='order'||devPOs(d).length>0);
-const CH_KEYS=['grp','stock','join','months','ship','svc'];
-const needPP=d=>connPOs(d).some(p=>p.lv3==='휴대폰형'||p.type==='요금제');
+// 12-06 채널별 재고(stock)는 뺐다
+const CH_KEYS=['grp','join','months','ship','svc'];
+// 12-06 단말기 속성(가입 유형 · 할부 · 배송 · 노출 서비스 · 모상품 그룹명)은 단말기(휴대폰형)를 연결했을 때만 쓴다. 요금제만 연결하면 쓰지 않는다
+const needPP=d=>devPOs(d).length>0;
 // 채널 제어 대상: 통합 APP · 통합 WEB
 const ctlChs=d=>d.channels.filter(c=>APP_CH.includes(c));
 // EPC 채널 기본값(예시): 번이 · 기변, 할부 일시불 · 12 · 24 · 30 · 36개월
@@ -424,55 +417,66 @@ const chTxt=(k,v,B)=>k==='grp'?(v||'-'):k==='stock'?(v.t==='own'?`채널 전용 
  :(svcOf(E).filter(([x])=>v[x]==='Y').map(([,t])=>t).join(' · ')||'없음');
 let curCh=null;
 function chIssues(d){ return ctlChs(d).flatMap(ch=>{ const c=chOf(d,ch), e=[];
- if(c.stock.t==='own'&&!(+c.stock.qty>0)) e.push(`${ch}: 채널 전용 재고 수량을 입력하세요`);
  if(needPP(d)){ if(!c.join.length) e.push(`${ch}: 가입유형을 1개 이상 고르세요`);
   c.join.forEach(j=>{ if(!c.months[j].length) e.push(`${ch}: ${j} 할부개월수를 1개 이상 고르세요`); });
   if(shipOpts().length&&!c.ship.length) e.push(`${ch}: 배송방식을 1개 이상 고르세요`); }
  return e; }); }
+// 미리보기는 휴대폰 화면이므로 통합 App(모바일) 문구 = 기준 값(E[항목])을 보여 준다
+const pvTx=k=>String(E[k]||'').trim();
+// 12-06 채널별 문구 : 통합 App(모바일) · 통합 Web(데스크톱)에서 공통 문구 대신 보여 줄 문구. E.chText[채널] = {name, nameEn, brief, briefEn}
+//  12-06 두 칸 방식 : 통합 App 값은 기준 값(E[항목])이고, 여기에는 통합 Web 값만 둔다(txRow). 비우면 App 값을 쓴다
+const CTX=[['name','전시 상품명',()=>NAME_MAX],['nameEn','전시 상품 영문명',()=>EN_MAX],['brief','마케팅 문구',()=>BRIEF_MAX],['briefEn','마케팅 문구 영문명',()=>EN_MAX]];
+const chTextOf=(d,ch)=>((d.chText||{})[ch])||{};
+const ctxPh=k=>{ const v=String(E[k]||'').trim(); return v?`비우면 App과 같음 : ${v}`:'비우면 App 값을 사용해요'; };
+// 채널에 실제로 나가는 문구(채널 문구가 비었으면 기본값)
+const chShown=(d,ch,k)=>String(chTextOf(d,ch)[k]||'').trim()||String(d[k]||'').trim();
+// 채널 표기 : 통합 App = 모바일, 통합 Web = 데스크톱
+const CH_DEV={'통합 APP':'모바일','통합 WEB':'데스크톱'};
+// 12-06 노출 설정 섹션을 전시 채널 섹션으로 합쳤다. 전시 채널 섹션 아래쪽 '통합 App · Web 설정' 블록(#chsetBox, rChInfo가 자리를 만든다)
+//  전시 채널에서 통합 App · Web을 골랐을 때만 보인다(PS · MP 상품 전시 제외)
+//  · 탭 : 통합 App (모바일) · 통합 Web (데스크톱). [채널별 따로 설정]을 켜야 탭이 나뉜다
+//  · 채널별 문구는 12-06 위쪽 공통 표의 각 행 안으로 옮겼다(txRow). 이 블록은 단말기 속성만 다룬다
+//  · 단말기 속성(모상품 그룹명 · 가입 유형 · 할부개월수 · 배송방식 · 노출 서비스) : 단말기(휴대폰형)를 연결했을 때만. 요금제만 연결하면 나오지 않는다
+//  · 채널별 재고 : 12-06 뺐다
 function rChset(){
  const box=$('#chsetBox'); if(!box) return;
  const C=ctlChs(E);
- if(E.kind==='ps'||E.kind==='mp'||!C.length){ box.innerHTML=''; return; }
+ C.forEach(x=>{ delete chOv(E,x).stock; });
+ const dev=needPP(E);
+ if(E.kind==='ps'||E.kind==='mp'||!C.length||!dev){ box.innerHTML=''; return; }
  // 적용 방식: same = 모든 채널에 같은 값(탭 하나), each = 채널(탭)마다 따로. 채널이 1개면 고를 필요 없이 same
  const same=C.length<2||E.chMode!=='each';
- // 섹션 제목은 고른 채널에 따라 바뀐다: 예) 통합 APP · 통합 WEB 전용 노출
- { const t='노출 설정', hb=$('#sec-chset header b'); if(hb) hb.textContent=t; const sc=SECS.find(x=>x[0]==='chset'); if(sc){ sc[1]=t; sc[3]=t; } }
  if(same){ curCh=C[0]; C.slice(1).forEach(x=>{ E.chset[x]={ov:clone(chOv(E,C[0]))}; }); }
  else if(!C.includes(curCh)) curCh=C[0];
  const T=same?C:[curCh], put=(k,v)=>T.forEach(x=>setCh(x,k,v));
- const ch=curCh, c=chOf(E,ch), B=epcCh(E,ch), pp=needPP(E), bad=x=>chIssues({...E,channels:[x]}).length>0;
- const nMod=CH_KEYS.filter(k=>chMod(E,ch,k)).length, own=c.stock.t==='own';
+ const ch=curCh, c=chOf(E,ch), B=epcCh(E,ch), bad=x=>chIssues({...E,channels:[x]}).length>0;
+ const nMod=CH_KEYS.filter(k=>chMod(E,ch,k)).length;
  const rv=k=>chMod(E,ch,k)?`<p class="ft-hint at-bss">EPC 값: ${esc(chTxt(k,B[k],B))} <button type="button" class="lnk" data-crv="${k}">EPC 값으로 복원</button></p>`:'';
  const chk=(attr,v,on,label,extra='')=>`<label class="axchip ${on?'on':''}"><input type="checkbox" data-${attr}="${v}" ${extra} ${on?'checked':''}>${label||v}</label>`;
- const radio=(name,v,opts)=>`<span class="srch-radio" role="radiogroup">${opts.map(([x,t])=>`<label><input type="radio" name="${name}" value="${x}" ${v===x?'checked':''}>${t}</label>`).join('')}</span>`;
  // 11-25 시안 3: 채널 탭은 알약형 버튼, [채널별 따로 설정]은 오른쪽, [모두 EPC 값으로 복원]은 표 오른쪽 아래
- const lb=x=>CH_LB[x]||x;
- const tabs=same?`<button type="button" role="tab" class="on" aria-selected="true">${C.length>1?'통합 App · Web':esc(lb(C[0]))}${C.some(bad)?'<small>확인 필요</small>':''}</button>`
+ const lb=x=>`${CH_LB[x]||x}${CH_DEV[x]?` (${CH_DEV[x]})`:''}`;
+ const tabs=same?`<button type="button" role="tab" class="on" aria-selected="true">${C.length>1?'통합 App · Web (모바일 · 데스크톱)':esc(lb(C[0]))}${C.some(bad)?'<small>확인 필요</small>':''}</button>`
   :C.map(x=>`<button type="button" role="tab" data-cht="${esc(x)}" class="${x===ch?'on':''}" aria-selected="${x===ch}">${esc(lb(x))}${bad(x)?'<small>확인 필요</small>':''}</button>`).join('');
  const cbx=(attr,v,on,label,extra='')=>`<label class="chkl"><input type="checkbox" data-${attr}="${v}" ${extra} ${on?'checked':''}>${label||v}</label>`;
- box.innerHTML=`
- <div class="ch-top"><div class="ch-pills" role="tablist" aria-label="전시 채널">${tabs}</div>${C.length>1?`<label class="chkl ch-each"><input type="checkbox" id="cEach" ${same?'':'checked'}>채널별 따로 설정</label>`:''}</div>
- <div class="ftbl">
- ${seoRow('모상품 그룹명',null,`<input type="text" id="cGrp" value="${esc(c.grp)}" maxlength="40" placeholder="비우면 전시명을 사용해요" aria-label="모상품 그룹명" style="width:100%">${rv('grp')}`)}
- ${seoRow('채널별 재고',null,`<div class="row">${radio('cStock',c.stock.t,[['common','공통 재고'],['own','채널 전용 재고']])}${own?`<input type="number" id="cQty" min="1" value="${esc(c.stock.qty)}" placeholder="수량" aria-label="채널 전용 재고 수량" style="width:110px;text-align:right"><span>개</span>`:''}</div>`)}
- ${!pp?'':`
+ const devRows=`
+ ${seoRow('모상품 그룹명',null,`<input type="text" id="cGrp" value="${esc(c.grp)}" maxlength="40" placeholder="비우면 이 채널의 전시 상품명을 사용해요" aria-label="모상품 그룹명" style="width:100%">${rv('grp')}`)}
  ${seoRow('가입 유형',null,`<div class="ch-cbs" role="group" aria-label="가입 유형">${JOINS.map(j=>cbx('cj',j,c.join.includes(j))).join('')}</div>${rv('join')}`)}
  <div class="ft-row ch-mset"><div class="ft-l">할부개월수</div><div class="ch-msub">${c.join.map(j=>`<div class="ch-mr"><div class="ch-ml">${j}</div><div class="ch-mv"><div class="axchips" role="group" aria-label="${j} 할부개월수">${INST.map(m=>chk('cm',m,c.months[j].includes(m),m,`data-cmj="${j}"`)).join('')}</div>${c.months[j].length?'<div class="er" hidden></div>':'<div class="er">1개 이상 고르세요</div>'}</div></div>`).join('')}${rv('months')?`<div class="ch-mr"><div class="ch-ml"></div><div class="ch-mv">${rv('months')}</div></div>`:''}</div></div>
  ${shipOpts().length?seoRow('배송방식',null,`<div class="ch-cbs" role="group" aria-label="배송방식">${shipOpts().map(v=>cbx('csh',v,c.ship.includes(v))).join('')}</div>${c.ship.length?'':'<div class="er">1개 이상 고르세요</div>'}${rv('ship')}`):''}
- ${seoRow('노출 서비스',null,`<div class="ch-cbs" role="group" aria-label="노출 서비스">${svcOf(E).map(([k,t])=>cbx('cs',k,c.svc[k]==='Y',t)).join('')}</div>${rv('svc')}`)}`}
- </div>
+ ${seoRow('노출 서비스',null,`<div class="ch-cbs" role="group" aria-label="노출 서비스">${svcOf(E).map(([k,t])=>cbx('cs',k,c.svc[k]==='Y',t)).join('')}</div>${rv('svc')}`)}`;
+ box.innerHTML=`<div class="bh">통합 App · Web 단말기 설정</div>
+ <div class="ch-top"><div class="ch-pills" role="tablist" aria-label="통합 App · Web">${tabs}</div>${C.length>1?`<label class="chkl ch-each"><input type="checkbox" id="cEach" ${same?'':'checked'}>채널별 따로 설정</label>`:''}</div>
+ <div class="ftbl">${devRows}</div>
  <div class="cn-foot"><button type="button" class="btn sm" id="cReset" ${nMod?'':'disabled'}>모두 EPC 값으로 복원</button></div>`;
  const re=()=>{ rChset(); refresh(); };
- // 채널별 따로 설정: 체크하면 탭마다 따로, 해제하면 지금 탭의 값을 모든 채널에 같이 쓴다
+ // 채널별 따로 설정: 체크하면 탭마다 따로, 해제하면 지금 탭의 단말기 속성을 모든 채널에 같이 쓴다
  { const ce=$('#cEach'); if(ce) ce.addEventListener('change',()=>{
   if(!ce.checked){ const diff=C.some(y=>JSON.stringify(chOv(E,y))!==JSON.stringify(chOv(E,curCh)));
-   if(diff&&!confirm(`${curCh} 탭의 설정을 모든 채널에 적용할까요? 다른 채널에서 따로 바꾼 값은 사라져요`)){ ce.checked=true; return; }
-   const ov=clone(chOv(E,curCh)); C.forEach(y=>{ E.chset[y]={ov:clone(ov)}; }); E.chMode='same'; re(); if(diff) toast(`${curCh} 설정을 모든 채널에 적용했어요`); }
+   if(diff&&!confirm(`${lb(curCh)} 탭의 단말기 속성을 모든 채널에 적용할까요? 다른 채널에서 따로 바꾼 값은 사라져요`)){ ce.checked=true; return; }
+   const ov=clone(chOv(E,curCh)); C.forEach(y=>{ E.chset[y]={ov:clone(ov)}; }); E.chMode='same'; re(); if(diff) toast(`${lb(curCh)} 설정을 모든 채널에 적용했어요`); }
   else { E.chMode='each'; re(); toast('채널별로 따로 설정해요'); } }); }
  $$('#chsetBox [data-cht]').forEach(b=>b.addEventListener('click',()=>{ curCh=b.dataset.cht; rChset(); }));
  $('#cGrp').addEventListener('change',e=>{ put('grp',e.target.value.trim()); re(); });
- $$('#chsetBox input[name=cStock]').forEach(r=>r.addEventListener('change',()=>{ put('stock',{t:r.value,qty:r.value==='own'?c.stock.qty:''}); re(); const q=$('#cQty'); if(q) q.focus(); }));
- const q=$('#cQty'); if(q) q.addEventListener('change',e=>{ put('stock',{t:'own',qty:e.target.value}); re(); });
  $$('#chsetBox [data-cj]').forEach(x=>x.addEventListener('change',()=>{ const j=x.dataset.cj, nx=JOINS.filter(v=>v===j?x.checked:c.join.includes(v));
   if(!nx.length){ x.checked=true; toast('가입유형은 1개 이상 선택해야 해요'); return; }
   put('join',nx); re(); }));
@@ -481,7 +485,7 @@ function rChset(){
  $$('#chsetBox [data-csh]').forEach(x=>x.addEventListener('change',()=>{ const v=x.dataset.csh; put('ship',shipOpts().filter(o=>o===v?x.checked:c.ship.includes(o))); re(); }));
  $$('#chsetBox [data-cs]').forEach(x=>x.addEventListener('change',()=>{ put('svc',{...c.svc,[x.dataset.cs]:x.checked?'Y':'N'}); re(); }));
  $$('#chsetBox [data-crv]').forEach(b=>b.addEventListener('click',()=>{ T.forEach(x=>{ delete chOv(E,x)[b.dataset.crv]; }); re(); toast('EPC 값으로 복원했어요'); }));
- $('#cReset').addEventListener('click',()=>{ if(!nMod) return; T.forEach(x=>{ chOv(E,x); E.chset[x].ov={}; }); re(); toast(`${same?C.join(' · '):ch} 설정을 모두 EPC 값으로 복원했어요`); });
+ $('#cReset').addEventListener('click',()=>{ if(!nMod) return; T.forEach(x=>{ chOv(E,x); E.chset[x].ov={}; }); re(); toast(`${same?C.map(lb).join(' · '):lb(ch)} 단말기 속성을 모두 EPC 값으로 복원했어요`); });
 }
 // 미리보기의 가입 · 할부 · 배송 코너는 미리보기 채널(통합 APP · WEB 중 먼저 고른 채널)의 채널별 설정을 따른다
 function pvChHidden(k,v){
@@ -581,11 +585,12 @@ function rConn(){
  if(E.kind==='mp') return rConnMp();
  const po=E.kind!=='ps', ded=po&&E.conn.some(dedOk);
  // v0.3.1(11-25 시안): '• 연결한 상품 총 N건' 소제목 → 표(비어 있어도 머리줄 노출) → 오른쪽 아래 [초기화] [상품 추가]
- //  PO 열(11-29): EPC ID · 버전 · EPC 상품명(누르면 상세 팝업) · LV2 · LV3 · Product Spec · (공제 항목 반영) · 상세
+ //  PO 열(11-29): 상품코드 · 버전 · 상품명(누르면 상세 팝업) · LV2 · LV3 · Product Spec · (공제 항목 반영) · 상세
+ //  12-06: 열 이름 EPC ID → 상품코드, EPC 상품명 → 상품명 (PO · PS · MP 표 공통)
  //  연결 해제는 상세 열에 둔다
  const rows=po?E.conn.map(id=>{ const p=poBy(id), x=epcOf(p); return `<tr><td>${p.epc}</td><td>${verTxt(p.ver)}</td><td class="l"><button type="button" class="lk" data-view="${id}">${esc(p.name)}</button>${hasSel(p)?' <span class="chip acc">선택 PS 있음</span>':''}</td><td>${x.lv2}</td><td>${x.lv3}</td><td>${esc(specTxt(x.spec))}</td>${ded?`<td>${dedCell(id)}</td>`:''}<td><span class="cn-acts"><button type="button" class="btn sm" data-view="${id}">보기</button><button type="button" class="btn sm" data-un="${id}">연결 해제</button></span></td></tr>`; }).join('')
   :E.conn.map(k=>{ const s=psBy(k); return `<tr><td>${s.key.split('|').slice(1).join('-')}</td><td>${verTxt(s.po.ver)}</td><td class="l"><b>${esc(s.name)}</b></td><td>${esc(s.desc||'-')}</td><td>상시</td><td><span class="chip ok">${s.po.sale}</span></td><td><span class="cn-acts"><button type="button" class="btn sm" data-view="${s.po.id}">보기</button><button type="button" class="btn sm" data-un="${k}">연결 해제</button></span></td></tr>`; }).join('');
- const head=po?['EPC ID','버전','EPC 상품명','LV2','LV3','Product Spec',...(ded?['공제 항목 반영']:[]),'상세']:['EPC 상품 ID','버전','EPC 상품명','PS Spec','유효기간','판매 상태','상세'];
+ const head=po?['상품코드','버전','상품명','LV2','LV3','Product Spec',...(ded?['공제 항목 반영']:[]),'상세']:['상품코드','버전','상품명','PS Spec','유효기간','판매 상태','상세'];
  $('#sb-conn').innerHTML=`<div class="bh">연결한 상품</div>
  <div class="cn-tbl"><table>${cnCols(ded)}<thead><tr>${head.map((h,i)=>`<th${i===2?' class="l"':''}>${h}</th>`).join('')}</tr></thead><tbody>${rows||`<tr class="none"><td colspan="${head.length}">${po?'연결 상품을 추가하세요.':'EPC 상품 추가로 전시할 PS 상품 1개를 연결하세요'}</td></tr>`}</tbody></table></div>
  <div class="cn-foot"><button type="button" class="btn" id="connReset" ${E.conn.length?'':'disabled'}>초기화</button>${po?'<button type="button" class="btn primary" id="connAdd">EPC 상품 추가</button>':`<span title="${E.conn.length?PS_ONE:''}"><button type="button" class="btn primary" id="connAdd" ${E.conn.length?'disabled':''}>EPC 상품 추가</button></span>`}</div>`;
@@ -607,7 +612,7 @@ function rConnMp(){
  const m=mpDemo(E.mp);
  // v0.3.1(11-25 시안): PO와 같은 배치(소제목 → 표 → 오른쪽 아래 버튼)
  $('#sb-conn').innerHTML=`<div class="bh">연결한 상품<span>총 <b>${m?1:0}</b>건</span></div>
- <div class="cn-tbl"><table><thead><tr><th>EPC ID</th><th>버전</th><th class="l">EPC 상품명</th><th>Product Spec</th><th>유효기간</th><th>판매 상태</th><th>상세</th><th>삭제</th></tr></thead><tbody>${m?`<tr><td>${m.id}</td><td>${verTxt(m.ver)}</td><td class="l"><b>${esc(m.name)}</b></td><td>${esc(m.target)}</td><td>${mpPeriod(m)}</td><td><span class="chip ${m.sale==='판매중'?'ok':''}">${m.sale}</span></td><td><button type="button" class="btn sm" id="mpView">상세 내용</button></td><td><button type="button" class="btn sm" id="mpUn">연결 해제</button></td></tr>`
+ <div class="cn-tbl"><table><thead><tr><th>상품코드</th><th>버전</th><th class="l">상품명</th><th>Product Spec</th><th>유효기간</th><th>판매 상태</th><th>상세</th><th>삭제</th></tr></thead><tbody>${m?`<tr><td>${m.id}</td><td>${verTxt(m.ver)}</td><td class="l"><b>${esc(m.name)}</b></td><td>${esc(m.target)}</td><td>${mpPeriod(m)}</td><td><span class="chip ${m.sale==='판매중'?'ok':''}">${m.sale}</span></td><td><button type="button" class="btn sm" id="mpView">상세 내용</button></td><td><button type="button" class="btn sm" id="mpUn">연결 해제</button></td></tr>`
  :'<tr class="none"><td colspan="8">EPC 상품 추가로 전시할 MP 상품 1개를 연결하세요</td></tr>'}</tbody></table></div>
  <div class="cn-foot"><button type="button" class="btn" id="connReset" ${m?'':'disabled'}>초기화</button><span title="${m?MP_ONE:''}"><button type="button" class="btn primary" id="connAdd" ${m?'disabled':''}>EPC 상품 추가</button></span></div>`;
  const clear=msg=>{ E.mp=''; onConnChange(); toast(msg); };
@@ -671,7 +676,8 @@ const MP_HIDE=['chset','method','review','expert','gift','td'];
 const PS_HIDE=['chset','method','review','expert','rel','gift','td','order'];
 // v0.3.2: 채널별 노출 제어는 공통 영역(노출 채널 바로 아래)에 있지만 통합 APP · WEB을 고를 때만 보인다
 // v0.3.1(11-25 시안 2): 구매 후기 · 전문가 리뷰 섹션은 전시 정보 기본 설정 표의 행으로 옮겨 숨긴다
-const hideSec=(k,d)=>k==='order'||k==='ch'||k==='review'||k==='expert'||d.kind==='ps'&&PS_HIDE.includes(k)||d.kind==='mp'&&MP_HIDE.includes(k)||GUIDE_KEYS.includes(k)&&d.kind!=='mp'||k==='chset'&&!appScope(d)||secHidden(k,d);
+// 12-06: 전시 채널 섹션을 다시 보인다(전시 여부 ~ 전시 상품 배지)
+const hideSec=(k,d)=>k==='order'||k==='chset'||k==='review'||k==='expert'||d.kind==='ps'&&PS_HIDE.includes(k)||d.kind==='mp'&&MP_HIDE.includes(k)||GUIDE_KEYS.includes(k)&&d.kind!=='mp'||k==='chset'&&!appScope(d)||secHidden(k,d);
 // PS로 바꾸거나 PS 전시를 열 때: PS는 1개만, 숨긴 섹션 값은 끈다
 function psReset(d){ if(d.kind!=='ps') return; d.conn=d.conn.slice(0,1); d.areas=[]; d.method='fixed'; d.review=false; d.expert=false; d.related=false; if(d.sim) d.sim.on=false; d.orderOn=false; }
 // v0.3.2: 채널별 노출 제어는 이 화면에만 있어 필수 여부를 여기서 정한다(통합 APP · WEB을 고를 때만)
@@ -695,7 +701,17 @@ const secState=d=>{ const S=sectionState(d); S.expert={st:d.expert?'on':'off',e:
   S.info={st:S.basic.st==='done'&&S.desc.st==='done'?'done':S.basic.st==='todo'&&S.desc.st==='todo'?'todo':'warn',e:[...S.basic.e,...S.desc.e]}; }
  if(d.kind!=='mp'&&d.imgUse===false){ S.basic.e=S.basic.e.filter(t=>t!=='대표이미지를 등록하세요'); if(!S.basic.e.length) S.basic.st='done';
   S.info={st:S.basic.st==='done'&&S.desc.st==='done'?'done':S.basic.st==='todo'&&S.desc.st==='todo'?'todo':'warn',e:[...S.basic.e,...S.desc.e]}; }
+ // 12-06: 전시명 · 전시 기간 검사는 전시 채널 섹션으로 옮긴다(기본 설정에는 이미지 검사만 남는다)
+ { const isCh=t=>CH_ERR.some(r=>r.test(t)), mv=S.basic.e.filter(isCh);
+  if(mv.length){ S.basic.e=S.basic.e.filter(t=>!isCh(t)); if(!S.basic.e.length) S.basic.st='done';
+   const ce=[...S.ch.e,...mv]; S.ch={st:!d.channels.length&&!d.name.trim()?'todo':'warn',e:ce};
+   S.info={st:S.basic.st==='done'&&S.desc.st==='done'?'done':S.basic.st==='todo'&&S.desc.st==='todo'?'todo':'warn',e:[...S.basic.e,...S.desc.e]}; } }
+  S.ch.e=S.ch.e.map(t=>t==='전시명을 입력하세요'?'전시 상품명을 입력하세요':t);
+ // 12-06 노출 설정을 전시 채널로 합쳤다 : 단말기 속성 검사 결과를 전시 채널 섹션 상태로 옮긴다
+ if(S.chset&&S.chset.st==='warn'&&S.chset.e.length) S.ch={st:S.ch.st==='todo'?'todo':'warn',e:[...S.ch.e,...S.chset.e]};
+ S.chset={st:'na',e:[]};
  return S; };
+const CH_ERR=[/^전시명/,/^전시 시작일/,/^종료일/,/^전시 종료 일시/];
 // 이미지를 쓰지 않는 전시: 요금제형(공용 규칙) 또는 이미지 설정 N
 // 12-04: '이동전화 요금제형은 대표 이미지를 쓰지 않아요'(noImg)는 뺐다. 상품 유형과 관계없이 이미지 설정 Y/N으로만 정한다
 const imgOff=d=>d.imgUse===false;
@@ -1077,8 +1093,8 @@ function infoChips(){ const S=secState(E); INFO.forEach(([k])=>{ const ch=$('#is
 // MP 상품 전시: [EPC 정보 불러오기]는 연결한 MP의 이름 · 설명으로 전시명 · 설명을 채운다
 const canEpcLoad=()=>E.kind==='mp'?!!mpDemo(E.mp):E.conn.length>0;
 function mpEpcLoad(){ const m=mpDemo(E.mp); if(!m) return;
- if((E.name.trim()||E.brief.trim())&&!confirm('입력한 전시명 · 마케팅 문구를 연결한 MP의 이름 · 설명으로 바꿀까요?')) return;
- E.name=m.name.slice(0,NAME_MAX); E.brief=m.desc.slice(0,BRIEF_MAX); curI='basic'; rInfo(); rBasic(); refresh(); toast('MP 이름 · 설명으로 전시명 · 마케팅 문구를 채웠어요'); }
+ if((E.name.trim()||E.brief.trim())&&!confirm('입력한 전시 상품명 · 마케팅 문구를 연결한 MP의 이름 · 설명으로 바꿀까요?')) return;
+ E.name=m.name.slice(0,NAME_MAX); E.brief=m.desc.slice(0,BRIEF_MAX); curI='basic'; rInfo(); rBasic(); refresh(); toast('MP 이름 · 설명으로 전시 상품명 · 마케팅 문구를 채웠어요'); }
 function rInfo(){
  $('#infoList').innerHTML=INFO.map(([k,l])=>`<button type="button" role="tab" data-ik="${k}" class="${k===curI?'on':''}" aria-selected="${k===curI}">${l}<small id="ist-${k}"></small></button>`).join('');
  // 섹션 오른쪽 아래: EPC 상품 정보 가져오기 (연결 상품이 있어야 쓸 수 있다)
@@ -1088,48 +1104,95 @@ function rInfo(){
  infoChips();
  $$('#infoList [data-ik]').forEach(el=>el.addEventListener('click',()=>{ curI=el.dataset.ik; rInfo(); }));
 }
-// 순서: 전시명 → 설명 → 전시 상품 배지 → 대표이미지 → 추가이미지 → 전시 기간 → 전시 여부 (전시 채널은 전시 채널 섹션으로 이동)
-function rBasic(){
- const box=$('#sb-basic');
- { const eb=$('#epcLoad'); if(eb) eb.disabled=!canEpcLoad(); }
- box.innerHTML=` <!-- v0.2.4: 기본 정보는 연관 및 유사 상품 문구와 같은 표(왼쪽 항목명 · 오른쪽 입력) -->
- <div class="ftbl binfo">
- <!-- 12-04 노출 카테고리 : 전시 채널 바로 아래 조회 전용 행. 값 출처(FO 카테고리 관리 · 채널별 여부)는 미확정이라 '{노출 카테고리 값}'으로 둔다 -->
- <!-- 12-04 배치 : 전시 여부 → 전시 채널 → 전시명 → 마케팅 문구 → 전시 기간 → 전시 상품 배지 → 이미지 설정 → 구매 후기 → 전문가 리뷰 -->
+// 12-06 전시 채널 섹션: 전시 여부 → 상품 원장 노출 여부 → 전시 채널 → 전시 카테고리 → 전시 상품명 → 전시 상품 영문명 → 마케팅 문구 → 마케팅 문구 영문명 → 전시 기간 → 전시 상품 배지
+// 전시 카테고리 : 조회 전용 행. 값 출처(FO 카테고리 관리 · 채널별 여부)는 미확정이라 '{노출 카테고리 값}'으로 둔다
+// 12-06 구조 정리 : 전시 채널 섹션 위쪽 표는 모든 채널에 공통으로 쓰는 기본값. 아래쪽은 통합 App · Web 설정(rChset, 옛 노출 설정 섹션)
+//  통합 App(모바일) · 통합 Web(데스크톱)에서 다르게 보여 줄 문구는 아래쪽 채널별 문구 행(E.chText)에서 바꾼다. 비우면 위쪽 기본값을 쓴다
+//  T-Gate · 스마트플래너 · BSS는 항상 여기 기본값을 쓴다. 영문명 최대 글자 수(EN_MAX)는 미확정이라 40자로 둔다
+const EN_MAX=40;
+// 12-06 문구 행(전시 상품명 · 영문명 · 마케팅 문구 · 마케팅 문구 영문명)
+//  전시 채널에서 통합 App과 통합 Web을 모두 고르면 두 칸으로 나눈다 : 왼쪽 통합 App(모바일) · 기준, 오른쪽 통합 Web(데스크톱)
+//  · App 칸(기준, E[항목]) : 필수. 목록 · 검사 · 미리보기(휴대폰 화면)와 T-Gate · 스마트플래너 · BSS도 이 값을 쓴다
+//  · Web 칸(E.chText['통합 WEB'][항목]) : 선택. 비우면 App 값을 쓴다
+//  하나만 고르거나 둘 다 고르지 않으면 한 칸(기준 값)만 둔다. [전제] 다른 채널이 App(모바일) 문구를 쓰는 것은 FO 확인 필요
+const TX_ID={name:'fName',nameEn:'fNameEn',brief:'fBrief',briefEn:'fBriefEn'};
+const TX_PH={name:'전시 상품명을 입력하세요',nameEn:'전시 상품 영문명을 입력하세요',brief:'마케팅 문구를 작성하세요',briefEn:'마케팅 문구 영문명을 작성하세요'};
+const txCan=d=>d.kind!=='ps'&&d.kind!=='mp'&&APP_CH.every(c=>d.channels.includes(c));
+const TX_WEB='통합 WEB';
+function txRow(k,l){
+ const mx=CTX.find(x=>x[0]===k)[2](), two=txCan(E);
+ const main=`<input type="text" id="${TX_ID[k]}" value="${esc(E[k])}" maxlength="${mx}" placeholder="${TX_PH[k]}" aria-label="${l}${two?' (통합 App · 기준)':''}" style="width:100%">`;
+ if(!two) return seoRow(l,null,main);
+ const web=`<input type="text" data-ctx="${k}" data-cc="${TX_WEB}" value="${esc(chTextOf(E,TX_WEB)[k]||'')}" maxlength="${mx}" placeholder="${esc(ctxPh(k))}" aria-label="${l} (통합 Web)">`;
+ return seoRow(l,null,`<div class="tx-2">${main}${web}</div>`);
+}
+// 두 칸일 때 문구 행 위에 붙는 열 제목 행
+const txHead=()=>txCan(E)?'<div class="ft-row tx-head"><div class="ft-l"></div><div class="ft-v"><div class="tx-2"><span>통합 App (모바일) · 기준</span><span>통합 Web (데스크톱) · 비우면 App과 같음</span></div></div></div>':'';
+function rChInfo(){
+ const box=$('#sb-ch'); if(!box) return;
+ if(E.nameEn==null) E.nameEn=''; if(E.briefEn==null) E.briefEn=''; if(E.epcShow==null) E.epcShow=true;
+ // 이전 시안(디바이스별 따로 설정)의 저장값은 쓰지 않는다
+ delete E.devMob; delete E.devMode;
+ delete E.chSplit; E.chText=E.chText||{};
+ // 두 칸이 아니면(통합 App · Web 중 하나라도 빠짐) Web 문구를 남기지 않는다. App 문구는 기준 값(E[항목])에 둔다
+ if(!txCan(E)) E.chText={}; else Object.keys(E.chText).forEach(c=>{ if(c!==TX_WEB) delete E.chText[c]; });
+ const all=CHS.every(c=>E.channels.includes(c));
+ box.innerHTML=`<div class="ftbl binfo">
  ${seoRow('전시 여부',null,yn('dShow','전시 여부',E.show))}
- ${chRow()}
- ${seoRow('노출 카테고리',null,'<span class="cat-val">{노출 카테고리 값}</span>')}
- ${seoRow('전시명',null,`<input type="text" id="fName" value="${esc(E.name)}" maxlength="${NAME_MAX}" placeholder="전시명을 입력하세요" aria-label="전시명" style="width:100%">`)}
- ${seoRow('마케팅 문구',null,`<input type="text" id="fBrief" value="${esc(E.brief)}" maxlength="${BRIEF_MAX}" placeholder="마케팅 문구를 작성하세요" aria-label="마케팅 문구" style="width:100%">`)}
+ ${seoRow('상품 원장 노출 여부',null,yn('dEpcShow','상품 원장 노출 여부',E.epcShow!==false))}
+ ${seoRow('전시 채널',null,`<div class="chg"><label class="chc all"><input type="checkbox" id="chAll" ${all?'checked':''}>전체</label>${CHS.map(c=>`<label class="chc"><input type="checkbox" data-ch="${c}" ${E.channels.includes(c)?'checked':''}>${CH_LB[c]||c}</label>`).join('')}</div>`)}
+ ${seoRow('전시 카테고리',null,'<span class="cat-val">{노출 카테고리 값}</span>')}
+ ${txHead()}${CTX.map(([k,l])=>txRow(k,l)).join('')}
  ${seoRow('전시 기간',null,`<div class="row dtr" style="margin:0"><input type="datetime-local" id="fFrom" value="${E.from?`${E.from}T${E.fromTime||'00:00'}`:''}" aria-label="전시 시작 일시"><span class="dt-sep">-</span><input type="datetime-local" id="fTo" value="${!E.noEnd&&E.to?`${E.to}T${E.toTime||'23:59'}`:''}" aria-label="전시 종료 일시" ${E.noEnd?'disabled':''}><label class="chkl"><input type="checkbox" id="noEnd" ${E.noEnd?'checked':''}>종료일 없음</label></div>`)}
  ${seoRow('전시 상품 배지',null,`<div class="row" style="gap:8px;margin:0"><button type="button" class="bd-add" id="bAdd" aria-label="전시 상품 배지 추가" ${E.badges.length<BADGE_MAX?'':'disabled'}>+</button>${autoBadges(E).map(b=>`<span class="bd auto" style="${bstyle(b)}" title="${b.from} 섹션 설정으로 자동 표시">${esc(b.t)}<small>자동</small></span>`).join('')}${E.badges.map((b,i)=>`<span class="bd" style="${bstyle(b)};cursor:default">${esc(b.t)}<button type="button" class="x" data-bx="${i}" aria-label="${esc(b.t)} 삭제">×</button></span>`).join('')}${E.badges.length<BADGE_MAX?'<span class="bin-w"><input type="text" id="bIn" maxlength="10" placeholder="입력" aria-label="전시 상품 배지 추가 (Enter로 추가)" size="4"><button type="button" class="x" id="bInClr" aria-label="입력 지우기">×</button></span>':''}</div><div class="er" id="berr"></div>`)}
- ${E.kind==='mp'?seoRow('대표 이미지',null,`<div class="mp-noimg">${MP_NOIMG}</div>`)+seoRow('추가 이미지',null,`<div class="mp-noimg">${MP_NOIMG_SUB}</div>`):seoRow('이미지 설정',null,yn('imgUse','이미지 설정 여부',E.imgUse!==false))+(E.imgUse===false?'':seoRow('대표 이미지',null,mainImgHtml())+seoRow('추가 이미지',null,subImgHtml()))}
- ${E.kind==='po'?seoRow('구매 후기',null,yn('bRvUse','구매 후기 사용 여부',E.review)):''}
- ${E.kind==='po'?seoRow('전문가 리뷰',null,yn('bExUse','전문가 리뷰 사용 여부',E.expert)):''}
- </div>`;
- bindChRow();
- $('#fName').addEventListener('input',e=>{ E.name=e.target.value; refresh(); });
- $('#fBrief').addEventListener('input',e=>{ E.brief=e.target.value; refresh(); });
+ </div>
+ <div class="cn-foot"><button type="button" class="btn" id="epcLoadCh" ${canEpcLoad()?'':'disabled'}>EPC 상품 정보 가져오기</button></div>
+ <div id="chsetBox"></div>`;
+ // 12-06 노출 설정(통합 App · Web 설정)은 이 섹션 아래쪽에 그린다
+ rChset();
+ // 12-06 EPC 상품 정보 가져오기 : 전시 채널 항목(상품명 · 영문명 · 마케팅 문구 · 마케팅 문구 영문명 · 기간 · 배지)을 항목별로 골라 불러온다(openChEpcLoad)
+ $('#epcLoadCh').addEventListener('click',openChEpcLoad);
+ // 전시 채널: 바뀌면 채널에 기대는 영역(노출 설정 등)도 다시 그린다
+ { const ca=$('#chAll'); ca.indeterminate=!all&&E.channels.length>0;
+  const set=v=>{ E.channels=v; onOrderChange(); };
+  ca.addEventListener('change',e=>set(e.target.checked?CHS.slice():[]));
+  $$('#sb-ch [data-ch]').forEach(c=>c.addEventListener('change',()=>{ const v=c.dataset.ch; set(CHS.filter(x=>x===v?c.checked:E.channels.includes(x))); })); }
+ // 문구가 바뀌면 노출 설정의 채널별 문구 placeholder(기본값 표시)도 맞춘다
+ Object.entries(TX_ID).forEach(([k,id])=>$('#'+id).addEventListener('input',e=>{ E[k]=e.target.value; $$(`#sb-ch [data-ctx="${k}"]`).forEach(t=>{ t.placeholder=ctxPh(k); }); refresh(); }));
+ $$('#sb-ch [data-ctx]').forEach(x=>x.addEventListener('input',()=>{ const k=x.dataset.ctx, c=x.dataset.cc, o=E.chText[c]=Object.assign({},E.chText[c]); if(x.value.trim()) o[k]=x.value; else delete o[k]; refresh(); }));
  // 전시 기간: 일시 한 칸(YYYY.MM.DD HH:MM). 저장값은 날짜(from · to)와 시간(fromTime · toTime)으로 나눠 둔다
  $('#fFrom').addEventListener('change',e=>{ const [d,t]=e.target.value.split('T'); E.from=d||''; E.fromTime=t||'00:00'; refresh(); });
  $('#fTo').addEventListener('change',e=>{ const [d,t]=e.target.value.split('T'); E.to=d||''; E.toTime=t||'23:59'; refresh(); });
- $('#noEnd').addEventListener('change',e=>{ E.noEnd=e.target.checked; if(E.noEnd) E.to=''; rBasic(); refresh(); if(!E.noEnd) $('#fTo').focus(); });
- $$('#sb-basic input[name=dShow]').forEach(r=>r.addEventListener('change',()=>{ E.show=r.value==='Y'; refresh(); }));
- // 12-01 이미지 설정 여부: N이면 대표 · 추가 이미지 행을 숨기고 필수 검사 · 미리보기에서 뺀다(등록한 이미지는 지우지 않는다)
- $$('#sb-basic input[name=imgUse]').forEach(r=>r.addEventListener('change',()=>{ E.imgUse=r.value==='Y'; E.imgAuto=false; rBasic(); refresh(); toast(E.imgUse?'대표 · 추가 이미지를 설정해요':'이미지를 쓰지 않아요'); }));
- // v0.3.1(11-25 시안 2): 구매 후기 · 전문가 리뷰는 별도 섹션 대신 기본 설정 표의 Y/N 행(PO 상품 전시만)
- $$('#sb-basic input[name=bRvUse]').forEach(x=>x.addEventListener('change',()=>{ E.review=x.value==='Y'; if(!E.review&&PVTAB==='review') PVTAB='order'; refresh(); toast(E.review?'구매후기를 노출해요':'구매후기를 숨겼어요'); }));
- $$('#sb-basic input[name=bExUse]').forEach(x=>x.addEventListener('change',()=>{ E.expert=x.value==='Y'; if(!E.expert&&PVTAB==='expert') PVTAB='order'; refresh(); toast(E.expert?'전문가 리뷰를 노출해요':'전문가 리뷰를 숨겼어요'); }));
- bindImgs();
+ $('#noEnd').addEventListener('change',e=>{ E.noEnd=e.target.checked; if(E.noEnd) E.to=''; rChInfo(); refresh(); if(!E.noEnd) $('#fTo').focus(); });
+ $$('#sb-ch input[name=dShow]').forEach(r=>r.addEventListener('change',()=>{ E.show=r.value==='Y'; refresh(); }));
+ $$('#sb-ch input[name=dEpcShow]').forEach(r=>r.addEventListener('change',()=>{ E.epcShow=r.value==='Y'; refresh(); }));
  // 전시 상품 배지: 한 줄 입력. 문구를 넣고 Enter로 추가, 칩의 ×로 삭제. 색상은 순서대로 돌아가는 기본색(채움)
- $$('#sb-basic [data-bx]').forEach(b=>b.addEventListener('click',()=>{ E.badges.splice(+b.dataset.bx,1); rBasic(); refresh(); }));
+ $$('#sb-ch [data-bx]').forEach(b=>b.addEventListener('click',()=>{ E.badges.splice(+b.dataset.bx,1); rChInfo(); refresh(); }));
  // v0.3.1(11-25 시안 2): [+]는 입력 칩에 커서를 두거나, 입력한 문구가 있으면 추가한다. 입력 칩의 ×는 입력을 지운다
  const bi=$('#bIn'); if(bi){ const fit=()=>{ bi.size=Math.max(4,bi.value.length+1); }; bi.addEventListener('input',()=>{ fit(); $('#berr').textContent=''; });
   $('#bInClr').addEventListener('click',()=>{ bi.value=''; fit(); bi.focus(); });
   $('#bAdd').addEventListener('click',()=>{ if(bi.value.trim()) bi.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'})); else bi.focus(); });
   bi.addEventListener('keydown',e=>{ if(e.key!=='Enter'||e.isComposing) return; e.preventDefault(); const t=bi.value.trim(); if(!t) return;
    if(E.badges.some(b=>b.t===t)){ $('#berr').textContent='같은 문구의 배지가 이미 있어요'; return; }
-   E.badges.push({t,c:BCOL[E.badges.length%BCOL.length][1],s:'f'}); rBasic(); refresh(); const n=$('#bIn'); if(n) n.focus(); }); }
+   E.badges.push({t,c:BCOL[E.badges.length%BCOL.length][1],s:'f'}); rChInfo(); refresh(); const n=$('#bIn'); if(n) n.focus(); }); }
+}
+// 전시 정보 › 기본 설정: 이미지 설정 → 대표 · 추가 이미지 → 구매 후기 → 전문가 리뷰 (12-06: 나머지 행은 전시 채널 섹션으로 옮겼다)
+// 전시명 · 배지 등을 바꾸는 곳(EPC 정보 불러오기 등)이 rBasic만 부르므로 전시 채널 표도 함께 다시 그린다
+function rBasic(){
+ rChInfo();
+ const box=$('#sb-basic');
+ { const eb=$('#epcLoad'); if(eb) eb.disabled=!canEpcLoad(); }
+ box.innerHTML=`<div class="ftbl binfo">
+ ${E.kind==='mp'?seoRow('대표 이미지',null,`<div class="mp-noimg">${MP_NOIMG}</div>`)+seoRow('추가 이미지',null,`<div class="mp-noimg">${MP_NOIMG_SUB}</div>`):seoRow('이미지 설정',null,yn('imgUse','이미지 설정 여부',E.imgUse!==false))+(E.imgUse===false?'':seoRow('대표 이미지',null,mainImgHtml())+seoRow('추가 이미지',null,subImgHtml()))}
+ ${E.kind==='po'?seoRow('구매 후기',null,yn('bRvUse','구매 후기 사용 여부',E.review)):''}
+ ${E.kind==='po'?seoRow('전문가 리뷰',null,yn('bExUse','전문가 리뷰 사용 여부',E.expert)):''}
+ </div>`;
+ // 12-01 이미지 설정 여부: N이면 대표 · 추가 이미지 행을 숨기고 필수 검사 · 미리보기에서 뺀다(등록한 이미지는 지우지 않는다)
+ $$('#sb-basic input[name=imgUse]').forEach(r=>r.addEventListener('change',()=>{ E.imgUse=r.value==='Y'; E.imgAuto=false; rBasic(); refresh(); toast(E.imgUse?'대표 · 추가 이미지를 설정해요':'이미지를 쓰지 않아요'); }));
+ // v0.3.1(11-25 시안 2): 구매 후기 · 전문가 리뷰는 별도 섹션 대신 기본 설정 표의 Y/N 행(PO 상품 전시만)
+ $$('#sb-basic input[name=bRvUse]').forEach(x=>x.addEventListener('change',()=>{ E.review=x.value==='Y'; if(!E.review&&PVTAB==='review') PVTAB='order'; refresh(); toast(E.review?'구매후기를 노출해요':'구매후기를 숨겼어요'); }));
+ $$('#sb-basic input[name=bExUse]').forEach(x=>x.addEventListener('change',()=>{ E.expert=x.value==='Y'; if(!E.expert&&PVTAB==='expert') PVTAB='order'; refresh(); toast(E.expert?'전문가 리뷰를 노출해요':'전문가 리뷰를 숨겼어요'); }));
+ bindImgs();
 }
 const readImgs=files=>Promise.all(files.map(f=>new Promise(r=>{ const rd=new FileReader(); rd.onload=()=>r({n:f.name,u:rd.result}); rd.readAsDataURL(f); })));
 // 전시 상품 배지 최대 개수 · 전시명 · 설명 최대 글자 수
@@ -1576,48 +1639,65 @@ function openBenefitModal(kind){
  modal(G?(E.giftSrc==='own'?'상품 설정':'EPC 상품 설정'):`${nm} 조회`,G?'T기프트 · 사은품':`EPC에 등록된 ${nm}를 조회해 이 전시에 붙여요`,900); draw();
 }
 
-// ---------- 7. 검색 노출 설정 (SEO) ----------
-// 사용여부(N/Y) · Tag(최대 10개) · Page Title(25자) · Description(200자) · Meta Image(1200×630). 항목마다 AI 추천으로 채울 수 있다
-const KW_MAX=10, SEO_TITLE=25, SEO_DESC=200;
-function addKw(raw){ const s=E.search; let n=0; raw.split(',').map(x=>x.trim()).filter(Boolean).forEach(v=>{ if(s.kw.length<KW_MAX&&!s.kw.includes(v)){ s.kw.push(v); n++; } }); return n; }
+// ---------- 7. 메타 태그 정보 (SEO/GEO) ----------
+// 12-06 시안 : 검색 엔진 노출 여부(Y/N) · 검색 설정(title · description · keyword) · SNS 공유 설정(og:title · og:description · og:image) 3단 표
+// title · og:title은 공통 규칙({상품명} < {카테고리}) 또는 직접 입력. 직접 입력을 고르면 입력 칸이 열린다. AI 추천은 직접 입력으로 바꾸고 값을 채운다
+// og:image는 상품 대표 이미지 또는 직접 등록. 이미지를 올리면 직접 등록으로 바뀐다
+const KW_MAX=10, SEO_TITLE=25, SEO_DESC=200, SEO_RULE='{상품명} < {카테고리}';
 // AI 추천: 전시명·연결 상품·상세 설명을 바탕으로 만든다 (프로토타입용 규칙)
 function seoSuggest(k){
  const P=connPOs(E), nm=nameText(E.name)||(P[0]&&P[0].name)||'';
  if(k==='kw') return [...new Set([...nm.split(/[\s:+&·]+/),...P.flatMap(p=>[p.type,...p.name.split(/[\s:]+/)])].map(x=>x.trim()).filter(x=>x.length>1&&!/^\d/.test(x)))].slice(0,5);
- if(k==='title') return nm.slice(0,SEO_TITLE);
+ if(k==='title'||k==='ogTitle') return nm.slice(0,SEO_TITLE);
  const body=(E.descMode==='html'?htmlText(E.descHtml):'')||(P[0]&&P[0].desc)||'';
  return (nm&&body?`${nm} - ${body}`:nm||body).slice(0,SEO_DESC);
 }
 // Y/N 라디오 (v0.3.1 11-25 시안 2: Y를 앞에)
 const yn=(name,label,on)=>`<span class="srch-radio" role="radiogroup" aria-label="${label}"><label><input type="radio" name="${name}" value="Y" ${on?'checked':''}>Y</label><label><input type="radio" name="${name}" value="N" ${on?'':'checked'}>N</label></span>`;
 const seoRow=(label,cnt,field,hint)=>`<div class="ft-row"><div class="ft-l">${label}${cnt!=null?`<br><span id="${cnt.id}">(${cnt.v})</span>`:''}</div><div class="ft-v">${field}${hint?`<p class="ft-hint">${hint}</p>`:''}</div></div>`;
+const aiBtn=(k,label)=>`<button type="button" class="btn ai-out" data-ai="${k}" aria-label="${label} AI 추천">AI 추천</button>`;
 function rSearch(){
  const s=E.search;
- $('#sb-search').innerHTML=`${guide('<b>네이버 · 구글 같은 검색엔진에서 이 페이지가 어떻게 보일지 설정합니다.</b>','내용을 정확히 이해할 수 있도록 작성하세요.').replace('class="guide"','class="guide" style="margin:0 0 24px"')}
- <div class="ftbl">
- ${seoRow('Tag',null,`<div class="ft-f"><button type="button" class="btn ai-out" data-ai="kw">AI 추천</button><div class="tag-box" id="kwBox">${s.kw.map((k,i)=>`<span class="tag-chip">${esc(k)}<button type="button" data-kx="${i}" aria-label="${esc(k)} 삭제">×</button></span>`).join('')}<input type="text" id="kwIn" placeholder="${s.kw.length<KW_MAX?'고객이 검색할 만한 단어를 입력하세요':'최대 개수에 도달했어요'}" ${s.kw.length<KW_MAX?'':'disabled'} aria-label="Tag"></div></div>`,'*콤마(,)로 구분해 입력하세요')}
- ${seoRow('Page Title',null,`<div class="ft-f"><button type="button" class="btn ai-out" data-ai="title">AI 추천</button><input type="text" id="sTitle" value="${esc(s.title)}" maxlength="${SEO_TITLE}" placeholder="검색결과에 보여지는 제목을 입력하세요" aria-label="Page Title"></div>`)}
- ${seoRow('Description',null,`<div class="ft-f"><button type="button" class="btn ai-out" data-ai="desc">AI 추천</button><input type="text" id="sDesc" value="${esc(s.desc)}" maxlength="${SEO_DESC}" placeholder="검색결과에 보여지는 설명을 입력하세요" aria-label="Description"></div>`)}
- ${seoRow('Meta Image',null,`<div class="img-list">${s.og?`<div class="img-thumb">${s.og.u?`<img src="${s.og.u}" alt="${esc(s.og.n)}">`:`<div class="img-ph">${svg(IC.image)}${esc(s.og.n)}</div>`}<button type="button" class="x" id="ogDel" aria-label="Meta Image 삭제">×</button></div>`:'<button type="button" class="img-add" id="ogAdd"><b>+</b>이미지 등록</button>'}</div>
-  ${imgMeta(null,'','1장만 등록할 수 있습니다.','Meta Image','1200 * 630','JPG, JPEG, PNG, GIF, BMP')}`)}
+ if(s.expose==null) s.expose=true;
+ if(!s.titleMode) s.titleMode='rule'; if(!s.ogTitleMode) s.ogTitleMode='rule'; if(!s.ogImgMode) s.ogImgMode='main';
+ if(s.ogTitle==null) s.ogTitle=''; if(s.ogDesc==null) s.ogDesc=''; if(s.ogAlt==null) s.ogAlt='';
+ // 공통 규칙 / 직접 입력 2줄 (title · og:title)
+ const ruleField=(k,label)=>{ const own=s[k+'Mode']==='own', v=k==='title'?s.title:s.ogTitle;
+  return `<div class="mt-line"><label class="mt-rd"><input type="radio" name="${k}Mode" value="rule" ${own?'':'checked'}>공통 규칙</label><input type="text" class="mt-in" value="${SEO_RULE}" readonly aria-label="${label} 공통 규칙"></div>
+  <div class="mt-line"><label class="mt-rd"><input type="radio" name="${k}Mode" value="own" ${own?'checked':''}>직접 입력</label>${aiBtn(k,label)}<input type="text" class="mt-in" id="mt-${k}" value="${esc(v)}" maxlength="${SEO_TITLE}" placeholder="직접 입력을 선택하면 입력할 수 있습니다" aria-label="${label} 직접 입력" ${own?'':'disabled'}></div>`; };
+ const og=s.og, ogOwn=s.ogImgMode==='own';
+ $('#sb-search').innerHTML=`<div class="mt-tbl">
+  <div class="mt-l mt-span2">검색 엔진 노출 여부</div><div class="mt-v">${yn('sExpose','검색 엔진 노출 여부',s.expose)}</div>
+  <div class="mt-l mt-g" style="grid-row:span 3">검색 설정</div>
+  <div class="mt-l">title</div><div class="mt-v">${ruleField('title','title')}</div>
+  <div class="mt-l">description</div><div class="mt-v"><div class="mt-line">${aiBtn('desc','description')}<input type="text" class="mt-in" id="mt-desc" value="${esc(s.desc)}" maxlength="${SEO_DESC}" placeholder="description을 입력하세요" aria-label="description"></div></div>
+  <div class="mt-l">keyword</div><div class="mt-v"><div class="mt-line">${aiBtn('kw','keyword')}<input type="text" class="mt-in" id="mt-kw" value="${esc(s.kw.join(', '))}" placeholder="검색 키워드를 콤마(,)로 구분해 입력하세요" aria-label="keyword"></div></div>
+  <div class="mt-l mt-g" style="grid-row:span 3">SNS 공유 설정</div>
+  <div class="mt-l">og:title</div><div class="mt-v">${ruleField('ogTitle','og:title')}</div>
+  <div class="mt-l">og:description</div><div class="mt-v"><div class="mt-line">${aiBtn('ogDesc','og:description')}<input type="text" class="mt-in" id="mt-ogDesc" value="${esc(s.ogDesc)}" maxlength="${SEO_DESC}" placeholder="SNS 공유 시 보여지는 설명을 입력하세요" aria-label="og:description"></div></div>
+  <div class="mt-l">og:image</div><div class="mt-v">
+   <div class="mt-rds"><label class="mt-rd"><input type="radio" name="ogImgMode" value="main" ${ogOwn?'':'checked'}>상품 대표 이미지</label><label class="mt-rd"><input type="radio" name="ogImgMode" value="own" ${ogOwn?'checked':''}>직접 등록</label></div>
+   <div class="mt-og">${og?`<div class="img-thumb mt-ogbox">${og.u?`<img src="${og.u}" alt="${esc(s.ogAlt||og.n)}">`:`<div class="img-ph">${svg(IC.image)}${esc(og.n)}</div>`}<button type="button" class="x" id="ogDel" aria-label="og:image 삭제">×</button></div>`:'<button type="button" class="mt-ogbox mt-ogadd" id="ogAdd" aria-label="og:image 등록"><b>+</b></button>'}</div>
+   <input type="text" class="mt-alt" id="mt-ogAlt" value="${esc(s.ogAlt)}" maxlength="20" placeholder="설명을 입력하세요" aria-label="og:image 설명">
+   <ul class="mt-meta"><li>업로드 된 파일명 : ${og?esc(og.n):'-'}</li><li>권장 규격 : 1200 × 630px</li><li>권장 형식 : JPG, JPEG, PNG · 5MB 이하</li></ul>
+  </div>
  </div>`;
- $$('#sb-search [data-kx]').forEach(b=>b.addEventListener('click',()=>{ s.kw.splice(+b.dataset.kx,1); rSearch(); refresh(); }));
- $('#kwBox').addEventListener('click',e=>{ if(e.target.id==='kwBox') $('#kwIn').focus(); });
- const ki=$('#kwIn');
- const commit=()=>{ if(!ki.value.trim()) return; addKw(ki.value); rSearch(); refresh(); const n=$('#kwIn'); if(n&&!n.disabled) n.focus(); };
- ki.addEventListener('keydown',e=>{ if(e.isComposing) return; if(e.key==='Enter'){ e.preventDefault(); commit(); } else if(e.key==='Backspace'&&!ki.value&&s.kw.length){ s.kw.pop(); rSearch(); refresh(); $('#kwIn').focus(); } });
- ki.addEventListener('input',()=>{ if(ki.value.includes(',')) commit(); });
- ki.addEventListener('blur',()=>{ if(ki.value.trim()) commit(); });
- $('#sTitle').addEventListener('input',e=>{ s.title=e.target.value; refresh(); });
- $('#sDesc').addEventListener('input',e=>{ s.desc=e.target.value; refresh(); });
+ const R=(n,f)=>$$(`#sb-search input[name=${n}]`).forEach(r=>r.addEventListener('change',()=>{ f(r.value); rSearch(); refresh(); }));
+ R('sExpose',v=>{ s.expose=v==='Y'; });
+ R('titleMode',v=>{ s.titleMode=v; }); R('ogTitleMode',v=>{ s.ogTitleMode=v; }); R('ogImgMode',v=>{ s.ogImgMode=v; });
+ const I=(id,f)=>$('#mt-'+id).addEventListener('input',e=>{ f(e.target.value); refresh(); });
+ I('title',v=>{ s.title=v; }); I('ogTitle',v=>{ s.ogTitle=v; }); I('desc',v=>{ s.desc=v; }); I('ogDesc',v=>{ s.ogDesc=v; }); I('ogAlt',v=>{ s.ogAlt=v; });
+ I('kw',v=>{ s.kw=[...new Set(v.split(',').map(x=>x.trim()).filter(Boolean))].slice(0,KW_MAX); });
+ const NM={title:'title',ogTitle:'og:title',desc:'description',ogDesc:'og:description',kw:'keyword'};
  $$('#sb-search [data-ai]').forEach(b=>b.addEventListener('click',()=>{ const k=b.dataset.ai, v=seoSuggest(k);
-  if(!(k==='kw'?v.length:v)){ toast('전시명이나 연결 상품을 먼저 입력하세요'); return; }
-  if(k==='kw') s.kw=v; else if(k==='title') s.title=v; else s.desc=v;
-  rSearch(); refresh(); toast(k==='kw'?`Tag ${v.length}개를 추천했어요`:`${k==='title'?'Page Title':'Description'}을 추천했어요`); }));
+  if(!(k==='kw'?v.length:v)){ toast('전시 상품명이나 연결 상품을 먼저 입력하세요'); return; }
+  if(k==='kw') s.kw=v; else s[k]=v;
+  if(k==='title'||k==='ogTitle') s[k+'Mode']='own';
+  rSearch(); refresh(); toast(k==='kw'?`keyword ${v.length}개를 추천했어요`:`${NM[k]}을 추천했어요`); }));
  const oa=$('#ogAdd'); if(oa) oa.addEventListener('click',()=>$('#ogFile').click());
  const od=$('#ogDel'); if(od) od.addEventListener('click',()=>{ s.og=null; rSearch(); refresh(); });
 }
-$('#ogFile').addEventListener('change',e=>{ const fs=[...e.target.files]; e.target.value=''; readImgs(fs.slice(0,1)).then(l=>{ if(!l[0]) return; E.search.og=l[0]; rSearch(); refresh(); toast('Meta Image를 등록했어요'); }); });
+$('#ogFile').addEventListener('change',e=>{ const fs=[...e.target.files]; e.target.value=''; readImgs(fs.slice(0,1)).then(l=>{ if(!l[0]) return; E.search.og=l[0]; E.search.ogImgMode='own'; rSearch(); refresh(); toast('og:image를 등록했어요'); }); });
 
 // ---------- 7-1. 오퍼링 문구(CVM) ----------
 // 고객 맞춤 제안(CVM)에 쓸 문구. 개수만큼 입력 칸을 보이고, AI 추천은 10자 안팎의 기본 문구로 채운다 (프로토타입용 샘플)
@@ -2034,8 +2114,8 @@ function openEpcLoad(){ EL={name:-1,imgs:new Set()}; modal('EPC 정보 불러오
 function drawEpcLoad(){
  const P=connPOs(E), has=f=>[E.main,...E.subs].some(m=>m&&m.n===f);
  const radio=(key,label,curv,val)=>`<div class="mrow"><div class="fl">${label}${EL[key]>=0?' <span class="chip acc">변경</span>':''}</div><div><label class="op ${EL[key]<0?'on':''}"><input type="radio" name="el${key}" data-el="${key}" value="-1" ${EL[key]<0?'checked':''}><span style="flex:1;color:${curv?'inherit':'var(--muted)'}">${esc(curv)||'미입력'}</span><span class="chip">현재 값 유지</span></label>${P.map((p,i)=>`<label class="op ${EL[key]===i?'on':''}"><input type="radio" name="el${key}" data-el="${key}" value="${i}" ${EL[key]===i?'checked':''}><span style="flex:1">${esc(val(p))}</span><span class="pill">${esc(p.name)}</span></label>`).join('')}</div></div>`;
- $('#mBody').innerHTML=`<div class="mfill"><span class="pill">한 번에 채우기</span><select id="elAll"><option value="">상품 선택</option>${P.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('')}</select><span class="pill">${noImg(E)?'전시명을':'전시명·이미지를'} 그 상품 값으로</span></div>
- ${radio('name','전시명',E.name,p=>p.name)}
+ $('#mBody').innerHTML=`<div class="mfill"><span class="pill">한 번에 채우기</span><select id="elAll"><option value="">상품 선택</option>${P.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('')}</select><span class="pill">${noImg(E)?'전시 상품명을':'전시 상품명·이미지를'} 그 상품 값으로</span></div>
+ ${radio('name','전시 상품명',E.name,p=>p.name)}
  ${imgOff(E)?'':`<div class="mrow"><div class="fl">이미지${EL.imgs.size?` <span class="chip acc">+${EL.imgs.size}</span>`:''}</div><div><p class="pill" style="margin:0 0 6px">현재 대표 ${E.main?1:0}장 · 추가 ${E.subs.length}장 · 대표이미지가 비어 있으면 첫 장을 대표로, 나머지는 추가이미지로 넣어요</p>${P.flatMap(p=>p.img.map(f=>{ const h=has(f); return `<label class="op ${EL.imgs.has(f)?'on':''}" ${h?'style="opacity:.5"':''}><input type="checkbox" data-img="${esc(f)}" ${EL.imgs.has(f)||h?'checked':''} ${h?'disabled':''}><span style="flex:1">${esc(f)}${h?' · 이미 등록됨':''}</span><span class="pill">${esc(p.name)}</span></label>`; })).join('')}</div></div>`}`;
  $('#elAll').addEventListener('change',e=>{ const i=e.target.value; if(i==='') return; EL.name=+i; if(!imgOff(E)) P[+i].img.forEach(f=>{ if(!has(f)) EL.imgs.add(f); }); drawEpcLoad(); });
  $$('#mBody [data-el]').forEach(r=>r.addEventListener('change',()=>{ EL[r.dataset.el]=+r.value; drawEpcLoad(); }));
@@ -2045,6 +2125,53 @@ function drawEpcLoad(){
  $('#mFoot').innerHTML=`<button type="button" class="btn" id="mc" style="margin-left:auto">취소</button><button type="button" class="btn primary" id="mo" ${n?'':'disabled'}>적용</button>`;
  $('#mc').addEventListener('click',closeModal);
  $('#mo').addEventListener('click',()=>{ if(EL.name>=0) E.name=P[EL.name].name; const add=[...EL.imgs].map(img); if(!E.main&&add.length) E.main=add.shift(); E.subs.push(...add.slice(0,Math.max(0,SUB_MAX-E.subs.length))); syncImgs(); closeModal(); rBasic(); refresh(); toast(`${n}개 항목을 적용했어요`); });
+}
+// 12-06 전시 채널 › EPC 상품 정보 가져오기 (항목별 선택)
+// 불러오는 항목 : 전시 상품명 · 전시 상품 영문명 · 마케팅 문구 · 마케팅 문구 영문명 · 전시 기간 · 전시 상품 배지. 전시 채널 섹션의 기본값에 들어간다
+// 출처 : 일반 전시 = 연결 상품(PO), MP 상품 전시 = 연결한 MP
+// [전제] EPC에 영문명 · 마케팅 문구 영문명 · 전시 기간 · 배지 필드가 아직 없다(미확정). EPC 값(nameEn · briefEn · from · to · badges)이 있으면 그 값을 쓰고,
+//  없으면 아래 규칙으로 만든 시연값을 쓰고 팝업에 '시연값'으로 표시한다. EPC 필드가 정해지면 이 규칙만 걷어내면 된다
+const EN_DICT={'갤럭시':'Galaxy','플립':'Flip','폴드':'Fold','블루':'Blue','실버':'Silver','블랙':'Black','화이트':'White','그린':'Green','핑크':'Pink','골드':'Gold','그레이':'Gray','요금제':'Plan','베스트':'Best','구독':'Subscription','태블릿':'Tablet','워치':'Watch','버즈':'Buds','유튜브':'YouTube','데이터':'Data','무제한':'Unlimited','인터넷':'Internet','결합':'Bundle','할인':'Discount','프리미엄':'Premium','플러스':'Plus','라이트':'Lite','스페셜':'Special'};
+const BRIEF_EN_DEMO={'기기서비스':'Get the latest device','요금제':'Find the plan that fits you','구독서비스':'Enjoy more with subscription','이동전화':'Find the plan that fits you'};
+const BADGE_DEMO={'기기서비스':'신규','요금제':'온라인 전용','구독서비스':'구독 혜택'};
+const toEn=s=>String(s||'').split(/\s+/).map(w=>Object.entries(EN_DICT).reduce((x,[k,v])=>x.split(k).join(v),w).replace(/[가-힣]+/g,'')).filter(Boolean).join(' ');
+// 출처 하나의 값: {v:값, demo:시연값 여부}
+function chSrcVals(p,mp){
+ const nm=p.name||'', ty=mp?'요금제':p.type, en=p.nameEn||toEn(nm);
+ return {
+  name:{v:nm.slice(0,NAME_MAX),demo:false},
+  nameEn:{v:(p.nameEn||en).slice(0,EN_MAX),demo:!p.nameEn},
+  brief:{v:(p.brief||p.desc||'').slice(0,BRIEF_MAX),demo:false},
+  briefEn:{v:(p.briefEn||BRIEF_EN_DEMO[ty]||'Special offer for you').slice(0,EN_MAX),demo:!p.briefEn},
+  period:p.from?{v:{from:p.from,fromTime:'00:00',to:p.to||'',toTime:'23:59',noEnd:!p.to},demo:false}:{v:{from:TODAY,fromTime:'00:00',to:'',toTime:'23:59',noEnd:true},demo:true},
+  badges:p.badges?{v:p.badges.slice(0,BADGE_MAX),demo:false}:{v:[{t:BADGE_DEMO[ty]||'추천',c:BCOL[0][1],s:'f'}],demo:true},
+ };
+}
+const CHL_ITEMS=[['name','전시 상품명'],['nameEn','전시 상품 영문명'],['brief','마케팅 문구'],['briefEn','마케팅 문구 영문명'],['period','전시 기간'],['badges','전시 상품 배지']];
+const perTxt=v=>v.from?`${v.from} ${v.fromTime||'00:00'} ~ ${v.noEnd?'종료일 없음':`${v.to} ${v.toTime||'23:59'}`}`:'';
+const chlTxt=(k,v)=>k==='period'?perTxt(v):k==='badges'?v.map(b=>b.t).join(', '):v;
+let CHL={};
+function openChEpcLoad(){ CHL={}; CHL_ITEMS.forEach(([k])=>CHL[k]=-1); modal('EPC 상품 정보 가져오기','',760); drawChEpcLoad(); }
+function drawChEpcLoad(){
+ const mp=E.kind==='mp', m=mp&&mpDemo(E.mp), P=mp?(m?[m]:[]):connPOs(E), V=P.map(p=>chSrcVals(p,mp));
+ const T=E;
+ const cur={name:T.name,nameEn:T.nameEn,brief:T.brief,briefEn:T.briefEn,period:{from:E.from,fromTime:E.fromTime,to:E.to,toTime:E.toTime,noEnd:E.noEnd},badges:T.badges};
+ const row=([k,label])=>{ const cv=chlTxt(k,cur[k]);
+  return `<div class="mrow"><div class="fl">${label}${CHL[k]>=0?' <span class="chip acc">변경</span>':''}</div><div>
+  <label class="op ${CHL[k]<0?'on':''}"><input type="radio" name="chl${k}" data-chl="${k}" value="-1" ${CHL[k]<0?'checked':''}><span style="flex:1;color:${cv?'inherit':'var(--muted)'}">${esc(cv)||'미입력'}</span><span class="chip">현재 값 유지</span></label>
+  ${V.map((x,i)=>{ const t=chlTxt(k,x[k].v); return `<label class="op ${CHL[k]===i?'on':''}${t?'':' dis'}"><input type="radio" name="chl${k}" data-chl="${k}" value="${i}" ${CHL[k]===i?'checked':''} ${t?'':'disabled'}><span style="flex:1">${esc(t)||'EPC 값 없음'}${x[k].demo?' <span class="chip">시연값</span>':''}</span><span class="pill">${esc(P[i].name)}</span></label>`; }).join('')}
+  </div></div>`; };
+ $('#mBody').innerHTML=`<div class="mfill"><span class="pill">한 번에 채우기</span><select id="chlAll"><option value="">상품 선택</option>${P.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('')}</select><span class="pill">6개 항목을 그 상품의 값으로 채워요 · 전시 채널 기본값에 들어가요</span></div>
+ ${CHL_ITEMS.map(row).join('')}`;
+ $('#chlAll').addEventListener('change',e=>{ const i=e.target.value; if(i==='') return; CHL_ITEMS.forEach(([k])=>{ if(chlTxt(k,V[+i][k].v)) CHL[k]=+i; }); drawChEpcLoad(); });
+ $$('#mBody [data-chl]').forEach(r=>r.addEventListener('change',()=>{ CHL[r.dataset.chl]=+r.value; drawChEpcLoad(); }));
+ const n=CHL_ITEMS.filter(([k])=>CHL[k]>=0).length;
+ $('#mFoot').innerHTML=`<button type="button" class="btn" id="mc" style="margin-left:auto">취소</button><button type="button" class="btn primary" id="mo" ${n?'':'disabled'}>적용</button>`;
+ $('#mc').addEventListener('click',closeModal);
+ $('#mo').addEventListener('click',()=>{
+  CHL_ITEMS.forEach(([k])=>{ const i=CHL[k]; if(i<0) return; const v=clone(V[i][k].v);
+   if(k==='period') Object.assign(E,v); else E[k]=v; });
+  closeModal(); rChInfo(); refresh(); toast(`EPC 상품 정보 ${n}개 항목을 불러왔어요`); });
 }
 // 템플릿 불러오기
 let TM={};
@@ -2337,7 +2464,7 @@ function mpPagePv(stop){
  const G=E.mpGuide||{}, guide=MP_GUIDE.filter(([k])=>G[k]!==false).map(([k,,title,lines,steps,btns])=>`<div class="ph-gap"></div><div class="ph-sec mp-gd" data-pa="${k}"><div class="ph-h">${esc(title)}</div>${lines?lines.map(x=>`<p>${esc(x)}</p>`).join(''):''}${steps?`<ol>${steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}<div class="mp-gdbtns">${btns.map(b=>`<span>${esc(b)}</span>`).join('')}</div></div>`).join('');
  return `<div class="ph-top">${phIc('back')}<span>${phIc('share')}${phIc('menu')}</span></div>
  <div class="ph-scroll">${stop}
- <div class="ph-info" data-pa="top"><div class="ph-title${E.name.trim()?'':' ph-empty'}">${E.name.trim()?nameHtml(E.name.trim()):'전시명을 입력하세요'}</div>${E.brief.trim()?`<div class="ph-brief">${esc(E.brief.trim())}</div>`:''}</div>
+ <div class="ph-info" data-pa="top"><div class="ph-title${pvTx('name')?'':' ph-empty'}">${pvTx('name')?nameHtml(pvTx('name')):'전시 상품명을 입력하세요'}</div>${pvTx('brief')?`<div class="ph-brief">${esc(pvTx('brief'))}</div>`:''}</div>
  <div class="ph-gap"></div><i class="ph-tabmark" data-pa="tabs" aria-hidden="true"></i>
  ${benefit}${order}${guide}${acc}${simPv()}
  ${mpBuyPv()}
@@ -2417,8 +2544,8 @@ function renderPreview(){
   ${top&&top.u?`<img src="${top.u}" alt="${esc(top===E.main&&E.mainAlt.trim()?E.mainAlt.trim():'대표이미지')}">`:`<div class="ph-noimg">${phIc('device')}<small>${top?esc(top.n):'대표이미지 노출영역'}</small></div>`}
   ${imgs.length>1?`<div class="ph-dots">${imgs.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}</div>`}
  <div class="ph-info"><div class="ph-model">${esc(model)}</div>
-  <div class="ph-title${E.name.trim()?'':' ph-empty'}">${E.name.trim()?nameHtml(E.name.trim()):'전시명을 입력하세요'}</div>
-  ${E.brief.trim()?`<div class="ph-brief">${esc(E.brief.trim())}</div>`:''}
+  <div class="ph-title${pvTx('name')?'':' ph-empty'}">${pvTx('name')?nameHtml(pvTx('name')):'전시 상품명을 입력하세요'}</div>
+  ${pvTx('brief')?`<div class="ph-brief">${esc(pvTx('brief'))}</div>`:''}
   <div class="ph-sub${sub?'':' ph-empty'}">${sub?esc(sub):'제품명'}</div>
   ${BD.length?`<div class="ph-bdgs">${BD.map((b,i)=>`<span class="${b.k?'au':i?'':'dk'}" ${b.k?`style="background:${b.c}"`:''}>${esc(b.t)}</span>`).join('')}</div>`:''}
   <div class="ph-note">${JOIN_NOTE}</div></div>
