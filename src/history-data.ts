@@ -51,6 +51,8 @@ export const SCREENS: Screen[] = [
   { menu: 'EPC 상품 관리', ver: '0.2', screen: '목록·상세', file: 'epc-v02.html', date: '2026-12-02', note: '목록 · 상세를 한 파일로 통합(상세는 ?epc=EPC 상품ID), 공제항목 반영 ON/OFF · 변경이력조회 탭' },
   { menu: 'EPC 상품 관리', ver: '0.1', screen: '목록·상세', file: 'epc-list.html', date: '2026-10-31', note: '상세(epc-detail.html, 2026-11-23)를 목록 파일로 통합(상세는 ?epc=EPC 상품ID)' },
 
+  { menu: '상품 전시 관리', ver: '0.4-B', screen: '목록·등록', file: 'product-v040b.html', date: '2026-12-07', note: 'v0.4(product-v040.html) 복사본, 별도 검토안 B. 시연용으로 목록 화면 없이 등록 화면으로 바로 진입' },
+  { menu: '상품 전시 관리', ver: '0.4-A', screen: '목록·등록', file: 'product-v040a.html', date: '2026-12-07', note: 'v0.4(product-v040.html) 복사본, 별도 검토안 A. 시연용으로 목록 화면 없이 등록 화면으로 바로 진입' },
   { menu: '상품 전시 관리', ver: '0.4', screen: '목록·등록', file: 'product-v040.html', date: '2026-12-02', note: 'v0.3.1 최종(product-v031.html, 2026-11-25)을 v0.4로 변경' },
   { menu: '상품 전시 관리', ver: '0.3', screen: '목록·등록', file: 'product-v030.html', date: '2026-11-11' },
   { menu: '상품 전시 관리', ver: '0.2.4', screen: '목록·등록', file: 'product-v024.html', date: '2026-11-03' },
@@ -194,12 +196,14 @@ export const policyTitle = (p: Policy) => `${p.name} v${p.ver}`;
 
 // 버전 비교: '0.2.4' < '0.3'
 export function cmpVer(a: string, b: string) {
-  const x = a.split('.').map(Number), y = b.split('.').map(Number);
+  // '0.4-A'처럼 뒤에 붙은 시안 표기(-A, -B)는 숫자 버전이 같을 때 본 버전 < A < B 순으로 비교합니다
+  const [an, as = ''] = a.split('-'), [bn, bs = ''] = b.split('-');
+  const x = an.split('.').map(Number), y = bn.split('.').map(Number);
   for (let i = 0; i < Math.max(x.length, y.length); i++) {
     const d = (x[i] || 0) - (y[i] || 0);
     if (d) return d;
   }
-  return 0;
+  return as.localeCompare(bs);
 }
 
 // 메뉴별 현재(Latest) 버전: LNB 메뉴 href 파일의 버전. hrefs는 { 메뉴 label: href }
