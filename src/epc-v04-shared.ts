@@ -59,41 +59,43 @@ export function openDispModal(p) {
 // =====================================================================
 // EPC 버전 정책 v0.1 (epc-version-policy.html) 적용: BO 설정(노출 ON/OFF · BO 수정값)
 // =====================================================================
-import { epcOf as _epcOf } from "./data/epc";
-import { ONCE as _ONCE, poTpls as _poTpls, tplBy as _tplBy, nowStamp as _now } from "./display-data";
+import { nowStamp as _now } from "./display-data";
 
-/** 항목 분류: text = 표시용 문구(노출 + 수정), id = 식별 값(노출 · 수정 불가), 그 밖 = 기준 값(노출만) */
-const TEXT_RE = /^(b\.name|b\.luName|b\.kw|m\.desc|m\.man\..+|s\.desc)$/;
-const ID_RE = /^(b\.id|b\.ver|b\.luId|b\.disp|s\.id)$/;
+/** 항목 분류: text = 표시용 문구(노출 + 수정), id = 식별 값(노출 · 수정 불가), 그 밖 = 기준 값(노출만)
+ *  12-07: 상세에서 BO가 바꾸는 표시용 문구는 노출 상품명(nm.공통|채널.n|en)만 남았다. 상품 상세정보 탭은 모두 읽기 전용 */
+const TEXT_RE = /^nm\./;
+const ID_RE = /^(b\.id|b\.ver|b\.po|b\.luId|b\.disp|s\.id)$/;
 export const itemCls = k => { const b = String(k).replace(/#\d+$/, ''); return ID_RE.test(b) ? 'id' : TEXT_RE.test(b) ? 'text' : 'base'; };
 export const CLS_LABEL = { text: '표시용 문구', base: '기준 값', id: '식별 값' };
 
-/** 표시용 문구 항목의 지금 EPC 값(BO 수정값의 기준값과 비교해 EPC 변경 여부를 판단) */
+// 12-07 노출 상품명 채널(레퍼런스 product-admin-prototype-v4-B 기준 4개 채널. BSS는 제외)
+export const NM_CHS = ['통합 APP', '통합 WEB', 'T-gate', '스마트플래너'];
+// EPC 상품명 (영문): EPC 영문명 필드가 아직 없어(미확정) 국문명을 사전으로 바꾼 샘플 값. 한글이 남으면 '-'
+const EN_DICT = { '갤럭시': 'Galaxy', '플립': 'Flip', '폴드': 'Fold', '블루': 'Blue', '실버': 'Silver', '블랙': 'Black', '화이트': 'White', '그린': 'Green', '핑크': 'Pink', '골드': 'Gold', '그레이': 'Gray', '요금제': 'Plan', '베스트': 'Best', '구독': 'Subscription', '태블릿': 'Tablet', '워치': 'Watch', '버즈': 'Buds', '유튜브': 'YouTube', '데이터': 'Data', '무제한': 'Unlimited', '인터넷': 'Internet', '결합': 'Bundle', '할인': 'Discount', '프리미엄': 'Premium', '플러스': 'Plus', '라이트': 'Lite', '스페셜': 'Special', '플래티넘': 'Platinum', '프라임': 'Prime', '아이폰': 'iPhone' };
+export const enName = p => { if (p.nameEn) return p.nameEn; const t = Object.entries(EN_DICT).reduce((x, [k, v]) => x.split(k).join(v), String(p.name || '')); return /[가-힣]/.test(t) ? '-' : t; };
+/** 표시용 문구 항목(노출 상품명)의 지금 EPC 값. BO 수정값의 기준값과 비교해 EPC 변경 여부를 판단한다 */
 export function boTextVals(p) {
-  const x = _epcOf(p), once = _ONCE.has(p.type);
-  const v = {
-    'b.name': p.name, 'b.luName': once ? p.name.replace(/\s\d+(GB|TB|mm)\b.*$/, '') : p.name, 'b.kw': `#${x.lv2}, #${x.lv3.replace(/형$/, '')}`,
-    'm.desc': p.desc, 'm.man.ov#0': p.desc, 'm.man.fee#0': once ? `판매가 ${Number(p.base).toLocaleString('ko-KR')}원` : `월 ${Number(p.base).toLocaleString('ko-KR')}원`,
-    's.desc': `${x.spec} (${x.lv3})`,
-  };
-  _poTpls(p).map(_tplBy).filter(Boolean).forEach(t => v[`m.man.${t.id}#0`] = t.n);
+  const v = {}, n = p.name, en = enName(p) === '-' ? '' : enName(p);
+  ['all', ...NM_CHS].forEach(c => { v[`nm.${c}.n`] = n; v[`nm.${c}.en`] = en; });
   return v;
 }
 
 // 저장: { [EPC 상품ID]: { [버전]: { off:{키:true}, ov:{키:{v, base}}, chk:{키:{v, base, cur}}, from, at, by, log:[…] } } }
-export const BO_KEY = 'nova-epc-v04-bo';
+// 12-07: 저장 구조가 바뀌어(노출 상품명 · nmMode) 키를 새로 쓴다
+export const BO_KEY = 'nova-epc-v04-bo2';
 export const verNum = v => (String(v).match(/\d+/g) || []).map(Number);
 export const cmpV = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
 export const boLoad = () => { try { return JSON.parse(sessionStorage.getItem(BO_KEY)) || {}; } catch { return {}; } };
 export const boSave = o => { try { sessionStorage.setItem(BO_KEY, JSON.stringify(o)); } catch { /* 저장 실패해도 화면은 동작 */ } };
 const empty = () => ({ off: {}, ov: {}, chk: {}, log: [] });
 
-// 화면 확인용 샘플: 5G 프리미엄(EPC 상품ID 003456, 현재 v1.2)에 이전 버전 v1.1에서 저장한 BO 설정이 있다고 가정한다.
-// v1.2에서 상품명 EPC 값이 바뀌어 상품명 BO 수정값은 '확인 필요'로, 상품설명 BO 수정값 · 마케팅 키워드 미노출은 그대로 승계된다
+// 화면 확인용 샘플: 5G 프리미엄(EPC 상품ID 003456, 현재 v1.2)에 이전 버전 v1.1에서 저장한 공통 노출 상품명이 있다고 가정한다.
+// v1.1 당시 EPC 상품명은 '5G 프리미엄 요금제'였고 v1.2에서 '5G 프리미엄'으로 바뀌어, 국문 노출 상품명은 '확인 필요'로, 영문 노출 상품명은 그대로 승계된다
 function seed(all, p) {
   if (p.epc !== '003456' || all[p.epc]) return;
-  all[p.epc] = { 'v1.1': { off: { 'b.kw': true }, chk: {}, log: [], at: '2026-12-01 10:12:40', by: '박재성',
-    ov: { 'b.name': { v: '5G 프리미엄 (청년 특가)', base: '5G 프리미엄 요금제' }, 'm.desc': { v: '청년 고객 전용 5G 무제한 요금제', base: p.desc } } } };
+  const en = enName(p) === '-' ? '' : enName(p);
+  all[p.epc] = { 'v1.1': { off: {}, chk: {}, log: [], at: '2026-12-01 10:12:40', by: '박재성', nmMode: 'all',
+    ov: { 'nm.all.n': { v: '5G 프리미엄 (청년 특가)', base: '5G 프리미엄 요금제' }, 'nm.all.en': { v: '5G Premium (Youth)', base: en } } } };
 }
 /**
  * 지금 버전의 BO 설정. 지금 버전 설정이 없고 이전 버전 설정이 있으면 정책 §5대로 승계해 저장한다
@@ -109,7 +111,7 @@ export function boState(p, all = boLoad()) {
   if (!prev) return empty();
   const P = byV[prev], cur = boTextVals(p), st = empty();
   st.from = prev; st.at = _now(); st.by = '시스템(버전 승계)';
-  st.off = { ...P.off };
+  st.off = { ...P.off }; st.nmMode = P.nmMode || 'as';
   Object.entries(P.ov || {}).forEach(([k, o]) => {
     if (!(k in cur)) { st.log.push({ at: st.at, by: st.by, ver: p.ver, k, act: '승계 제외(새 버전에 없는 항목)', from: o.v, to: '' }); return; }
     if (o.base === cur[k]) st.ov[k] = { ...o };

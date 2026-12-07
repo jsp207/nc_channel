@@ -144,3 +144,27 @@ body.ul #v-list .lst-bottom>.lst-foot{grid-column:1;grid-row:1;justify-self:star
 body.p4d .chk-ed{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
 body.p4d .chk-k{font-size:12px;color:var(--ink3)}
 body.p4d .chk-v .inp{width:100%}
+
+/* ---------- 12-07 레퍼런스(product-admin-prototype-v4-B) 기능 반영: 노출 상품명 · 이미지 · 가격 정책 ---------- */
+/* 노출 상품명 설정: 라디오 3개 + 안내 */
+body.p4d .ev-nmmode{gap:6px 20px}
+body.p4d .ev-nmhint{display:block;margin-top:6px;font-size:12px}
+/* 채널별 노출 상품명 표: 첫 열(국문/영문) 고정 폭, 채널 열은 같은 폭 */
+body.p4d .ev-nmx{margin:0}
+body.p4d .ev-nmx table{table-layout:fixed}
+body.p4d .ev-nmx col.ev-nmx-k{width:72px}
+body.p4d .ev-nmx td .ied .inp{min-width:0}
+body.p4d .ev-nmx td .itag{margin:4px 0 0}
+body.p4d .ev-nmx-a{display:flex;justify-content:flex-end;margin-top:8px}
+/* 이미지: 실제 파일이 없어 자리 상자 + 파일명 */
+body.p4d .ev-img{display:flex;align-items:center;gap:12px}
+body.p4d .ev-img-box{display:flex;align-items:center;justify-content:center;flex:none;width:72px;height:72px;border:1px solid var(--line);border-radius:8px;background:var(--th);font-size:11px;color:var(--ink3)}
+body.p4d .ev-img>span:last-child{display:flex;flex-direction:column;gap:4px}
+/* 채널별 표는 항목 표(.ft) 칸 안에 들어가므로 .ft th/td 규칙(폭 176px · 좁은 화면 블록 배치)을 물려받지 않게 되돌린다 */
+body.p4d .ft .ev-nmx table{display:table;width:100%}
+body.p4d .ft .ev-nmx tbody{display:table-row-group;width:auto}
+body.p4d .ft .ev-nmx tr{display:table-row;width:auto}
+body.p4d .ft .ev-nmx :is(th,td){display:table-cell;width:auto;white-space:normal;padding:8px 10px;border:1px solid var(--line);vertical-align:middle}
+body.p4d .ft .ev-nmx th{background:var(--th);text-align:center;font-weight:500;color:var(--ink2)}
+body.p4d .ft .ev-nmx td .ied{flex-wrap:wrap}
+body.p4d .ft .ev-nmx td .ied .inp{width:100%;flex:1 1 100%}

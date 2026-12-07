@@ -58,8 +58,28 @@ export const TYPES3=[
  {k:'partner',label:'제휴서비스',base:'제휴 상품',area:'부가서비스',types:['제휴 보험형','제휴 클럽형'],ch:'T월드',why:'단품 1개',slot:'부가서비스'},
  {k:'wired',label:'유선서비스',base:'유선 상품',area:'유선서비스',types:null,ch:'T월드',why:'단품 1개',slot:'부가서비스'},
 ];
-// 다른 화면(상품목록 등)에서 product-create3로 만든 제휴·유선서비스도 이름을 찾을 수 있게 TYPES3까지 본다
-export const tdef=k=>TYPES.find(t=>t.k===k)||TYPES3.find(t=>t.k===k);
+// product-create3 전시유형 v4: 화면 버튼은 4개 그룹(TYPE_GROUPS), 저장되는 type은 그룹 안의 세부 유형(TYPES4) 키.
+// 기준 단품을 고르면 그 단품이 속한 세부 유형으로 type이 정해진다. 키가 같으면 기존 로직(디바이스 옵션·요금제 슬롯 등)을 그대로 쓴다.
+// 배송상품·컬쳐랜드는 아직 EPC 단품 데이터가 없어 기준 단품 목록이 비어 있고, 노출채널은 미확정(임시값).
+export const TYPES4=[
+ {k:'plan',g:'g1',label:'요금제',base:'요금제',area:'이동전화',types:['요금제형'],ch:'T월드',why:'단품 1개',slot:'부가서비스'},
+ {k:'roam',g:'g1',label:'로밍',base:'로밍 상품',area:'로밍',types:null,ch:'T월드',why:'단품 1개',slot:'로밍'},
+ {k:'addon',g:'g1',label:'부가서비스',base:'부가서비스',area:'부가서비스',types:['월정액형','무료형','종량/충전형','제휴 클럽형'],ch:'T월드',why:'단품 1개',slot:'부가서비스'},
+ {k:'device',g:'g2',label:'단말',base:'디바이스',area:'기기서비스',types:['약정형'],ch:'T다이렉트샵',why:'모델 1개. 옵션값은 모델마다 다르게 나온다',slot:'부가서비스'},
+ {k:'ins',g:'g2',label:'단말보험',base:'단말보험',area:'부가서비스',types:['제휴 보험형'],ch:'T월드',why:'단품 1개',slot:'부가서비스'},
+ {k:'acc',g:'g2',label:'액세서리',base:'액세서리',area:'기기서비스',types:['액세서리형'],ch:'T다이렉트샵',why:'단품 1개',slot:'기기서비스'},
+ {k:'sub',g:'g3',label:'구독·플랫폼',base:'구독 상품',area:'플랫폼(T우주)',types:null,ch:'T우주',why:'단품 1개. 패스형은 단품 없이 구성 가능',slot:'플랫폼(T우주)'},
+ {k:'ship',g:'g4',label:'배송상품',base:'배송상품',area:'배송상품',types:null,ch:'T다이렉트샵',why:'단품 1개',slot:'부가서비스'},
+ {k:'culture',g:'g4',label:'컬쳐랜드',base:'컬쳐랜드 상품',area:'컬쳐랜드',types:null,ch:'T월드',why:'단품 1개',slot:'부가서비스'},
+];
+export const TYPE_GROUPS=[
+ {k:'g1',label:'요금제, 로밍, 부가서비스',lines:['요금제 · 로밍','부가서비스'],icon:'plan'},
+ {k:'g2',label:'단말, 단말보험, 액세서리',lines:['단말 · 단말보험','액세서리'],icon:'device'},
+ {k:'g3',label:'구독, 플랫폼',lines:['구독 · 플랫폼'],icon:'sub'},
+ {k:'g4',label:'배송상품, 컬쳐랜드',lines:['배송상품','컬쳐랜드'],icon:'ship'},
+];
+// 다른 화면(상품목록 등)에서 product-create3로 만든 유형도 이름을 찾을 수 있게 TYPES4·TYPES3까지 본다
+export const tdef=k=>TYPES.find(t=>t.k===k)||TYPES4.find(t=>t.k===k)||TYPES3.find(t=>t.k===k);
 export const CHANNELS=['T다이렉트샵','T월드','T우주'];
 export const CATS=[
  {ch:'T다이렉트샵',name:'5G 휴대폰',desc:'약정형 · 이동전화 · 5G',cond:h=>h.type==='약정형'&&h.line==='이동전화'&&h.net==='5G'},
