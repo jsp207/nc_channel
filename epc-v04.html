@@ -40,8 +40,8 @@
     <div class="lf-row">
       <span class="lf-g">
         <label class="lf-l" for="fKey">조회 조건</label>
-        <select id="fKey"><option value="all">전체</option><option value="name">EPC 상품명</option><option value="epc">EPC 상품ID</option><option value="spec">Product Spec</option></select>
-        <input type="text" id="fQ" placeholder="EPC 상품명, EPC 상품ID 또는 Product Spec 입력" aria-label="검색어">
+        <select id="fKey"><option value="all">전체</option><option value="name">EPC 상품명</option><option value="epc">EPC ID</option><option value="spec">Product Spec</option></select>
+        <input type="text" id="fQ" placeholder="EPC 상품명, EPC ID 또는 Product Spec 입력" aria-label="검색어">
       </span>
       <span class="lf-g"><label class="lf-l" for="fLv2">LV2</label><select id="fLv2"></select></span>
     </div>
@@ -57,7 +57,8 @@
   <div class="lst-tw"><table class="lst-table" id="listTable">
     <colgroup><col class="w-id"><col class="w-ver"><col><col class="w-lv2"><col class="w-lv3"><col class="w-spec"><col class="w-st"><col class="w-at"><col class="w-disp"></colgroup>
     <thead><tr>
-      <th>EPC 상품ID</th>
+      <!-- 12-07: 열 이름 EPC 상품ID → EPC ID, 전시정보 → 전시 상품수 -->
+      <th>EPC ID</th>
       <th class="c">버전</th>
       <th>EPC 상품명</th>
       <th>LV2</th>
@@ -65,7 +66,7 @@
       <th>Product Spec</th>
       <th class="c">EPC 상태</th>
       <th class="c">최종등록일시</th>
-      <th class="c">전시정보</th>
+      <th class="c">전시 상품수</th>
     </tr></thead>
     <tbody></tbody>
   </table></div>
