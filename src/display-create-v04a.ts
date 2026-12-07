@@ -1117,7 +1117,7 @@ function rInfo(){
 //  · 새로 체크한 채널의 탭은 첫 번째 채널 값을 복사해 시작한다. 체크를 풀어도 입력한 값은 남겨 두고, 다시 체크하면 그 값을 쓴다
 //  · [이 값을 다른 채널에 모두 적용] : 지금 탭 값을 다른 탭에 복사한다
 //  · [전제] 목록 · 미리보기(휴대폰 화면) · 공용 검사가 쓰는 기준 값(E.name · E.from · E.badges 등)은 첫 번째 채널 탭 값으로 맞춘다. 통합 App을 고르면 통합 App 값
-//  · 전시 카테고리 값 출처(FO 카테고리 관리 · 채널별 매핑)는 미확정이라 '{노출 카테고리 값}'으로 둔다. 영문명 최대 글자 수(EN_MAX)는 미확정이라 40자로 둔다
+//  · 전시 카테고리 값 출처(FO 카테고리 관리 · 채널별 매핑)는 미확정. 12-07 v0.4-B 노출 카테고리 규칙(catHtml)으로 보여 준다. 영문명 최대 글자 수(EN_MAX)는 미확정이라 40자로 둔다
 //  · 12-06 통합 App · Web 두 칸 문구(E.chText)는 채널 탭으로 바꿔 쓰지 않는다
 const EN_MAX=40;
 const TX_PH={name:'전시 상품명을 입력하세요',nameEn:'전시 상품 영문명을 입력하세요',brief:'마케팅 문구를 작성하세요',briefEn:'마케팅 문구 영문명을 작성하세요'};
@@ -1145,6 +1145,12 @@ function chvState(d,S){
   else if(!chvPeriodOk(v)) e.push(`${lb} 채널의 종료 일시를 시작 일시 이후로 입력하거나 종료일 없음을 선택하세요`); });
  S.ch={st:e.length?'warn':'done',e};
 }
+// 12-07 전시 카테고리 값 : v0.4-B(display-create-v04b.ts)의 노출 카테고리와 같은 규칙. 값 출처는 미확정(TBD)
+//  · 통합 App · Web + 상품 전시(po) = 홈 › 통합 상품 전시 › {첫 연결 상품 유형}, 그 밖은 '매핑된 카테고리 없음' + [카테고리 매핑하기]
+//  · 모든 채널 동일 적용이면 채널별로 줄을 나눠 보여 준다
+const CAT_T={'기기서비스':'휴대폰','요금제':'요금제','부가서비스':'부가서비스'};
+const catOf=ch=>{ if(!APP_CH.includes(ch)||E.kind!=='po') return null; const p=connPOs(E)[0]; return p?['홈','통합 상품 전시',CAT_T[p.type]||'기타']:null; };
+const catHtml=ch=>{ const c=catOf(ch); return `<span class="catv">${c?`<span class="cat2">${c.map(esc).join('<i>›</i>')}</span>`:`<span class="cat-none">매핑된 카테고리 없음</span><button type="button" class="catgo" data-catgo="${esc(ch)}">카테고리 매핑하기${svg(EXT)}</button>`}</span>`; };
 let chvTab='';
 function rChInfo(){
  const box=$('#sb-ch'); if(!box) return;
@@ -1152,6 +1158,8 @@ function rChInfo(){
  // 이전 시안(디바이스별 따로 설정 · 통합 App/Web 두 칸 문구)의 저장값은 쓰지 않는다
  delete E.devMob; delete E.devMode; delete E.chSplit; E.chText={};
  const all=CHS.every(c=>E.channels.includes(c)), L=chList(E);
+ // 12-07 모든 채널 동일 적용 기본값 Y. 이미 채널마다 다른 값으로 저장된 전시는 N으로 열어 값이 덮이지 않게 한다
+ if(E.chSame==null){ const vs=L.filter(c=>E.chv&&E.chv[c]).map(c=>JSON.stringify(E.chv[c])); E.chSame=new Set(vs).size<2; }
  L.forEach(c=>chvOf(E,c)); chvSync(E);
  if(!L.includes(chvTab)||chvSame(E)) chvTab=L[0]||'';
  const same=chvSame(E);
@@ -1169,7 +1177,7 @@ function rChInfo(){
   <div class="ftbl binfo">
   ${seoRow('전시 여부',null,yn('cvShow',`${lb} 전시 여부`,v.show))}
   ${seoRow('상품 원장 노출 여부',null,yn('cvEpc',`${lb} 상품 원장 노출 여부`,v.epcShow===true))}
-  ${seoRow('전시 카테고리',null,'<span class="cat-val">{노출 카테고리 값}</span>')}
+  ${seoRow('전시 카테고리',null,same?`<div class="catl">${L.map(x=>`<div><b>${esc(CH_LB[x]||x)}</b>${catHtml(x)}</div>`).join('')}</div>`:catHtml(c))}
   ${tx}
   ${seoRow('전시 기간',null,per)}
   ${seoRow('전시 상품 배지',null,bd)}
@@ -1185,6 +1193,7 @@ function rChInfo(){
   const set=v=>{ E.channels=v; onOrderChange(); };
   ca.addEventListener('change',e=>set(e.target.checked?CHS.slice():[]));
   $$('#sb-ch [data-ch]').forEach(c=>c.addEventListener('change',()=>{ const v=c.dataset.ch; set(CHS.filter(x=>x===v?c.checked:E.channels.includes(x))); })); }
+ $$('#sb-ch [data-catgo]').forEach(b=>b.addEventListener('click',()=>toast(`${CH_LB[b.dataset.catgo]||b.dataset.catgo} 카테고리 관리 화면이 새 창으로 열려요. 매핑 후 이 화면을 새로고침하면 반영돼요 (TBD)`)));
  if(!chvTab) return;
  const v=chvOf(E,chvTab), after=()=>{ chvSync(E); rChInfo(); refresh(); };
  $$('#sb-ch [data-cvtab]').forEach(b=>b.addEventListener('click',()=>{ chvTab=b.dataset.cvtab; rChInfo(); }));
