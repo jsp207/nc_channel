@@ -33,8 +33,8 @@ export const MENU = [
     // 12-04 v0.4: EPC 상품조회 → EPC 상품 관리로 메뉴명 변경. 목록 · 상세 한 파일(epc-v04.html, 상세는 ?epc=EPC 상품ID)
     { label: 'EPC 상품 관리', icon: 'search', href: 'epc-v04.html' },
     // 상품 전시 일괄 관리는 상품 전시 목록(display-list2.html)에 합쳤다
-    // 상품 전시 관리 v0.4(product-v040.html): 목록 · 등록을 한 파일에서 관리한다. 파라미터 없이 열면 목록
-    { label: '상품 전시 관리', icon: 'display', href: 'product-v040.html' },
+    // 12-07 상품 전시 관리 v0.4.1(product-v041.html)을 메뉴에 연결했다. 목록 화면 없이 등록 화면으로 바로 연다. v0.4(product-v040.html)는 히스토리 > 상품 전시 관리
+    { label: '상품 전시 관리', icon: 'display', href: 'product-v041.html' },
     // 상품 콘텐츠 관리 v0.2를 다시 메뉴에 올렸다(안내 템플릿 적용 상품유형). v0.1은 히스토리 > 상품 콘텐츠 관리
     { label: '상품 콘텐츠 관리', icon: 'content', href: 'product-content-v02.html' },
     // 상품 정책(policy.html)은 메뉴에서 빼고 히스토리 > 상품 > 정책으로 옮겼다

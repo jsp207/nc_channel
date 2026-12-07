@@ -161,6 +161,8 @@ function openEdit(id,mode){
  // 12-04: 새 전시의 가입 유무 기본값은 N(주문 프로세스 영역 숨김). 저장된 전시는 저장 값 그대로, MP는 연결 필수라 항상 Y
  if(!d&&E.kind!=='mp') E.orderOn=false;
  if(E.kind==='mp'||(E.kind!=='ps'&&E.orderOn==null)) E.orderOn=true;
+ // 12-07 v0.4.1 : 가입 가능 여부 = 주문형 · 가입형 · 전시형. 예전 저장 값은 Y → 가입형, N → 전시형으로 읽는다
+ syncOrdType(E);
  // v0.2.4: 주문 받기 OFF 항목(이동할 전시) 기본값, 연결한 주문 프로세스는 저장소의 최신 값으로 다시 읽는다
  // 안내 문구 · 주문 자동 시작은 화면에서 뺐다. 예전에 저장한 값이 검사 · 미리보기에 남지 않도록 비운다
  E.off=Object.assign({act:'none',btn:'',go:null},E.off,{note:'',auto:false,at:''});
@@ -561,28 +563,38 @@ function syncMpExtras(){
 function mpNorm(d,fresh){
  if(d.kind!=='mp') return;
  d.conn=[]; if(!mpDemo(d.mp)) d.mp='';
- d.method='fixed'; d.orderOn=true; if(d.orderPlan&&!isMpPlan(d.orderPlan)) d.orderPlan=null;
+ d.method='fixed'; d.orderOn=true; if(d.ordType==='display') d.ordType='join'; if(d.orderPlan&&!isMpPlan(d.orderPlan)) d.orderPlan=null;
  // 구매 후기 · 전문가 리뷰는 MP 상품 전시에서 쓰지 않는다
  d.review=false; d.expert=false;
  // v0.3.1(11-29 SB): 노출 채널 전체 체크 · 연관 및 유사 상품 사용 여부 Y · 수급 CVM 연동 · 타이틀 기본 문구
  if(fresh){ d.channels=CHS.slice(); d.related=true; if(d.sim) Object.assign(d.sim,{on:true,mode:'def'}); if(d.rel) d.rel.mode='auto'; }
 }
 // 12-07 v0.4-B (ref/product-admin-prototype-v4-B.html) 가입 가능 여부 : 전시 유형 아래에서 정한다(기존 연결 상품 › 주문 프로세스 › 가입 유무를 옮겼다).
-//  가입 가능 상품 전시(E.orderOn true)일 때만 연결 상품 바로 아래 [주문 프로세스 연동] 섹션이 열린다. 상품 전시(false)면 섹션을 숨기고 검사하지 않는다
-//  PS 상품 전시는 상품 전시로, MP 상품 전시는 주문 프로세스 연결이 필수라 가입 가능 상품 전시로 고정한다(변경 불가)
+// 12-07 v0.4.1 : 가입 가능 여부를 라디오 3개(주문형 · 가입형 · 전시형)로 바꿨다. E.ordType = 'order' | 'join' | 'display'
+//  주문형 · 가입형(E.orderOn true)은 v0.4-B의 '가입 가능 상품 전시'와 같이 연결 상품 바로 아래 [주문 프로세스 연동] 섹션이 열린다
+//  전시형(E.orderOn false)은 v0.4-B의 '상품 전시'와 같이 섹션을 숨기고 검사하지 않는다
+//  PS 상품 전시는 전시형으로 고정, MP 상품 전시는 주문 프로세스 연결이 필수라 전시형을 고를 수 없다(주문형 · 가입형 중 선택)
+const ORD_TYPES=[['order','주문형'],['join','가입형'],['display','전시형']];
+function syncOrdType(d){
+ if(!ORD_TYPES.some(x=>x[0]===d.ordType)) d.ordType=d.orderOn?'join':'display';
+ if(d.kind==='ps') d.ordType='display';
+ if(d.kind==='mp'&&d.ordType==='display') d.ordType='join';
+ d.orderOn=d.ordType!=='display';
+}
 function rKind(){
  // v0.3.1: 'PO/MP 상품 전시' → 'PO 상품 전시'
  const T=[['po','PO 상품 전시'],['mp','MP 상품 전시'],['ps','PS 상품 전시']];
- if(E.kind==='mp') E.orderOn=true; if(E.kind==='ps') E.orderOn=false;
- const on=!!E.orderOn, lock=E.kind==='ps'||E.kind==='mp';
- const ord=`<span class="srch-radio" role="radiogroup" aria-label="가입 가능 여부">${[['Y','가입 가능 상품 전시'],['N','상품 전시']].map(([v,l])=>`<label><input type="radio" name="dOrd" value="${v}" ${(on?'Y':'N')===v?'checked':''} ${lock?'disabled':''}>${l}</label>`).join('')}</span>${E.kind==='mp'?`<span class="ft-hint inl">${MP_ORD_LOCK}</span>`:E.kind==='ps'?'<span class="ft-hint inl">PS 상품 전시는 주문을 받지 않아 상품 전시로 고정돼요.</span>':''}`;
+ if(E.kind==='mp'&&!E.orderOn) E.ordType='join'; if(E.kind==='ps') E.ordType='display';
+ syncOrdType(E);
+ const dis=v=>E.kind==='ps'||(E.kind==='mp'&&v==='display');
+ const ord=`<span class="srch-radio" role="radiogroup" aria-label="가입 가능 여부">${ORD_TYPES.map(([v,l])=>`<label><input type="radio" name="dOrd" value="${v}" ${E.ordType===v?'checked':''} ${dis(v)?'disabled':''}>${l}</label>`).join('')}</span>${E.kind==='mp'?`<span class="ft-hint inl">${MP_ORD_LOCK} 전시형은 선택할 수 없어요.</span>`:E.kind==='ps'?'<span class="ft-hint inl">PS 상품 전시는 주문을 받지 않아 전시형으로 고정돼요.</span>':''}`;
  // v0.3.1(11-25 시안): 다른 섹션과 같은 표(왼쪽 항목명 · 오른쪽 입력)
  $('#sb-kind').innerHTML=`<div class="ftbl">${seoRow('전시 유형',null,`<span class="srch-radio" role="radiogroup" aria-label="전시 유형">${T.map(([k,l])=>`<label><input type="radio" name="dKind" value="${k}" ${E.kind===k?'checked':''}>${l}</label>`).join('')}</span>`)}${seoRow('가입 가능 여부',null,ord)}
  ${seoRow('상품 전시 ID',null,E.id?esc(dispId(E.id)):'<span class="id-pend">저장하면 상품 전시 ID가 자동으로 체번됩니다</span>')}
  ${seoRow('버전',null,E.id?`V${E.ver||1}`:'<span class="id-pend">저장하면 자동으로 체번됩니다.</span>')}</div>
  ${!KIND_NTC[E.kind]?'':ntc('',KIND_NTC[E.kind]).replace('class="ntc ','style="margin:12px 0 0" class="ntc ')}`;
  $$('#sb-kind input[name=dKind]').forEach(r=>r.addEventListener('change',()=>{ const k=r.value; if(k===E.kind) return; if((E.conn.length||E.mp)&&!confirm('전시 유형을 바꾸면 연결 상품과 고객 선택 방식이 초기화됩니다. 바꿀까요?')){ rKind(); return; } E.kind=k; E.conn=[]; E.mp=''; E.areas=k!=='ps'?[newArea('','fixed')]:[]; E.method='fixed'; psReset(E); if(isMpPlan(E.orderPlan)&&k!=='mp') E.orderPlan=null; mpNorm(E,true); syncMpExtras(); syncPtype(); cur=E.areas[0]&&E.areas[0].id; PV={}; syncConnTpls(); syncBenefitsV(E); renderAll(); }));
- $$('#sb-kind input[name=dOrd]').forEach(r=>r.addEventListener('change',()=>{ E.orderOn=r.value==='Y'; onOrderChange(); toast(E.orderOn?'가입 가능 상품 전시로 바꿨어요. 주문 프로세스 연동에서 주문 프로세스를 선택하세요':'상품 전시로 바꿨어요. 이 전시는 주문을 받지 않아요'); }));
+ $$('#sb-kind input[name=dOrd]').forEach(r=>r.addEventListener('change',()=>{ E.ordType=r.value; E.orderOn=r.value!=='display'; onOrderChange(); const l=(ORD_TYPES.find(x=>x[0]===r.value)||[])[1]; toast(E.orderOn?`${l}으로 바꿨어요. 주문 프로세스 연동에서 주문 프로세스를 선택하세요`:'전시형으로 바꿨어요. 이 전시는 주문을 받지 않아요'); }));
 }
 
 // ---------- 2. 연결 상품 ----------
@@ -691,7 +703,7 @@ const PS_HIDE=['chset','method','review','expert','rel','gift','td','order'];
 // 12-07 v0.4-B : 주문 프로세스 연동은 가입 가능 여부가 가입 가능 상품 전시일 때만, T기프트 · 티다팩은 주문 프로세스 연동 안의 코너 카드(oeShow)
 const hideSec=(k,d)=>(k==='gift'||k==='td')?!oeShow(k,d):k==='order'&&(d.kind==='ps'||!d.orderOn)||k==='chset'||k==='review'||k==='expert'||d.kind==='ps'&&PS_HIDE.includes(k)||d.kind==='mp'&&MP_HIDE.includes(k)||GUIDE_KEYS.includes(k)&&d.kind!=='mp'||k==='chset'&&!appScope(d)||secHidden(k,d);
 // PS로 바꾸거나 PS 전시를 열 때: PS는 1개만, 숨긴 섹션 값은 끈다
-function psReset(d){ if(d.kind!=='ps') return; d.conn=d.conn.slice(0,1); d.areas=[]; d.method='fixed'; d.review=false; d.expert=false; d.related=false; if(d.sim) d.sim.on=false; d.orderOn=false; }
+function psReset(d){ if(d.kind!=='ps') return; d.conn=d.conn.slice(0,1); d.areas=[]; d.method='fixed'; d.review=false; d.expert=false; d.related=false; if(d.sim) d.sim.on=false; d.orderOn=false; d.ordType='display'; }
 // v0.3.2: 채널별 노출 제어는 이 화면에만 있어 필수 여부를 여기서 정한다(통합 APP · WEB을 고를 때만)
 const isReq=(k,S)=>k==='chset'?S[k].st!=='na':isReq0(k,S);
 const secState=d=>{ const S=sectionState(d); S.expert={st:d.expert?'on':'off',e:[]};
@@ -1871,7 +1883,9 @@ function toggleCtn(i){
  if(CT.open>=0){ PVC=i; renderPreview(); pvFocus('cn:'+CT.sel[i]); slideCtn(i,true); const t=$(`#ctnSecs .tpl[data-ci="${i}"]`); setTimeout(()=>{ const top=t.getBoundingClientRect().top; if(top<0||top>innerHeight*.6) t.scrollIntoView({behavior:reduceMotion()?'auto':'smooth',block:'start'}); },reduceMotion()?0:FOLD_MS); }
 }
 // 12-04: 1번 컨테이너에서는 요금제 선택 코너(CN-ORD-0005)를 빼고 보여 준다(요금제는 이 전시의 연결 상품 · 요금제 영역에서 정한다). 주문 프로세스 데이터는 그대로
-const ctnCorners=(st,i)=>i===0?st.corners.filter(c=>c.id!=='CN-ORD-0005'):st.corners;
+// 12-07 v0.4.1 : [주문 구성 보기] 팝업(#ctnSecs)은 요금제 코너를 다시 넣어 주문 프로세스 구성 그대로 보여 준다(ctnCorners). 미리보기만 12-04 기준대로 뺀다(pvCorners)
+const ctnCorners=st=>st.corners;
+const pvCorners=(st,i)=>i===0?st.corners.filter(c=>c.id!=='CN-ORD-0005'):st.corners;
 function ctnBody(st,i){
  const cs=ctnCorners(st,i), sel=cs.find(c=>c.id===CT.sel[i])||cs[0]; if(sel) CT.sel[i]=sel.id;
  const rows=pclList(cs,{ro:true,isSel:c=>c===sel,rowAttrs:c=>`data-cr="${esc(c.id)}"`,pills:c=>`${pillOf(c)}${c.fix?'<span class="pill">고정</span>':''}${c.cond?'<span class="pill p-orange">옵션</span>':''}`});
@@ -1966,7 +1980,7 @@ function openMpPlanModal(){
   $('#mo').disabled=!sel||(isMpPlan(E.orderPlan)&&E.orderPlan.id===sel); };
  $('#mFoot').innerHTML='<button type="button" class="btn dark-out" id="mc">취소</button><button type="button" class="btn primary" id="mo" disabled>선택</button>';
  $('#mc').addEventListener('click',closeModal);
- $('#mo').addEventListener('click',()=>{ const p=MP_PROCS.find(x=>x.id===sel); if(!p) return; E.orderPlan={...p,mpProc:true}; E.orderOn=true; PVMP=mpPvDef(); closeModal(); onOrderChange(); toast(`${p.name}을(를) 연결했어요`); });
+ $('#mo').addEventListener('click',()=>{ const p=MP_PROCS.find(x=>x.id===sel); if(!p) return; E.orderPlan={...p,mpProc:true}; E.orderOn=true; if(E.ordType==='display') E.ordType='join'; PVMP=mpPvDef(); closeModal(); onOrderChange(); toast(`${p.name}을(를) 연결했어요`); });
  draw();
 }
 // 12-07 v0.4-B (ref/product-admin-prototype-v4-B.html) 주문 프로세스 연동 : 연결 상품 바로 아래 섹션(#sec-order). 가입 가능 여부가 가입 가능 상품 전시일 때만 보인다
@@ -1991,7 +2005,7 @@ function oeShow(k,d=E){
 }
 
 function rOrder(){
- if(E.kind==='mp') E.orderOn=true;
+ if(E.kind==='mp'){ E.orderOn=true; if(E.ordType==='display') E.ordType='join'; }
  rCtn();
  const box=$('#sb-order'), wrap=$('#oeWrap'); if(!box) return;
  wrap.hidden=true;
@@ -1999,12 +2013,13 @@ function rOrder(){
  if(E.kind==='mp'){ rOrderMp(box); return; }
  const plan=E.orderPlan, o5=isProcPlan(plan), e=plan?secState(E).order.e:[];
  // 12-07 연결 상품 영역과 같은 목록형 : '• 연결한 주문 프로세스' 소제목 → 표(비어 있어도 머리줄 노출) → 오른쪽 아래 버튼
+ //  12-07 v0.4.1 : 버전은 앞의 V를 빼고 숫자만 보여 준다(V1.1 → 1.1)
  //  열 = 프로세스 ID · 버전 · 프로세스명(누르면 주문 프로세스 관리 새 탭) · 컨테이너 · 코너 · 주문 유형 · 상세([보기] = 주문 구성 보기 팝업 · [연결 해제])
  //  프로세스는 1개만 연결한다. 연결돼 있으면 [주문 프로세스 추가]는 막는다(바꾸려면 연결 해제 후 추가)
  const ded=connDed();   // 연결한 상품 표에 공제 항목 반영 열이 있으면 같은 자리에 빈 열을 둬 열 폭을 맞춘다
  const head=['프로세스 ID','버전','프로세스명','컨테이너','코너','주문 유형',...(ded?['']:[]),'상세'];
  const row=!plan?'':o5
-  ?`<tr><td>${esc(plan.id)}</td><td>${esc(plan.ver||'-')}</td><td class="l"><button type="button" class="lk" data-op="go" title="주문 프로세스 관리에서 열기 (새 탭)">${esc(plan.name)}</button></td><td>${plan.stages.length}</td><td>${procCornerCnt(plan)}</td><td>${esc(plan.cat)}</td>${ded?'<td></td>':''}<td><span class="cn-acts"><button type="button" class="btn sm" data-op="tree" title="주문 구성 보기">보기</button><button type="button" class="btn sm" data-op="rm">연결 해제</button></span></td></tr>`
+  ?`<tr><td>${esc(plan.id)}</td><td>${esc(String(plan.ver||'').replace(/^v/i,'')||'-')}</td><td class="l"><button type="button" class="lk" data-op="go" title="주문 프로세스 관리에서 열기 (새 탭)">${esc(plan.name)}</button></td><td>${plan.stages.length}</td><td>${procCornerCnt(plan)}</td><td>${esc(plan.cat)}</td>${ded?'<td></td>':''}<td><span class="cn-acts"><button type="button" class="btn sm" data-op="tree" title="주문 구성 보기">보기</button><button type="button" class="btn sm" data-op="rm">연결 해제</button></span></td></tr>`
   :`<tr><td>${esc(plan.id)}</td><td>${esc(plan.ver||'-')}</td><td class="l"><b>${esc(plan.name)}</b> <span class="gtag st">이전 구성안 · 다시 연결하세요</span></td><td>-</td><td>-</td><td>${esc(ordKind(plan.name))}</td>${ded?'<td></td>':''}<td><span class="cn-acts"><button type="button" class="btn sm" data-op="rm">연결 해제</button></span></td></tr>`;
  box.innerHTML=`${e.length?ntc('warn',e.map(esc).join('<br>')).replace('class="ntc ','style="margin:0 0 14px" class="ntc '):''}<div class="bh">연결한 주문 프로세스</div>
  <div class="cn-tbl"><table>${cnCols(ded)}<thead><tr>${head.map((h,i)=>`<th${i===2?' class="l"':''}>${h}</th>`).join('')}</tr></thead><tbody>${row||`<tr class="none"><td colspan="${head.length}">주문 프로세스를 추가하세요.</td></tr>`}</tbody></table></div>
@@ -2509,7 +2524,7 @@ function ctnNavPv(){
 function ctnPv(pl){
  const n=pl.stages.length; PVC=Math.max(0,Math.min(PVC,n-1)); const st=pl.stages[PVC];
  // 12-02 상품 정보(고정 코너, fix)는 위쪽 고객 선택 영역(연결 상품)이 그 자리라 따로 그리지 않는다
- return `<i class="ph-tabmark" data-pa="flow" aria-hidden="true"></i>${ctnCorners(st,PVC).filter(c=>!c.fix).map(c=>'<div class="ph-gap"></div>'+cornerPv(c)).join('')||'<div class="ph-sec"><div class="pvempty sm">이 컨테이너에는 코너가 없어요</div></div>'}`;
+ return `<i class="ph-tabmark" data-pa="flow" aria-hidden="true"></i>${pvCorners(st,PVC).filter(c=>!c.fix).map(c=>'<div class="ph-gap"></div>'+cornerPv(c)).join('')||'<div class="ph-sec"><div class="pvempty sm">이 컨테이너에는 코너가 없어요</div></div>'}`;
 }
 // 미리보기 캐러셀: 마우스로 끌어 넘기고, 놓으면 가까운 카드에 맞춘다(scroll-snap). 점은 지금 보이는 첫 카드
 function bindCarousels(box){
