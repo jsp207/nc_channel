@@ -17,6 +17,7 @@
 //    v0.2까지의 '공제항목 반영'(가격 Policy 탭의 BO 설정)과 ON/OFF 의미가 반대라 저장 키를 따로 쓴다(nova-epc-v04-dedhide)
 //  - 상품 상세정보 탭(관리정보 · Product spec · 각 Policy)은 EPC 원천값 조회만 한다. 영역별 [수정] 버튼을 없앴다
 //  - 연결된 전시 상품 · 대표 전시 지정은 그대로 둔다
+//  - 상품 기본정보 머리줄 버전 선택 옆 [AS-IS / TO-BE N]: 고른 버전에서 EPC 원천값과 BO 적용값이 다른 항목을 팝업으로 비교(노출 상품명 · 항목 노출 · EPC 변경 확인 필요 · 공제항목 미노출)
 import { epcOf, selPS, PO } from "./data/epc";
 import { poTpls, tplBy, nowStamp, ONCE } from "./display-data";
 import { methodLabel, status } from "./display-rules";
@@ -111,6 +112,7 @@ export function initDetail({ EPC_ID, PAGE_FILE }) {
   // ---------- 항목 노출 ON/OFF (12-07 상품 기본정보에 다시 적용) ----------
   // 편집 중: 속성명 앞 노출 토글. 저장 뒤: 값 옆 '미노출' 배지. 식별 값과 노출 상품명 행은 토글 없음
   const LBL = {};   // 항목 키 → 항목명(변경 기록용)
+  const LVAL = {};  // 항목 키 → EPC 값(AS-IS / TO-BE 비교용)
   const offSt = () => EDIT === 'basic' ? DRAFT : stOf(VIEWVER);
   const canHide = k => !String(k).startsWith('nm.') && itemCls(k) !== 'id';
   const isOff = k => canHide(k) && !!(offSt().off || {})[k];
@@ -124,7 +126,7 @@ export function initDetail({ EPC_ID, PAGE_FILE }) {
       if (o.full) { if (row.length) { rows.push(row); row = []; } rows.push([it]); return; }
       row.push(it); if (row.length === 2) { rows.push(row); row = []; } });
     if (row.length) rows.push(row);
-    const pair = ([k, label, v, o = {}], span) => { const off = sid && isOff(k) ? ' class="is-off"' : ''; LBL[k] = label;
+    const pair = ([k, label, v, o = {}], span) => { const off = sid && isOff(k) ? ' class="is-off"' : ''; LBL[k] = label; LVAL[k] = v;
       return `<th${off}>${thOf(sid, k, label)}</th><td${span ? ' colspan="3"' : ''}${off}>${o.html ?? val(v)}${offTag(sid, k)}</td>`; };
     return `<table class="ft"><colgroup><col class="k"><col><col class="k"><col></colgroup><tbody>${rows.map(r => `<tr>${r.map(it => pair(it, (it[3] || {}).full || r.length === 1)).join('')}</tr>`).join('')}</tbody></table>`;
   }
@@ -201,7 +203,31 @@ export function initDetail({ EPC_ID, PAGE_FILE }) {
       ['b.tpl', '안내 템플릿', tpls.map(t => t.n).join(', '), { full: true }],
       ['b.mgr', '담당자', I.manager],
       ['b.at', '최종 등록(수정) 일시', I.r.at],
-    ], 'basic') + edFoot('basic'), verSel);
+    ], 'basic') + edFoot('basic'), `${verSel}${diffBtn()}`);
+  }
+
+  // ---------- EPC · BO 비교 (AS-IS / TO-BE) ----------
+  // 12-07: 고른 버전에서 BO 설정이 EPC 원천값과 다른 항목을 모아 팝업으로 보여 준다(AS-IS = EPC 원천값, TO-BE = BO 적용값)
+  function diffRows() {
+    const st = stOf(VIEWVER), md = modeOf(st), rows = [];
+    if (md !== 'as') rows.push(['노출 상품명', '노출 상품명 설정', modeLabel('as'), modeLabel(md)]);
+    Object.entries(st.ov || {}).forEach(([k, o]) => { if (!k.startsWith('nm.')) return; const sc = k.split('.')[1];
+      if (md === 'as' || (md === 'all') !== (sc === 'all')) return;   // 지금 설정 방식에 쓰이는 값만
+      rows.push(['노출 상품명', nmLabel(k), srcOf(k.split('.').pop()) || '-', o.v]); });
+    Object.entries(st.chk || {}).forEach(([k, ck]) => rows.push(['EPC 변경 확인 필요', nmLabel(k), `${srcOf(k.split('.').pop()) || '-'} (새 EPC 값)`, `${ck.v} (적용 보류)`]));
+    Object.keys(st.off || {}).forEach(k => rows.push(['항목 노출', LBL[k] || k, `${LVAL[k] == null || LVAL[k] === '' ? '-' : LVAL[k]} (노출)`, '미노출']));
+    if (isCurVer() && isPlan() && (DEDH[p.epc] || {}).on) rows.push(['가격 정책', '공제항목 미노출', 'OFF · 공제항목을 뺀 납부 예정 금액 노출', 'ON · 정상가 노출']);
+    return rows;
+  }
+  const diffBtn = () => { const n = diffRows().length;
+    return `<button type="button" class="btn sm ev-diff" data-a="diff" ${!n || EDIT ? 'disabled' : ''} title="${n ? 'EPC 원천값과 BO 적용값이 다른 항목 보기' : 'EPC 원천값과 다른 항목이 없음'}">AS-IS / TO-BE<b>${n}</b></button>`; };
+  function openDiff() {
+    const st = stOf(VIEWVER), rows = diffRows();
+    openModal('AS-IS / TO-BE 비교', `${fv(VIEWVER)} 기준 · ${rows.length}건${st.at ? ` · 최종 저장 ${st.at} ${st.by}` : ''}`,
+      `<div class="ev-tw"><table class="ev-tbl ev-dtbl"><colgroup><col style="width:52px"><col style="width:130px"><col style="width:190px"><col><col></colgroup>
+      <thead><tr><th>No.</th><th>구분</th><th class="l">항목</th><th class="l">AS-IS (EPC 원천값)</th><th class="l">TO-BE (BO 적용값)</th></tr></thead>
+      <tbody>${rows.map(([g, item, as, to], i) => `<tr><td>${i + 1}</td><td>${esc(g)}</td><td class="l">${esc(item)}</td><td class="l">${esc(as)}</td><td class="l ev-tobe">${esc(to)}</td></tr>`).join('')
+      || '<tr><td colspan="5">EPC 원천값과 다른 항목이 없습니다.</td></tr>'}</tbody></table></div>`);
   }
 
   // ---------- 가격 정책 (이동전화 요금제형) ----------
@@ -469,6 +495,7 @@ export function initDetail({ EPC_ID, PAGE_FILE }) {
       REP[p.epc] = { id: d.id, at: nowStamp(), by: USER }; sv(RKEY, REP); render(); toast(`'${String(d.name).replace(/<br\s*\/?>/gi, ' ')}'을(를) 대표 전시 상품으로 ${had ? '변경' : '지정'}했습니다.`); }
     else if (a === 'repOff') { delete REP[p.epc]; sv(RKEY, REP); render(); toast('대표 전시 상품 지정을 해제했습니다.'); }
     else if (a === 'disp') openDispModal(p);
+    else if (a === 'diff') openDiff();
     else if (a === 'verHist') { const I = info();
       openModal('버전 이력', `${p.name} (EPC 상품ID ${p.epc})`, `<div class="ev-tw"><table class="ev-tbl"><thead><tr><th>버전</th><th>운영기간</th><th>구분</th></tr></thead><tbody>${I.vers.slice().reverse().map(v => `<tr><td>${fv(v.v)}</td><td>${v.from} ~ ${v.to || ''}</td><td>${v.v === p.ver ? '현재 버전' : '이전 버전'}</td></tr>`).join('')}</tbody></table></div><p class="ev-note">BSS SB의 버전 이력 상세(S0000005)에 해당. 버전별 운영기간은 화면 확인용 샘플 값임</p>`); }
   });

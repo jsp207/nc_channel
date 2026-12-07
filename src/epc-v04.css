@@ -168,3 +168,10 @@ body.p4d .ft .ev-nmx :is(th,td){display:table-cell;width:auto;white-space:normal
 body.p4d .ft .ev-nmx th{background:var(--th);text-align:center;font-weight:500;color:var(--ink2)}
 body.p4d .ft .ev-nmx td .ied{flex-wrap:wrap}
 body.p4d .ft .ev-nmx td .ied .inp{width:100%;flex:1 1 100%}
+/* 12-07: AS-IS / TO-BE 비교 버튼 · 팝업 */
+body.p4d .ev-diff{gap:6px}
+body.p4d .ev-diff b{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:18px;padding:0 5px;border-radius:9px;background:var(--ac2);color:var(--ac);font-size:11px;font-weight:700}
+body.p4d .ev-diff:disabled b{background:var(--th);color:var(--ink3)}
+.ev-mdl .ev-dtbl td.ev-tobe{color:#3a2fd8;font-weight:600}
+.ev-mdl .ev-dtbl{table-layout:fixed}
+.ev-mdl .ev-dtbl td{overflow-wrap:anywhere}
