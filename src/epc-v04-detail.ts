@@ -109,27 +109,15 @@ export function initDetail({ EPC_ID, PAGE_FILE }) {
   // 결제관리 상세와 같은 섹션 · 항목 표(.ft)
   const sec = (t, body, right = '', cls = '') => `<section class="sec ${cls}"><div class="sec-h"><h3>${t}</h3>${right ? `<span class="sec-r">${right}</span>` : ''}</div>${body}</section>`;
   const sub = (t, body, right = '') => `<div class="ev-sub"><div class="ev-sub-h"><h4>${t}</h4>${right ? `<span class="sec-r">${right}</span>` : ''}</div>${body}</div>`;
-  // ---------- 항목 노출 ON/OFF (상품 기본정보) ----------
-  // 12-08 확인: 노출 ON/OFF 토글은 HIDE_KEYS 항목(EPC 상품명 · 영문 · 노출 상품명 설정 · 노출 상품명 행 · 상품 설명)에만 둔다. 그 밖의 기본정보 항목은 토글 없음.
-  //  하단 [수정] 중에만 속성명 앞에 보이고, 저장 뒤에는 값 옆 '미노출' 배지
-  const LBL = {};   // 항목 키 → 항목명(변경 기록용)
-  // 12-08 추가: EPC 상품명 · EPC 상품명 (영문) · 노출 상품명 설정 · 상품 설명에도 토글
-  const HIDE_KEYS = ['b.name', 'b.en', 'nm.mode', 'nm.n', 'nm.en', 'nm.ch', 'b.desc'];
-  const offSt = () => EDIT ? DRAFT : stOf(VIEWVER);
-  const canHide = k => HIDE_KEYS.includes(k);
-  const isOff = k => canHide(k) && !!(offSt().off || {})[k];
-  const sw = (k, label) => `<button type="button" class="isw ${isOff(k) ? '' : 'on'}" role="switch" aria-checked="${!isOff(k)}" aria-label="${esc(label)} 노출" title="노출 ON/OFF" data-a="iTgl" data-k="${esc(k)}"></button>`;
-  const thOf = (tgl, k, label) => tgl && EDIT && canHide(k) ? `<span class="ith">${sw(k, label)}<span>${esc(label)}</span></span>` : esc(label);
-  const offTag = (tgl, k) => tgl && !EDIT && isOff(k) ? '<span class="itag off">미노출</span>' : '';
-  /** 2열 항목 표. it = [키, 항목명, 값, { html, full }]. tgl = true면(상품 기본정보) 항목 노출 ON/OFF를 쓴다 */
-  function ft(items, tgl = false) {
+  // 12-08: 상품 기본정보 항목 노출 ON/OFF 토글은 쓰지 않음(전부 제거)
+  /** 2열 항목 표. it = [키, 항목명, 값, { html, full }] */
+  function ft(items) {
     const rows = []; let row = [];
     items.forEach(it => { const o = it[3] || {};
       if (o.full) { if (row.length) { rows.push(row); row = []; } rows.push([it]); return; }
       row.push(it); if (row.length === 2) { rows.push(row); row = []; } });
     if (row.length) rows.push(row);
-    const pair = ([k, label, v, o = {}], span) => { const off = tgl && isOff(k) ? ' class="is-off"' : ''; if (tgl) LBL[k] = label;
-      return `<th${off}>${thOf(tgl, k, label)}</th><td${span ? ' colspan="3"' : ''}${off}>${o.html ?? val(v)}${offTag(tgl, k)}</td>`; };
+    const pair = ([, label, v, o = {}], span) => `<th>${esc(label)}</th><td${span ? ' colspan="3"' : ''}>${o.html ?? val(v)}</td>`;
     return `<table class="ft"><colgroup><col class="k"><col><col class="k"><col></colgroup><tbody>${rows.map(r => `<tr>${r.map(it => pair(it, (it[3] || {}).full || r.length === 1)).join('')}</tr>`).join('')}</tbody></table>`;
   }
   /**
@@ -205,7 +193,7 @@ export function initDetail({ EPC_ID, PAGE_FILE }) {
       ['b.tpl', '안내 템플릿', tpls.map(t => t.n).join(', '), { full: true }],
       ['b.mgr', '담당자', I.manager],
       ['b.at', '최종 등록(수정) 일시', I.r.at],
-    ], true), `${verSel}${diffBtn()}`, edArea());
+    ]), `${verSel}${diffBtn()}`, edArea());
   }
 
   // ---------- EPC · BO 비교 (AS-IS / TO-BE) ----------
@@ -217,7 +205,6 @@ export function initDetail({ EPC_ID, PAGE_FILE }) {
       if (md === 'as' || (md === 'all') !== (sc === 'all')) return;   // 지금 설정 방식에 쓰이는 값만
       rows.push(['노출 상품명', nmLabel(k), srcOf(k.split('.').pop()) || '-', o.v]); });
     Object.entries(st.chk || {}).forEach(([k, ck]) => rows.push(['EPC 변경 확인 필요', nmLabel(k), `${srcOf(k.split('.').pop()) || '-'} (새 EPC 값)`, `${ck.v} (적용 보류)`]));
-    Object.keys(st.off || {}).filter(canHide).forEach(k => rows.push(['항목 노출', LBL[k] || k, '노출', '미노출']));
     if (isCurVer() && isPlan() && (DEDH[p.epc] || {}).on) rows.push(['가격 정책', '공제항목 미노출', 'OFF · 공제항목을 뺀 납부 예정 금액 노출', 'ON · 정상가 노출']);
     return rows;
   }
@@ -372,8 +359,7 @@ export function initDetail({ EPC_ID, PAGE_FILE }) {
     const d = DEDH[p.epc] || {}, st = stOf(p.ver), r = REP[p.epc] || {};
     const nMod = Object.keys(st.ov || {}).filter(k => k.startsWith('nm.')).length, nChk = Object.keys(st.chk || {}).length;
     const log = (st.log || []).slice().reverse().slice(0, 8);
-    const nOff = Object.keys(st.off || {}).filter(canHide).length;
-    const nm = `노출 상품명 ${esc(modeLabel(modeOf(st)))} · 미노출 ${nOff}건${nChk ? ` · 확인 필요 ${nChk}건` : ''}${nMod + nChk ? ' <button type="button" class="btn sm ev-inl" data-a="nmResetAll">EPC 상품명 사용으로 복원</button>' : ''}`;
+    const nm = `노출 상품명 ${esc(modeLabel(modeOf(st)))}${nChk ? ` · 확인 필요 ${nChk}건` : ''}${nMod + nChk ? ' <button type="button" class="btn sm ev-inl" data-a="nmResetAll">EPC 상품명 사용으로 복원</button>' : ''}`;
     return sec('처리 정보', `<table class="ft"><colgroup><col class="k"><col><col class="k"><col></colgroup><tbody>
       <tr><th>BO 설정 (${esc(fv(p.ver))})</th><td>${nm}</td><th>BO 설정 변경</th><td>${st.at ? `${esc(st.at)} · ${esc(st.by)}` : '-'}</td></tr>
       <tr><th>공제항목 미노출 변경</th><td>${isPlan() ? (d.at ? `${esc(d.at)} · ${esc(d.by)}` : '-') : '해당 없음(이동전화 요금제형만)'}</td><th>대표 전시 지정</th><td>${r.at ? `${esc(r.at)} · ${esc(r.by)}` : '-'}</td></tr></tbody></table>
@@ -445,12 +431,6 @@ export function initDetail({ EPC_ID, PAGE_FILE }) {
     const nov = {}, nchk = {};
     Object.entries(s0.ov || {}).forEach(([k, v]) => { if (!k.startsWith('nm.')) nov[k] = v; });
     Object.entries(s0.chk || {}).forEach(([k, v]) => { if (!k.startsWith('nm.')) nchk[k] = v; });
-    // 항목 노출 ON/OFF
-    // 토글이 있는 노출 상품명 행만 다룬다. 이전 버전 화면에서 저장된 다른 항목의 미노출 값은 지운다
-    const pick = o => Object.fromEntries(Object.entries(o || {}).filter(([k]) => canHide(k)));
-    const off0 = pick(s0.off), off1 = pick(DRAFT.off);
-    new Set([...Object.keys(off0), ...Object.keys(off1)]).forEach(k => { if (!!off0[k] !== !!off1[k])
-      log.push({ at, by: USER, ver: p.ver, k, label: LBL[k] || k, act: off1[k] ? '노출 OFF' : '노출 ON', from: off0[k] ? 'OFF' : 'ON', to: off1[k] ? 'OFF' : 'ON' }); });
     if (m1 !== 'as') document.querySelectorAll('#view [data-nm]').forEach(i => { const k = i.dataset.nm, base = srcOf(k.split('.').pop()), v = i.value.trim();
       if (v && v !== base) nov[k] = { v, base }; });
     const add = (k, act, from, to) => log.push({ at, by: USER, ver: p.ver, k, label: k ? nmLabel(k) : '노출 상품명 설정', act, from, to });
@@ -459,7 +439,7 @@ export function initDetail({ EPC_ID, PAGE_FILE }) {
     keys.forEach(k => { const o0 = (s0.ov || {})[k], o1 = nov[k], ck = (s0.chk || {})[k], base = srcOf(k.split('.').pop()) || '-';
       if (ck) { add(k, o1 ? 'EPC 변경 확인 · BO 수정값 적용' : 'EPC 변경 확인 · EPC 값 사용', ck.v, o1 ? o1.v : base); return; }
       if ((o0 && o0.v) !== (o1 && o1.v)) add(k, o1 ? 'BO 수정' : 'EPC 값으로 복원', o0 ? o0.v : base, o1 ? o1.v : base); });
-    if (log.length) { s0.off = { ...off1 }; s0.ov = nov; s0.chk = nchk; s0.nmMode = m1; s0.at = at; s0.by = USER; s0.log = [...(s0.log || []), ...log]; boSave(BO); }
+    if (log.length) { s0.off = {}; s0.ov = nov; s0.chk = nchk; s0.nmMode = m1; s0.at = at; s0.by = USER; s0.log = [...(s0.log || []), ...log]; boSave(BO); }
     return log.length;
   }
   function saveDed() {
@@ -492,7 +472,7 @@ export function initDetail({ EPC_ID, PAGE_FILE }) {
     if (t.dataset.pg) { PAGE = Number(t.dataset.pg); render(); return; }
     const a = t.dataset.a, k = t.dataset.k;
     if (a === 'edOpen') { if (!isCurVer()) return; EDIT = 'page'; const s = stOf(p.ver);
-      DRAFT = { mode: modeOf(s), off: { ...(s.off || {}) }, ov: JSON.parse(JSON.stringify(s.ov || {})), chk: { ...(s.chk || {}) }, touched: {}, ded: !!(DEDH[p.epc] || {}).on, rep: REP[p.epc] ? { ...REP[p.epc] } : null };
+      DRAFT = { mode: modeOf(s), ov: JSON.parse(JSON.stringify(s.ov || {})), chk: { ...(s.chk || {}) }, touched: {}, ded: !!(DEDH[p.epc] || {}).on, rep: REP[p.epc] ? { ...REP[p.epc] } : null };
       render('[data-a="nmMode"]:checked'); $('#view .sec')?.scrollIntoView({ block: 'start' }); }
     else if (a === 'edCancel') { EDIT = null; DRAFT = null; render(); toast('수정을 취소했습니다.'); }
     else if (a === 'edSave') { const n = saveName() + saveDed() + saveRep();
@@ -510,7 +490,6 @@ export function initDetail({ EPC_ID, PAGE_FILE }) {
       s0.log = [...(s0.log || []), { at, by: USER, ver: p.ver, k: '', label: '노출 상품명 설정', act: 'EPC 상품명 사용으로 복원', from: `${modeLabel(modeOf(s0))} · ${n}건`, to: 'EPC 상품명 사용' }];
       s0.ov = {}; s0.chk = {}; s0.nmMode = 'as'; s0.at = at; s0.by = USER; boSave(BO); render(); toast('노출 상품명을 EPC 상품명 사용으로 되돌렸습니다.'); }
     else if (a === 'verCur') { VIEWVER = p.ver; render(); }
-    else if (a === 'iTgl') { if (!EDIT || !canHide(k)) return; DRAFT.off[k] ? delete DRAFT.off[k] : DRAFT.off[k] = true; render(`[data-a="iTgl"][data-k="${CSS.escape(k)}"]`); }
     else if (a === 'repOn') { if (!EDIT) return; DRAFT.rep = { id: +t.dataset.id }; render(); }
     else if (a === 'repOff') { if (!EDIT) return; DRAFT.rep = null; render(); }
     else if (a === 'disp') openDispModal(p);
