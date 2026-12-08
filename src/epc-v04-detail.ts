@@ -19,7 +19,7 @@
 //  - 연결된 전시 상품 · 대표 전시 지정은 그대로 둔다
 //  - 12-08 수정 방식: 영역별 [수정] 대신 상세 하단 [수정] 하나. 누르면 상품 기본정보 · 가격 정책 · 연결된 전시 상품(대표 지정)만 수정 가능해지고 하단 [취소] [저장]으로 한 번에 처리. 그 밖의 영역은 항상 읽기 전용
 //  - 상품 기본정보 머리줄 버전 선택 옆 [AS-IS / TO-BE N]: 고른 버전에서 EPC 원천값과 BO 적용값이 다른 항목을 팝업으로 비교(노출 상품명 · 항목 노출 · EPC 변경 확인 필요 · 공제항목 미노출)
-import { epcOf, selPS, PO } from "./data/epc";
+import { epcOf, selPS, EPC_ALL } from "./data/epc";
 import { poTpls, tplBy, nowStamp, ONCE } from "./display-data";
 import { methodLabel, status } from "./display-rules";
 import { epcRow } from "./epc-export";
@@ -41,7 +41,7 @@ export function initDetail({ EPC_ID, PAGE_FILE }) {
   const sv = (k, o) => { try { sessionStorage.setItem(k, JSON.stringify(o)); } catch { /* 저장 실패해도 화면은 동작 */ } };
 
   const DEDH = ld(HKEY), REP = ld(RKEY);
-  const p = PO.find(x => x.epc === EPC_ID);
+  const p = EPC_ALL.find(x => x.epc === EPC_ID);
   // BO 설정(EPC 버전 정책 v0.1): EPC 상품ID + 버전 단위. 지금 버전은 열 때 이전 버전 설정을 승계한다(boState)
   const BO = boLoad();
   if (p) boState(p, BO);
@@ -158,7 +158,7 @@ export function initDetail({ EPC_ID, PAGE_FILE }) {
     vers.forEach((v, i) => v.to = vers[i + 1] ? day(vers[i + 1].from, -1) : '');
     return { r, x, once, rel, vers, chs: chsOf(p), add: selPS(p).flatMap(s => s.cands.map(c => c.add)),
       family: once ? p.name.replace(/\s\d+(GB|TB|mm)\b.*$/, '') : p.name,
-      lineupId: `LU${p.epc.padStart(8, '0')}`, keywords: `#${x.lv2}, #${x.lv3.replace(/형$/, '')}`,
+      lineupId: `LU${p.epc.padStart(8, '0')}`, keywords: x.lv3 ? `#${x.lv2}, #${x.lv3.replace(/형$/, '')}` : `#${x.lv2}`,
       company: x.provider === '자사' ? 'SKT' : (x.provider || '-'), manager: '홍길동' };
   }
 
@@ -176,8 +176,14 @@ export function initDetail({ EPC_ID, PAGE_FILE }) {
       ...nameRows(),
       ['b.po', 'PO ID', p.id],
       ['b.rel', '출시일', I.rel],
+      // 12-08 상품분류체계: LV1 추가. LV3가 없는 마케팅 프로그램은 '해당 없음'
+      //  Product Spec 유형 = Spec이 가진 LV2/LV3 유형 코드 1개(P.O는 하위 Spec 유형을 상속). 하위 Spec 유형이 2개 이상이면 복합 상품이고 대표 유형을 둔다(EPC 원천값, 읽기 전용)
+      ['b.lv1', '상품유형(LV1)', x.lv1],
       ['b.lv2', '상품유형(LV2)', x.lv2],
-      ['b.lv3', '상품유형(LV3)', x.lv3],
+      ['b.lv3', '상품유형(LV3)', x.lv3, { html: x.lv3 ? esc(x.lv3) : '<span class="ev-na">해당 없음</span>' }],
+      ['b.specType', 'Product Spec 유형', '', { html: x.lv3 ? (x.specTypes.length > 1 ? x.specTypes.map(esc).join(', ') : esc(x.specType)) : `${esc(p.mktSpec || '-')} <span class="dim-t">(마케팅 프로그램 공통 Spec 세트)</span>` }],
+      ['b.multi', '복합 상품', x.specTypes.length > 1 ? `Y (하위 Spec 유형 ${x.specTypes.length}개)` : 'N'],
+      ['b.rep', '대표 유형', x.rep || '-'],
       ['b.st', 'EPC 상태', p.st, { html: badge(p.st) }],
       ['b.sale', '판매 상태', p.sale],
       ['b.luId', 'Line up ID', I.lineupId],
@@ -272,7 +278,7 @@ export function initDetail({ EPC_ID, PAGE_FILE }) {
       : [R(`s.${ps.id}.n`, L(ps.name, '선택 개수', `${ps.min} ~ ${ps.max}개`), 'Y', '', 'Y', `${ps.min}~${ps.max}`, 'Y', '', ''),
         ...ps.cands.map((c, i) => R(`s.${ps.id}.${i}`, L(ps.name, '후보', c.n), 'N', '', 'Y', c.add ? `+${won(c.add)}원` : '추가금 없음', 'Y', i === 0 ? '기본' : '', ''))];
     return `${sub('Product spec', ft([['s.name', 'Product spec 명', I.x.spec], ['s.id', 'Product spec ID', I.r.specId],
-      ['s.st', '상태', p.st, { html: badge(p.st) }], ['s.plan', '기획가능기간', `${I.rel} ~`], ['s.desc', '설명', `${I.x.spec} (${I.x.lv3})`, { full: true }]]))}
+      ['s.st', '상태', p.st, { html: badge(p.st) }], ['s.plan', '기획가능기간', `${I.rel} ~`], ['s.desc', '설명', `${I.x.spec} (${I.x.lv3 || I.x.lv2})`, { full: true }]]))}
     ${sub('기획자정보', mtbl({ head: '구분', depth: 1, cols: ['내용'], rows: [R('s.plr', L('기획자'), '홍길동/기획팀'), R('s.mgr', L('상품관리자'), '김관리/기획팀'), R('s.note', L('비고'), '')] }))}
     ${p.dt.map(ps => acc(ps.id, `ITEM · ${ps.name} (${ps.id} · ${ps.req ? '필수' : '선택'})`, mtbl({ head: ['속성1', '속성2', '속성3'], depth: 3, cols, rows: itemRows(ps) }))).join('')}`;
   }
@@ -404,7 +410,8 @@ export function initDetail({ EPC_ID, PAGE_FILE }) {
   const listBtn = `<a class="btn lg" href="${PAGE_FILE}">목록</a>`;
   function view() {
     if (!p) return `${crumb(['EPC 상품 관리', '상세'])}<div class="emptybox">EPC 상품을 찾을 수 없습니다.</div><div class="foot">${listBtn}</div>`;
-    const ph = `<div class="ph"><h1 class="h1">EPC 상품 상세</h1><div class="ph-r"><a class="btn pri" href="product-v040.html?view=new&po=${encodeURIComponent(p.id)}" title="이 EPC 상품을 연결 상품으로 넣은 새 전시를 만듭니다">상품 전시 만들기</a></div></div>`;
+    // 12-08: 마케팅 프로그램(LV3 없음)은 연결 상품(LV1 상품 고정)으로 쓸 수 없어 [상품 전시 만들기]를 두지 않는다
+    const ph = `<div class="ph"><h1 class="h1">EPC 상품 상세</h1>${p.lv3 ? `<div class="ph-r"><a class="btn pri" href="product-v040.html?view=new&po=${encodeURIComponent(p.id)}" title="이 EPC 상품을 연결 상품으로 넣은 새 전시를 만듭니다">상품 전시 만들기</a></div>` : ''}</div>`;
     const tabs = `<div class="tabs" role="tablist" aria-label="EPC 상품 상세 탭">${TABS.map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" class="${TAB === k ? 'on' : ''}" aria-selected="${TAB === k}">${l}</button>`).join('')}</div>`;
     const head = `${crumb(['EPC 상품 관리', '상세'])}${ph}${tabs}`;
     if (TAB === 'hist') return `${head}${histView()}<div class="foot pm3h-foot">${listBtn}</div>`;

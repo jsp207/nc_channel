@@ -27,13 +27,13 @@ const OPS_KEY = 'nova-payment5-ops-v1';
 const START = '2026-10-01';
 const MBR = ['김*수', '이*영', '박*민', '최*지', '정*호', '강*은', '조*현', '윤*아'];
 const NAMES: Record<string, string[]> = {
-  휴대폰형: ['갤럭시 Z 폴드8 512GB(가상)', '아이폰 17 256GB(가상)', '갤럭시 S26 256GB(가상)'],
+  이동전화형: ['갤럭시 Z 폴드8 512GB(가상)', '아이폰 17 256GB(가상)', '갤럭시 S26 256GB(가상)'],
   태블릿형: ['갤럭시 탭 S11 256GB(가상)', '아이패드 에어 7세대(가상)'],
   액세서리형: ['C타입 고속충전기 45W(가상)', '갤럭시 버즈4 케이스(가상)', '맥세이프 무선충전 패드(가상)'],
   쿠폰형: ['편의점 5천원권(가상)', '아메리카노 기프티콘(가상)', 'VIP 영화 예매권(가상)'],
-  앱서비스형: ['TVING+Wavve 스탠다드(가상)', '유튜브 프리미엄(가상)'],
+  '앱 서비스': ['TVING+Wavve 스탠다드(가상)', '유튜브 프리미엄(가상)'],
 };
-const AMT: Record<string, [number, number]> = { 휴대폰형: [890000, 2100000], 태블릿형: [450000, 1300000], 액세서리형: [9900, 79000], 쿠폰형: [3000, 50000], 앱서비스형: [9900, 19900] };
+const AMT: Record<string, [number, number]> = { 이동전화형: [890000, 2100000], 태블릿형: [450000, 1300000], 액세서리형: [9900, 79000], 쿠폰형: [3000, 50000], '앱 서비스': [9900, 19900] };
 const addDays = (d: string, n: number) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
 function rng(seed: string) { let a = 0; for (const c of seed) a = (a * 31 + c.charCodeAt(0)) | 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const live = (m: Mid, day: string) => m.from <= day && (!m.to || m.to >= day);

@@ -184,3 +184,10 @@ body.p4d .ev-foot{justify-content:space-between}
 body.p4d .ev-foot-r{display:flex;gap:8px}
 /* 수정 중인 영역 표시: 제목 옆 '수정 중' 태그 */
 body.p4d .ev-edtag{display:inline-flex;align-items:center;height:20px;margin-left:8px;padding:0 7px;border-radius:4px;background:var(--ac2);color:var(--ac);border:1px solid var(--ac3);font-size:11px;font-weight:600;vertical-align:2px}
+
+/* 12-08 상품분류체계: 목록 LV1 열 · LV3 없음 표시 · 미확정 뱃지 */
+/*  LV1 열이 늘어 EPC 상품명 열이 남도록 다른 열 폭을 줄인다 */
+body.ul #listTable col.w-id{width:88px}body.ul #listTable col.w-ver{width:56px}body.ul #listTable col.w-lv1{width:108px}body.ul #listTable col.w-lv2{width:124px}body.ul #listTable col.w-lv3{width:180px}
+body.ul #listTable col.w-spec{width:200px}body.ul #listTable col.w-st{width:88px}body.ul #listTable col.w-at{width:164px}body.ul #listTable col.w-disp{width:96px}
+.ev-na{color:#454F59}
+.lv-tbd{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:4px;background:#FFF4E5;color:#B45309;font-size:12px;font-weight:600;white-space:nowrap;vertical-align:middle}

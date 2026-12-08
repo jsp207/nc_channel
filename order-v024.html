@@ -1776,7 +1776,7 @@ body:not(.authenticated) .app{display:none}
           <div class="lf-i"><span class="lt">승인 상태</span><div class="chk"><label><input type="checkbox" id="lAp0" checked>전체</label><label><input type="checkbox" id="lAp1" checked>임시 저장</label><label><input type="checkbox" id="lAp2" checked>승인 대기</label><label><input type="checkbox" id="lAp3" checked>승인 완료</label><label><input type="checkbox" id="lAp4" checked>반려</label><label><input type="checkbox" id="lAp5" checked>요청 취소</label></div></div>
         </div>
         <div class="lf-row">
-          <div class="lf-i"><span class="lt">주문 유형</span><div class="sel" style="width:300px"><select id="lCat"><option value="">전체</option><option>이동전화 요금제형</option><option>휴대폰형 + 이동전화 요금제형</option><option>이동전화 요금제형 + 이동전화 base 옵션형</option><option>휴대폰형 + 이동전화 요금제형 + 이동전화 base 옵션형</option><option>휴대폰형</option><option>태블릿형 + 이동전화 요금제형</option><option>웨어러블형 + 이동전화 요금제형</option><option>이동전화 base 옵션형</option><option>이동전화 base 제휴형</option><option>플랫폼형</option><option>로밍형</option></select></div></div>
+          <div class="lf-i"><span class="lt">주문 유형</span><div class="sel" style="width:300px"><select id="lCat"><option value="">전체</option><option>이동전화 요금제형</option><option>이동전화형 + 이동전화 요금제형</option><option>이동전화 요금제형 + 이동전화 서비스 기반 옵션형</option><option>이동전화형 + 이동전화 요금제형 + 이동전화 서비스 기반 옵션형</option><option>이동전화형</option><option>태블릿형 + 이동전화 요금제형</option><option>Wearable형 + 이동전화 요금제형</option><option>이동전화 서비스 기반 옵션형</option><option>이동전화 기반 제휴서비스</option><option>플랫폼</option><option>로밍 요금제</option></select></div></div>
           <div class="lf-i"><span class="lt">프로세스 ID</span><div class="tf"><input type="text" id="lId" placeholder="최대 30자까지 입력 가능" maxlength="30" autocomplete="off"><button class="clr" type="button" data-clr="lId" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
           <div class="lf-i"><span class="lt">프로세스명</span><div class="tf"><input type="text" id="lNm" placeholder="최대 30자까지 입력 가능" maxlength="30" autocomplete="off"><button class="clr" type="button" data-clr="lNm" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
           <div class="lf-i"><span class="lt">등록 기간</span><div class="dt"><input type="text" id="lFrom" placeholder="0000.00.00" maxlength="10" autocomplete="off"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#555" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></div><span>-</span><div class="dt"><input type="text" id="lTo" placeholder="0000.00.00" maxlength="10" autocomplete="off"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#555" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></div></div>
@@ -1827,7 +1827,7 @@ body:not(.authenticated) .app{display:none}
                 <div class="bt">
                   <!-- 주문 유형: 주문 대상 상품 유형 하나뿐이라(상품 대상 주문 유형은 요구사항에서 빠져 삭제) 상품 유형 셀렉트만 둔다. 값은 숨긴 select#fCat에 두고 기존 로직이 그대로 읽는다 -->
                   <div class="th"><span>주문 유형</span></div>
-                  <div class="td wide" id="catTd"><div class="sel cat-pt" id="fPtWrap"><select id="fPt" aria-label="상품 유형"><option value="">상품 유형을 선택하세요</option><option>이동전화 요금제형</option><option>휴대폰형 + 이동전화 요금제형</option><option>이동전화 요금제형 + 이동전화 base 옵션형</option><option>휴대폰형 + 이동전화 요금제형 + 이동전화 base 옵션형</option><option>휴대폰형</option><option>태블릿형 + 이동전화 요금제형</option><option>웨어러블형 + 이동전화 요금제형</option><option>이동전화 base 옵션형</option><option>이동전화 base 제휴형</option><option>플랫폼형</option><option>로밍형</option></select></div><select id="fCat" hidden aria-hidden="true" tabindex="-1"><option selected>선택</option><option>주문 대상 상품 유형</option><option>이동전화 요금제형</option><option>휴대폰형 + 이동전화 요금제형</option><option>이동전화 요금제형 + 이동전화 base 옵션형</option><option>휴대폰형 + 이동전화 요금제형 + 이동전화 base 옵션형</option><option>휴대폰형</option><option>태블릿형 + 이동전화 요금제형</option><option>웨어러블형 + 이동전화 요금제형</option><option>이동전화 base 옵션형</option><option>이동전화 base 제휴형</option><option>플랫폼형</option><option>로밍형</option></select></div>
+                  <div class="td wide" id="catTd"><div class="sel cat-pt" id="fPtWrap"><select id="fPt" aria-label="상품 유형"><option value="">상품 유형을 선택하세요</option><option>이동전화 요금제형</option><option>이동전화형 + 이동전화 요금제형</option><option>이동전화 요금제형 + 이동전화 서비스 기반 옵션형</option><option>이동전화형 + 이동전화 요금제형 + 이동전화 서비스 기반 옵션형</option><option>이동전화형</option><option>태블릿형 + 이동전화 요금제형</option><option>Wearable형 + 이동전화 요금제형</option><option>이동전화 서비스 기반 옵션형</option><option>이동전화 기반 제휴서비스</option><option>플랫폼</option><option>로밍 요금제</option></select></div><select id="fCat" hidden aria-hidden="true" tabindex="-1"><option selected>선택</option><option>주문 대상 상품 유형</option><option>이동전화 요금제형</option><option>이동전화형 + 이동전화 요금제형</option><option>이동전화 요금제형 + 이동전화 서비스 기반 옵션형</option><option>이동전화형 + 이동전화 요금제형 + 이동전화 서비스 기반 옵션형</option><option>이동전화형</option><option>태블릿형 + 이동전화 요금제형</option><option>Wearable형 + 이동전화 요금제형</option><option>이동전화 서비스 기반 옵션형</option><option>이동전화 기반 제휴서비스</option><option>플랫폼</option><option>로밍 요금제</option></select></div>
                   <!-- 프로세스 ID는 등록 · 수정 화면에서 숨기고 상세(조회) 화면의 기본 정보에서만 보인다 -->
                   <div class="th fid-row"><span>프로세스 ID</span></div>
                   <div class="td wide fid-row"><div class="ro" id="fId">저장 시 자동 채번</div></div>
@@ -2039,20 +2039,20 @@ var mkSim=function(){return [
    {name:'주문 완료',scr:'NC-ORD-033-0',corners:[cDone()]}];};
 /* PU02 (구성 불러오기) 목록 23건: SB 1페이지 + 나머지 */
 // CAT_P(상품 대상 주문 유형)는 요구사항에서 빠져 삭제했다. 예전 데이터를 걸러 내는 데만 쓴다
-var CAT_P='상품 대상 주문 유형', CAT_O='주문 대상 상품 유형', CAT_T=['이동전화 요금제형','휴대폰형 + 이동전화 요금제형','이동전화 요금제형 + 이동전화 base 옵션형','휴대폰형 + 이동전화 요금제형 + 이동전화 base 옵션형','휴대폰형',
+var CAT_P='상품 대상 주문 유형', CAT_O='주문 대상 상품 유형', CAT_T=['이동전화 요금제형','이동전화형 + 이동전화 요금제형','이동전화 요금제형 + 이동전화 서비스 기반 옵션형','이동전화형 + 이동전화 요금제형 + 이동전화 서비스 기반 옵션형','이동전화형',
   // 상품 유형 추가 (상품 전시의 LV3 조합 기준)
-  '태블릿형 + 이동전화 요금제형','웨어러블형 + 이동전화 요금제형','이동전화 base 옵션형','이동전화 base 제휴형','플랫폼형','로밍형'];
+  '태블릿형 + 이동전화 요금제형','Wearable형 + 이동전화 요금제형','이동전화 서비스 기반 옵션형','이동전화 기반 제휴서비스','플랫폼','로밍 요금제'];
 /* 프로세스 목록 (2026-11-08 전수 정리) : 주문 유형(CAT_T)마다 1개, 이름 · 코너 구성은 상품 정책(LV3 조합)에 맞춘다.
-   예전 목록은 같은 이름이 20여 번씩 반복되고 이름과 유형이 맞지 않아(예 : 단말 기기변경 → 휴대폰형 + 요금제형) 모두 뺐다.
+   예전 목록은 같은 이름이 20여 번씩 반복되고 이름과 유형이 맞지 않아(예 : 단말 기기변경 → 이동전화형 + 요금제형) 모두 뺐다.
    그룹 전용 코너(바로 보상 신청 · 결제 증빙 수단)는 단독으로 넣지 않는다. 구성 불러오기(COPYLIST)도 같은 목록을 쓴다 */
-var mkDev=function(){return [   // 휴대폰형 + 이동전화 요금제형 : 단말 + 요금제, 옵션(부가서비스 · 보험) 없음
+var mkDev=function(){return [   // 이동전화형 + 이동전화 요금제형 : 단말 + 요금제, 옵션(부가서비스 · 보험) 없음
    {name:'상품상세_기기상품_메인',scr:'NC-PRD-005-0',corners:[cDeliv(),cPre(),cJoin(),cPay(),cPlan(),cCont(),cSim(),cGift(),cTda(),cCmp()]},
    {name:'상품상세_기기상품_선택 상품 선택',scr:'NC-PRD-030-0',corners:[cCard(),cDisc()]},
    {name:'기기 가입하기',scr:'NC-ORD-031-0',corners:[cOrdInfo(),cShip(),cBill(),cPm(),cPg(),cTot()]},
    {name:'기기 최종 약관 동의',scr:'NC-PAY-021-0',corners:[cTerm()]},
    {name:'주문 완료',scr:'NC-ORD-033-0',corners:[cDone()]}];};
-var mkDevOpt=function(){var st=mkDev();st[1].corners.unshift(cIns(),cAddv());return st;};   // + 이동전화 base 옵션형 (보험 · 부가서비스)
-var mkDevKeep=function(){return [   // 휴대폰형 : 기기변경 · 기존 요금제 유지 (요금제 · 할인 방법 · 가입 방식 코너 없음)
+var mkDevOpt=function(){var st=mkDev();st[1].corners.unshift(cIns(),cAddv());return st;};   // + 이동전화 서비스 기반 옵션형 (보험 · 부가서비스)
+var mkDevKeep=function(){return [   // 이동전화형 : 기기변경 · 기존 요금제 유지 (요금제 · 할인 방법 · 가입 방식 코너 없음)
    {name:'상품상세_기기상품_메인',scr:'NC-PRD-005-0',corners:[cDeliv(),cPay(),cSim(),cGift(),cTda(),cCmp()]},
    {name:'기기 가입하기',scr:'NC-ORD-031-0',corners:[cOrdInfo(),cShip(),cPg(),cTot()]},
    {name:'기기 최종 약관 동의',scr:'NC-PAY-021-0',corners:[cTerm()]},
@@ -2062,7 +2062,7 @@ var mkPlan=function(){return [   // 이동전화 요금제형 : USIM · 요금�
    {name:'가입 정보 입력',corners:[cShip(),cBill(),cPm(),cTot()]},
    {name:'최종 약관 동의',scr:'NC-PAY-021-0',corners:[cTerm()]},
    {name:'주문 완료',scr:'NC-ORD-033-0',corners:[cDone()]}];};
-var mkPlanOpt=function(){var st=mkPlan();st[0].corners.push(cAddv());return st;};   // + 이동전화 base 옵션형 (부가서비스)
+var mkPlanOpt=function(){var st=mkPlan();st[0].corners.push(cAddv());return st;};   // + 이동전화 서비스 기반 옵션형 (부가서비스)
 var mkAdd=function(nm,cs){return function(){return [   // 사용 중 회선에 더하는 상품 (옵션 · 제휴 · 로밍) · 단독 구독(플랫폼)
    {name:nm,corners:cs()},
    {name:'최종 약관 동의',scr:'NC-PAY-021-0',corners:[cTerm()]},
@@ -2311,7 +2311,7 @@ var GX_OPT={colors:[{n:'그라파이트',c:'#4a4d57'},{n:'실버',c:'#d9dce3'}],
   caps:[{t:'256G',price:'1,684,000 원'},{t:'512G',price:'1,988,000 원'},{t:'1T',price:'2,557,000 원',r:'품절'},{t:'2T',price:'2,985,000 원',r:'일시품절'}]};
 /* 주문 유형: 주문 대상 상품 유형(상품 유형 4종 중 선택)만 있다. 예전 상품 대상 주문 유형 데이터는 위에서 뺀다. #fCat에는 상품 유형 값이 들어가고, 고르기 전에는 CAT_O다. 예전 유형 값은 아래 표로 바꾼다 */
 var CAT_OLD={'단말':CAT_P,'기기서비스':CAT_P,'요금제':CAT_T[0],'이동전화':CAT_T[0],'부가서비스':CAT_T[2],'로밍':CAT_P,'구독':CAT_P,'구독서비스':CAT_P,'커머스':CAT_P,'제휴서비스':CAT_P};
-/* 상품 유형 → 상품 조회 탭(EPC 상품 유형). 휴대폰형이 있으면 모든 상품 */
+/* 상품 유형 → 상품 조회 탭(EPC 상품 유형). 이동전화형이 있으면 모든 상품 */
 var CAT_TAB={};CAT_TAB[CAT_T[0]]=CAT_TAB[CAT_T[2]]='요금제/부가서비스';
 function catOk(cat,p){if(!CAT_TAB[cat]) return true;var tb=CAT_TAB[cat];return tb==='요금제/부가서비스'?(p.type==='요금제'||p.type==='부가서비스'):p.type===tb}
 (function(){
@@ -3191,10 +3191,10 @@ function syncCat(){
 }
 function setCat(v){ if(v===$('fCat').value) return; $('fCat').value=v; $('fCat').dispatchEvent(new Event('change')); }
 $('fPt').addEventListener('change',function(){ setCat(this.value||CAT_O); });
-/* 주문 유형 '휴대폰형' (단독) : 상품 정책(휴대폰형 = 요금제 필수 · 기기변경은 기존 요금제 유지 가능)상 기기변경(기존 요금제 유지) 주문에만 쓴다 */
+/* 주문 유형 '이동전화형' (단독) : 상품 정책(이동전화형 = 요금제 필수 · 기기변경은 기존 요금제 유지 가능)상 기기변경(기존 요금제 유지) 주문에만 쓴다 */
 function ptHint(){
-  var h=$('fPtHint'); if(!h){ $('fPtWrap').insertAdjacentHTML('afterend','<p class="pt-hint" id="fPtHint" hidden>휴대폰형 단독은 <b>기기변경(기존 요금제 유지)</b> 주문에만 씁니다. 요금제를 함께 가입하는 주문은 \'휴대폰형 + 이동전화 요금제형\'을 선택하세요.</p>'); h=$('fPtHint'); }
-  h.hidden=$('fPt').value!=='휴대폰형';
+  var h=$('fPtHint'); if(!h){ $('fPtWrap').insertAdjacentHTML('afterend','<p class="pt-hint" id="fPtHint" hidden>이동전화형 단독은 <b>기기변경(기존 요금제 유지)</b> 주문에만 씁니다. 요금제를 함께 가입하는 주문은 \'이동전화형 + 이동전화 요금제형\'을 선택하세요.</p>'); h=$('fPtHint'); }
+  h.hidden=$('fPt').value!=='이동전화형';
 }
 $('fPt').addEventListener('change',ptHint);
 (function(){ var sy=syncCat; syncCat=function(){ var r=sy.apply(this,arguments); ptHint(); return r; }; })();   // 저장된 프로세스를 열 때도 안내를 맞춘다

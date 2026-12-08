@@ -610,8 +610,8 @@
       .epc-search .l{font-size:13px;font-weight:500;color:var(--text)}
       .epc-search select,.epc-search input{width:100%;min-width:0}
       .epc-search .acts{display:flex;gap:8px;flex:none}
-      /* EPC 상품 조회: LV2 · LV3 한 줄, 검색어 한 줄 */
-      #cmForm .fields{grid-template-columns:130px minmax(0,220px) 130px minmax(0,220px)}
+      /* EPC 상품 조회: LV1 · LV2 · LV3 한 줄, 검색어 한 줄 (12-08 상품분류체계 종속 셀렉트 박스) */
+      #cmForm .fields{grid-template-columns:repeat(3,auto minmax(0,1fr))}
       #cmForm #cq{grid-column:2/-1}
       .epc-search .acts .btn{min-width:72px}
       .epc-head{display:flex;align-items:baseline;gap:10px;margin:0 0 16px}

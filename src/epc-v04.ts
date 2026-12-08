@@ -8,7 +8,7 @@
 // 상세에서 수정할 수 있는 값은 공제항목 반영 ON/OFF 하나뿐이다. 기본 OFF, 바꾸면 바로 저장하고 처리 정보를 남긴다(sessionStorage).
 // EPC 상품 데이터는 src/data/epc.ts(epc-products.json · epc-codes.json)에서 가져온다.
 import { requireAuthentication } from "./auth";
-import { PO, poBy, LV2S, LV3S, epcOf, selPS } from "./data/epc";
+import { EPC_ALL, poBy, LV1S, epcOf, selPS, lv2sOf, noLv3, lvOpts, lv3Opts } from "./data/epc";
 import { poTpls, tplBy, nowStamp } from "./display-data";
 import { ST_LIST, epcRow, epcExport, epcCsv } from "./epc-export";
 import { initDetail as initDetailV04 } from "./epc-v04-detail";
@@ -44,23 +44,27 @@ function initList() {
   const ST_CLS = { 출시: 'wait', 검증: 'chk', 운영: 'ok', 가입중단: 'stop', 퇴출: 'off' };
   // 첫 페이지는 상태별 행을 한 번에 볼 수 있는 순서로 둔다
   const HEAD_PO = ['PLN-020', 'PLN-021', 'PLN-022', 'DEV-001', 'DEV-002', 'DEV-003', 'ADD-001', 'DEV-030', 'PLN-023', 'ADD-008'];
-  const ROWS = [...HEAD_PO.map(poBy), ...PO.filter(p => !HEAD_PO.includes(p.id))].map(epcRow);
+  const ROWS = [...HEAD_PO.map(poBy), ...EPC_ALL.filter(p => !HEAD_PO.includes(p.id))].map(epcRow);
 
   // ---------- 조회 조건 ----------
-  // 조회 조건은 [조회]를 눌러야 반영된다. LV3 목록은 고른 LV2에 속한 것만 보인다
-  const FILTERS = { fKey: 'key', fQ: 'q', fLv2: 'lv2', fLv3: 'lv3', fSt: 'st' };
-  const ST_DEF = () => ({ key: 'all', q: '', lv2: '', lv3: '', st: '' });
+  // 조회 조건은 [조회]를 눌러야 반영된다
+  // 12-08 상품분류체계: LV1 > LV2 > LV3 종속 셀렉트 박스. 상위를 바꾸면 하위를 '전체'로 초기화하고 하위 옵션을 다시 채운다
+  //  LV3가 없는 LV2(마케팅 프로그램)는 LV3를 '해당 없음'으로 비활성화. 미확정 LV3(SKB기업솔루션 · 기술서비스)는 '(미확정)'을 붙여 고를 수 없게 둔다
+  const FILTERS = { fKey: 'key', fQ: 'q', fLv1: 'lv1', fLv2: 'lv2', fLv3: 'lv3', fSt: 'st' };
+  const ST_DEF = () => ({ key: 'all', q: '', lv1: '', lv2: '', lv3: '', st: '' });
   const st = { ...ST_DEF(), page: 1 };
   const fill = (id, list) => { $(`#${id}`).innerHTML = ['', ...list].map(v => `<option value="${esc(v)}">${esc(v || '전체')}</option>`).join(''); };
-  const lv3Of = lv2 => Object.keys(LV3S).filter(k => !lv2 || LV3S[k].lv2 === lv2);
-  fill('fLv2', LV2S.filter(v => ROWS.some(r => r.lv2 === v))); fill('fLv3', lv3Of('')); fill('fSt', ST_LIST);
-  $('#fLv2').addEventListener('change', e => fill('fLv3', lv3Of(e.target.value)));
+  const fillLv3 = () => { const l2 = $('#fLv2').value, s = $('#fLv3'); s.innerHTML = lv3Opts(l2, $('#fLv1').value, ''); s.disabled = noLv3(l2); };
+  const fillLv2 = () => { $('#fLv2').innerHTML = lvOpts(lv2sOf($('#fLv1').value), ''); fillLv3(); };
+  $('#fLv1').innerHTML = lvOpts(LV1S, ''); fillLv2(); fill('fSt', ST_LIST);
+  $('#fLv1').addEventListener('change', fillLv2);
+  $('#fLv2').addEventListener('change', fillLv3);
 
   function filtered() {
     const q = st.q.toLowerCase();
     const has = v => v.toLowerCase().includes(q);
     const hitQ = r => !q || (st.key === 'name' ? has(r.name) : st.key === 'epc' ? has(r.epc) : st.key === 'spec' ? has(r.spec) || has(r.specId) : has(r.name) || has(r.epc) || has(r.spec) || has(r.specId) || has(r.po));
-    return ROWS.filter(r => hitQ(r) && (!st.lv2 || r.lv2 === st.lv2) && (!st.lv3 || r.lv3 === st.lv3) && (!st.st || r.st === st.st));
+    return ROWS.filter(r => hitQ(r) && (!st.lv1 || r.lv1 === st.lv1) && (!st.lv2 || r.lv2 === st.lv2) && (!st.lv3 || r.lv3 === st.lv3) && (!st.st || r.st === st.st));
   }
   function applyFilter() {
     Object.entries(FILTERS).forEach(([id, k]) => st[k] = $('#' + id).value.trim());
@@ -71,7 +75,7 @@ function initList() {
   $('#lFilter').addEventListener('reset', e => {
     e.preventDefault();
     const def = ST_DEF();
-    fill('fLv3', lv3Of(''));
+    $('#fLv1').value = ''; fillLv2();
     Object.entries(FILTERS).forEach(([id, k]) => $('#' + id).value = def[k]);
     applyFilter();
   });
@@ -82,8 +86,9 @@ function initList() {
   <td><a class="lid" href="${detailHref(r.epc)}">${esc(r.epc)}</a></td>
   <td class="c">${esc(String(r.ver).replace(/^v/i, ''))}</td>
   <td title="${esc(r.name)}">${esc(r.name)}${(n => n ? ` <span class="ev-chk" title="EPC 새 버전 반영으로 BO 수정값 ${n}건 확인 필요(EPC 버전 정책 §6)">확인 필요</span>` : '')(boChkCount(r.p))}</td>
+  <td>${esc(r.lv1)}</td>
   <td>${esc(r.lv2)}</td>
-  <td title="${esc(r.lv3)}">${esc(r.lv3)}</td>
+  <td title="${esc(r.lv3 || '해당 없음')}">${r.lv3 ? esc(r.lv3) : '<span class="ev-na">해당 없음</span>'}</td>
   <td title="${esc(r.spec)}">${esc(r.spec)}</td>
   <td class="c"><span class="lb ${ST_CLS[r.st]}">${r.st}</span></td>
   <td class="c">${r.at}</td>
@@ -105,7 +110,7 @@ function initList() {
     st.page = Math.min(st.page, pages);
     const from = (st.page - 1) * SIZE, rows = list.slice(from, from + SIZE);
     $('#listTable tbody').innerHTML = rows.length ? rows.map(rowHtml).join('')
-      : '<tr><td colspan="9" class="empty">조회 조건에 맞는 EPC 상품이 없어요. 검색 조건을 바꾸거나 초기화하세요.</td></tr>';
+      : '<tr><td colspan="10" class="empty">조회 조건에 맞는 EPC 상품이 없어요. 검색 조건을 바꾸거나 초기화하세요.</td></tr>';
     $('#lCount').textContent = list.length.toLocaleString();
     $('#pager').innerHTML = pagerHtml(st.page, pages);
   }

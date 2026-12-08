@@ -43,11 +43,13 @@
         <select id="fKey"><option value="all">전체</option><option value="name">EPC 상품명</option><option value="epc">EPC ID</option><option value="spec">Product Spec</option></select>
         <input type="text" id="fQ" placeholder="EPC 상품명, EPC ID 또는 Product Spec 입력" aria-label="검색어">
       </span>
-      <span class="lf-g"><label class="lf-l" for="fLv2">LV2</label><select id="fLv2"></select></span>
-    </div>
-    <div class="lf-row">
-      <span class="lf-g"><label class="lf-l" for="fLv3">LV3</label><select id="fLv3"></select></span>
       <span class="lf-g"><label class="lf-l" for="fSt">EPC 상태</label><select id="fSt"></select></span>
+    </div>
+    <!-- 12-08: 상품분류체계(LV1 > LV2 > LV3) 종속 셀렉트 박스. 상위를 바꾸면 하위를 초기화하고 목록을 다시 채운다 -->
+    <div class="lf-row">
+      <span class="lf-g"><label class="lf-l" for="fLv1">LV1</label><select id="fLv1"></select></span>
+      <span class="lf-g"><label class="lf-l" for="fLv2">LV2</label><select id="fLv2"></select></span>
+      <span class="lf-g"><label class="lf-l" for="fLv3">LV3</label><select id="fLv3"></select></span>
       <span class="lf-acts"><button type="reset" class="btn dark">초기화</button><button type="submit" class="btn primary">조회</button></span>
     </div>
   </form>
@@ -55,12 +57,13 @@
   <div class="pm3-bar"><h2 class="lst-count">조회 결과 <span>조회 <b id="lCount">0</b>건</span></h2></div>
 
   <div class="lst-tw"><table class="lst-table" id="listTable">
-    <colgroup><col class="w-id"><col class="w-ver"><col><col class="w-lv2"><col class="w-lv3"><col class="w-spec"><col class="w-st"><col class="w-at"><col class="w-disp"></colgroup>
+    <colgroup><col class="w-id"><col class="w-ver"><col><col class="w-lv1"><col class="w-lv2"><col class="w-lv3"><col class="w-spec"><col class="w-st"><col class="w-at"><col class="w-disp"></colgroup>
     <thead><tr>
       <!-- 12-07: 열 이름 EPC 상품ID → EPC ID, 전시정보 → 전시 상품수 -->
       <th>EPC ID</th>
       <th class="c">버전</th>
       <th>EPC 상품명</th>
+      <th>LV1</th>
       <th>LV2</th>
       <th>LV3</th>
       <th>Product Spec</th>

@@ -188,13 +188,13 @@ const coreSave = W.doSave;
 if (typeof coreSave === 'function') W.doSave = function () { const r = coreSave.apply(this, arguments); publish(); return r; };
 publish();
 
-// ---------- 주문 유형 '휴대폰형' : 상품 기본 정보 코너 자동 추가 (12-02) ----------
-// 등록 · 수정에서 주문 유형을 휴대폰형이 들어간 유형(휴대폰형 · 휴대폰형 + 이동전화 요금제형 · … + base 옵션형)으로 고르면
+// ---------- 주문 유형 '이동전화형' : 상품 기본 정보 코너 자동 추가 (12-02) ----------
+// 등록 · 수정에서 주문 유형을 이동전화형이 들어간 유형(이동전화형 · 이동전화형 + 이동전화 요금제형 · … + base 옵션형)으로 고르면
 // 첫 번째 컨테이너 첫 번째 코너로 '상품 기본 정보'(고정)를 넣는다. 이미 있으면 그대로 둔다.
-// 휴대폰형이 아닌 유형으로 바꾸면 이 방식으로 자동으로 넣은 코너만 뺀다(저장된 프로세스에 원래 있던 코너는 두고 구성 검증에서 안내).
+// 이동전화형이 아닌 유형으로 바꾸면 이 방식으로 자동으로 넣은 코너만 뺀다(저장된 프로세스에 원래 있던 코너는 두고 구성 검증에서 안내).
 // 구성 불러오기로 컨테이너가 바뀐 뒤에도 같은 규칙을 다시 적용한다
 {
-  const isPhone = () => /휴대폰형/.test(String((document.getElementById('fCat') || {}).value || ''));
+  const isPhone = () => /이동전화형/.test(String((document.getElementById('fCat') || {}).value || ''));
   const infoSrc = () => (W.POOL || []).find(c => c.fix);
   function ensureInfo(say) {
     if (W.RO || !Array.isArray(W.stages)) return;
@@ -204,12 +204,12 @@ publish();
       const n = W.cl(infoSrc()); if (typeof W.resetCond === 'function') W.resetCond(n); n.auto = true;
       W.stages[0].corners.unshift(n);
       W.dirty(); W.all(false);
-      if (say) W.toast("주문 유형이 휴대폰형이라 첫 번째 컨테이너 맨 앞에 '상품 기본 정보' 코너를 넣었어요.");
+      if (say) W.toast("주문 유형이 이동전화형이라 첫 번째 컨테이너 맨 앞에 '상품 기본 정보' 코너를 넣었어요.");
     } else if (all.some(c => c.fix && c.auto)) {
       W.stages.forEach(st => { st.corners = st.corners.filter(c => !(c.fix && c.auto)); });
       if (W.sel && W.sel.fix) W.sel = null;
       W.dirty(); W.all(false);
-      if (say) W.toast("휴대폰형이 아니어서 자동으로 넣은 '상품 기본 정보' 코너를 뺐어요.");
+      if (say) W.toast("이동전화형이 아니어서 자동으로 넣은 '상품 기본 정보' 코너를 뺐어요.");
     }
   }
   const coreApplyCat = W.applyCat;
