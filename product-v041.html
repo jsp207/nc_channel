@@ -1349,6 +1349,11 @@
       .ch-pills button .dot{display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;background:#E5484D;vertical-align:middle}
       .ch-pills button.on .dot{background:#fff}
       .chv-empty{padding:18px 20px;border:1px dashed var(--line-strong);border-radius:8px;font-size:13px;color:var(--muted);text-align:center;margin-top:16px}
+      /* 12-08 v0.4.1 : 기본 정보 · 고객 선택 방식 · 전시 채널 · 전시 정보 · 연관 및 유사상품 표의 항목명 칸 폭을 160px 하나로 맞춘다(기존 130px · 160px 혼재) */
+      :root{--ft-lw:160px}
+      @media(min-width:701px){
+        #sb-kind .ft-row,#sb-method .ft-row,#sb-ch .ft-row,#chsetBox .ft-row,#chsetBox .ch-mset,#sb-info .ft-row,#sb-sim .ft-row{grid-template-columns:var(--ft-lw) minmax(0,1fr)}
+      }
 </style>
   </head>
   <body>
