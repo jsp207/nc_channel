@@ -175,3 +175,12 @@ body.p4d .ev-diff:disabled b{background:var(--th);color:var(--ink3)}
 .ev-mdl .ev-dtbl td.ev-tobe{color:#3a2fd8;font-weight:600}
 .ev-mdl .ev-dtbl{table-layout:fixed}
 .ev-mdl .ev-dtbl td{overflow-wrap:anywhere}
+/* 12-08: 변경사항 팝업 높이 고정. 다른 팝업과 같이 화면 높이-48px 이내에서 640px로 두고, 표가 길면 본문만 스크롤 */
+.ev-mdl.ev-mdl-diff .ev-mdl-box{height:min(640px,calc(100vh - 48px))}
+.ev-mdl.ev-mdl-diff .ev-mdl-b{flex:1;min-height:0}
+.ev-mdl.ev-mdl-diff .ev-dtbl thead th{position:sticky;top:0;z-index:1}
+/* 12-08: 상세 하단 [목록] 왼쪽 · [수정] 오른쪽(결제관리 v0.4 상세 .p6-foot와 같은 배치). 수정 중에는 [취소] [저장] */
+body.p4d .ev-foot{justify-content:space-between}
+body.p4d .ev-foot-r{display:flex;gap:8px}
+/* 수정 중인 영역 표시: 제목 옆 '수정 중' 태그 */
+body.p4d .ev-edtag{display:inline-flex;align-items:center;height:20px;margin-left:8px;padding:0 7px;border-radius:4px;background:var(--ac2);color:var(--ac);border:1px solid var(--ac3);font-size:11px;font-weight:600;vertical-align:2px}
