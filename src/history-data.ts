@@ -51,7 +51,7 @@ export const SCREENS: Screen[] = [
   { menu: 'EPC 상품 관리', ver: '0.2', screen: '목록·상세', file: 'epc-v02.html', date: '2026-12-02', note: '목록 · 상세를 한 파일로 통합(상세는 ?epc=EPC 상품ID), 공제항목 반영 ON/OFF · 변경이력조회 탭' },
   { menu: 'EPC 상품 관리', ver: '0.1', screen: '목록·상세', file: 'epc-list.html', date: '2026-10-31', note: '상세(epc-detail.html, 2026-11-23)를 목록 파일로 통합(상세는 ?epc=EPC 상품ID)' },
 
-  { menu: '상품 전시 관리', ver: '0.4.1', screen: '목록·등록', file: 'product-v041.html', date: '2026-12-07', note: 'v0.4-B(product-v040b.html) 복사본. 시연용으로 목록 화면 없이 등록 화면으로 바로 진입' },
+  { menu: '상품 전시 관리', ver: '0.4.1', screen: '목록·등록', file: 'product-v041.html', date: '2026-12-07', note: 'v0.4-B(product-v040b.html) 복사본. 시연용으로 목록 화면 없이 등록 화면으로 바로 진입. 12-08 ref v41 반영: 전시 채널 레이아웃(리스트 · 검색 노출 여부 · 노출 카테고리를 채널 공통으로 이동), 상품 그룹 관리 연동(설정 방식 · 상품 그룹 기본값으로 복원)' },
   { menu: '상품 전시 관리', ver: '0.4-B', screen: '목록·등록', file: 'product-v040b.html', date: '2026-12-07', note: 'v0.4(product-v040.html) 복사본, 별도 검토안 B. 시연용으로 목록 화면 없이 등록 화면으로 바로 진입' },
   { menu: '상품 전시 관리', ver: '0.4-A', screen: '목록·등록', file: 'product-v040a.html', date: '2026-12-07', note: 'v0.4(product-v040.html) 복사본, 별도 검토안 A. 시연용으로 목록 화면 없이 등록 화면으로 바로 진입' },
   { menu: '상품 전시 관리', ver: '0.4', screen: '목록·등록', file: 'product-v040.html', date: '2026-12-02', note: 'v0.3.1 최종(product-v031.html, 2026-11-25)을 v0.4로 변경' },
@@ -66,6 +66,11 @@ export const SCREENS: Screen[] = [
   { menu: '상품 전시 관리', ver: '0.1.2', screen: '목록·등록', file: 'product-v012.html', date: '2026-10-02' },
   { menu: '상품 전시 관리', ver: '0.1.1', screen: '목록·등록', file: 'product-v011.html', date: '2026-09-29' },
   { menu: '상품 전시 관리', ver: '0.1', screen: '목록·등록', file: 'display-create.html', date: '2026-09-27' },
+
+  // 12-08 상품 그룹 관리 메뉴 신설(ref/product-admin-prototype-v41.html). 상품 전시 등록 v0.4.1의 설정 방식(상품 그룹 정책 사용)과 연동
+  { menu: '상품 그룹 관리', ver: '0.1', screen: '목록', file: 'product-group.html', date: '2026-12-08', note: '그룹 1개 = 설정 항목 1개(요금제 · T기프트 · 사은품 · 티다팩 · 단말기 설정 · 연관 및 유사상품). 검색어 · 설정 항목 · 상품 유형 · 사용 여부' },
+  { menu: '상품 그룹 관리', ver: '0.1', screen: '상세', file: 'product-group-detail.html', date: '2026-12-08', note: '상세 정보 · 변경 이력 탭. 적용 전시 수 [적용 전시 상품] 팝업' },
+  { menu: '상품 그룹 관리', ver: '0.1', screen: '등록', file: 'product-group-form.html', date: '2026-12-08', note: '등록 · 수정. EPC 상품 불러오기 팝업. 적용 대상 영역은 숨김(새 그룹은 공통 적용)' },
 
   { menu: '상품 콘텐츠 관리', ver: '0.2', screen: '변경이력조회', file: 'product-content-v02-history.html', date: '2026-11-18' },
   { menu: '상품 콘텐츠 관리', ver: '0.2', screen: '목록·상세', file: 'product-content-v02.html', date: '2026-11-17' },
