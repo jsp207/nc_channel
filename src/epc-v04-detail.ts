@@ -220,7 +220,7 @@ export function initDetail({ EPC_ID, PAGE_FILE }) {
     return rows;
   }
   const diffBtn = () => { const n = diffRows().length;
-    return `<button type="button" class="btn sm ev-diff" data-a="diff" ${!n || EDIT ? 'disabled' : ''} title="${n ? 'EPC 원천값과 BO 적용값이 다른 항목 보기' : 'EPC 원천값과 다른 항목이 없음'}">AS-IS / TO-BE<b>${n}</b></button>`; };
+    return `<button type="button" class="btn sm ev-diff" data-a="diff" ${!n || EDIT ? 'disabled' : ''} title="${n ? 'EPC 원천값과 BO 적용값이 다른 항목 보기' : 'EPC 원천값과 다른 항목이 없음'}">변경사항<b>${n}</b></button>`; };   // 12-08: 버튼명 AS-IS / TO-BE → 변경사항
   function openDiff() {
     const st = stOf(VIEWVER), rows = diffRows();
     openModal('AS-IS / TO-BE 비교', `${fv(VIEWVER)} 기준 · ${rows.length}건${st.at ? ` · 최종 저장 ${st.at} ${st.by}` : ''}`,
