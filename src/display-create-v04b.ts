@@ -67,7 +67,7 @@ import { PROC_KEY, PROC_CATS, PROC_APS, loadProcs, procUsable, procCorners, proc
 import { dispId, CONTENT } from "./display-data";
 // 코너 원본 = 주문 코너 관리(order-corner-v22) 데이터. 주문 프로세스 관리 v0.2.4(order-v024.html)도 같은 원본을 쓰고, 코너 관리에서 바꾼 값(브라우저 저장소)이 열 때 반영된다
 import { CORNERS } from "./order-corner-v22-data";
-import { CH_GROUPS, chItemsOf } from "./data/epc";
+import { CH_GROUPS, chItemsOf, lv2sOf, lv3sOf, lv3Tbd, isTbd } from "./data/epc";
 import { planCorners, meta as dispMeta } from "./display-rules";
 
 requireAuthentication();
@@ -336,11 +336,11 @@ const CH_LB={'통합 APP':'통합 App','통합 WEB':'통합 Web','T-gate':'T-Gat
 function rCh(){ rChInfo(); rChset(); }
 // 11-29 공제 항목 반영: 전시 단위 Y/N(고객 선택 방식 표의 행)에서 연결 상품 단위로 바꿨다
 //  연결 상품에 요금제 · 부가서비스 · 로밍 상품이 있을 때만 연결 상품 표에 '공제 항목 반영' 열이 나온다. 해당 상품 행만 Y/N을 고르고 나머지는 '-'
-//  대상 LV3(전제, 확인 필요): 요금제 = 이동전화 요금제형 · 부가서비스 = 이동전화 base 옵션형, 이동전화 base 제휴형 · 로밍 = 로밍형
+//  대상 LV3(전제, 확인 필요): 요금제 = 이동전화 요금제형 · 부가서비스 = 이동전화 서비스 기반 옵션형, 이동전화 기반 제휴서비스 · 로밍 = 로밍 요금제
 // 12-01: 운영자가 고르지 않고 값만 보여 준다(읽기 전용). 값은 EPC 상품 속성(p.ded)에서 받는다
 //  전제(확인 필요): EPC 속성 정의 전이라 시연값으로 이동전화 요금제형 = Y, 부가서비스 · 로밍 = N
 //  E.deduct = Y인 상품이 1개라도 있으면 true(미리보기 금액 안내에 쓴다)
-const DED_LV3=['이동전화 요금제형','이동전화 base 옵션형','이동전화 base 제휴형','로밍형'];
+const DED_LV3=['이동전화 요금제형','이동전화 서비스 기반 옵션형','이동전화 기반 제휴서비스','로밍 요금제'];
 const dedOk=id=>{ const p=poBy(id); return !!p&&DED_LV3.includes(p.lv3); };
 const dedVal=id=>{ const p=poBy(id); return p.ded!=null?(p.ded?'Y':'N'):p.lv3==='이동전화 요금제형'?'Y':'N'; };
 function syncDed(){ delete E.ded; E.deduct=E.kind==='po'&&E.conn.some(id=>dedOk(id)&&dedVal(id)==='Y'); }
@@ -352,7 +352,7 @@ function bindDed(){} // 12-01: 읽기 전용이라 바인딩할 입력이 없다
 // 범위 제외: 애플워치 모회선 인증 단말 여부 · 2G 단말 지원금 대상 여부
 const SIM_T={usim:'USIM',esim:'eSIM',dual:'USIM + eSIM'};
 const CONTRACTS=['선택약정','공시지원금'];
-const devPOs=d=>connPOs(d).filter(p=>p.lv3==='휴대폰형');
+const devPOs=d=>connPOs(d).filter(p=>p.lv3==='이동전화형');
 // EPC 값(예시): 휴대폰 상품명에서 모델명 + 용량 목록으로 그룹명을 만든다. 나머지는 EPC 기본값
 function epcModel(d){ const D=devPOs(d); return D.length?D[0].name.replace(/\s(\d+(?:GB|TB))\b/,'').replace(/\s\S+$/,''):''; }
 function epcAttr(d){
@@ -400,7 +400,7 @@ const shipOpts=()=>(chUnion().find(g=>g.k==='ship')||{vals:[]}).vals;
 const svcOf=d=>SVC.filter(([k])=>k!=='order'||devPOs(d).length>0);
 // 12-06 채널별 재고(stock)는 뺐다
 const CH_KEYS=['grp','join','months','ship','svc'];
-// 12-06 단말기 속성(가입 유형 · 할부 · 배송 · 노출 서비스 · 모상품 그룹명)은 단말기(휴대폰형)를 연결했을 때만 쓴다. 요금제만 연결하면 쓰지 않는다
+// 12-06 단말기 속성(가입 유형 · 할부 · 배송 · 노출 서비스 · 모상품 그룹명)은 단말기(이동전화형)를 연결했을 때만 쓴다. 요금제만 연결하면 쓰지 않는다
 const needPP=d=>devPOs(d).length>0;
 // 채널 제어 대상: 통합 APP · 통합 WEB
 const ctlChs=d=>d.channels.filter(c=>APP_CH.includes(c));
@@ -438,7 +438,7 @@ const CH_DEV={'통합 APP':'모바일','통합 WEB':'데스크톱'};
 //  전시 채널에서 통합 App · Web을 골랐을 때만 보인다(PS · MP 상품 전시 제외)
 //  · 탭 : 통합 App (모바일) · 통합 Web (데스크톱). [채널별 따로 설정]을 켜야 탭이 나뉜다
 //  · 채널별 문구는 12-06 위쪽 공통 표의 각 행 안으로 옮겼다(txRow). 이 블록은 단말기 속성만 다룬다
-//  · 단말기 속성(모상품 그룹명 · 가입 유형 · 할부개월수 · 배송방식 · 노출 서비스) : 단말기(휴대폰형)를 연결했을 때만. 요금제만 연결하면 나오지 않는다
+//  · 단말기 속성(모상품 그룹명 · 가입 유형 · 할부개월수 · 배송방식 · 노출 서비스) : 단말기(이동전화형)를 연결했을 때만. 요금제만 연결하면 나오지 않는다
 //  · 채널별 재고 : 12-06 뺐다
 function rChset(){
  const box=$('#chsetBox'); if(!box) return;
@@ -1599,7 +1599,7 @@ const epcNote=k=>`<p class="pill" style="margin:0 0 10px">${k==='gift'?'연결�
 // 12-04 T기프트 · 사은품 / 티다팩 (SB 기준 같은 구성)
 //  사용 여부(Y/N) → 수급(EPC 연동 · 운영자 설정[TBD] 비활성) → '노출 결과 N건' → 표(순서 · 이미지 · 이름 · 혜택 · 조건 · 수량 · 기간 · 연결 해제) → 오른쪽 아래 [EPC 상품 불러오기] [상품 설정]
 //  사용 여부 N이면 수급 · 노출 결과 · 버튼을 숨긴다(연관 및 유사상품과 같음)
-//  혜택 · 조건 칸 값(전제, SB 예시 값 '휴대폰형'은 미확정) : T기프트 혜택 = 지급 방식(고정 지급 · 고객 택1), 티다팩 혜택 = 쿠폰 혜택, 조건 = 대상 단말기 · 요금제 · 가입 유형
+//  혜택 · 조건 칸 값(전제, SB 예시 값 '이동전화형'은 미확정) : T기프트 혜택 = 지급 방식(고정 지급 · 고객 택1), 티다팩 혜택 = 쿠폰 혜택, 조건 = 대상 단말기 · 요금제 · 가입 유형
 const BF_IMG='<span class="bf-img" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m20 16-4.5-4.5L8 19"/></svg></span>';
 const bfQty=g=>g.total==null?'제한 없음':`${g.left.toLocaleString()}/${g.total.toLocaleString()}개`;
 const bfPeriod=g=>g.from?`${dot(g.from)}~${dot(g.to)}`:'-';
@@ -2055,7 +2055,10 @@ function keepQ(id,set,draw){ $(id).addEventListener('input',e=>{ set(e.target.va
 
 // EPC 상품 조회(연결 상품 추가): 위 조회 조건 → 검색결과 표 → 취소/추가
 // LV3 선택지는 고른 LV2에 속한 값만 보여 준다
-const lv3Of=g=>Object.keys(LV3S).filter(k=>g==='전체'||LV3S[k].lv2===g);
+// 12-08 상품분류체계: LV1 > LV2 > LV3 종속 셀렉트 박스. 연결 상품은 LV1 상품 고정(셀렉트 박스 비활성)
+//  LV3 미확정(SKB기업솔루션 · 기술서비스)은 '(미확정)'을 붙여 보여 주되 고를 수 없다
+const lv3Of=g=>lv3sOf(g==='전체'?'':g,'상품');
+const lv3OptHtml=(g,v)=>['전체',...lv3Of(g)].map(x=>`<option value="${x}" ${x===v?'selected':''} ${isTbd(x)?'disabled':''}>${x}${isTbd(x)?' (미확정)':''}</option>`).join('')+(g!=='전체'&&lv3Tbd(g)?'<option value="" disabled>LV3 (미확정)</option>':'');
 // f: 입력 중인 조건, a: 조회 버튼으로 적용한 조건
 let CM={sel:new Set(),f:{g:'전체',k:'전체',q:''},a:{g:'전체',k:'전체',q:''}};
 function openConnModal(){ const z={g:'전체',k:'전체',q:''}; CM={sel:new Set(),f:{...z},a:{...z}}; modal('EPC 상품 조회',E.kind==='mp'?'전시할 EPC 상품 1개를 고르세요':'LV1 · 상품 (고정)',1200,'epc'); drawConn(); $('#cq').focus(); }
@@ -2063,15 +2066,16 @@ function drawConn(){
  const f=CM.f, opt=(list,v)=>['전체',...list].map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
  $('#mBody').innerHTML=`<form class="epc-search" id="cmForm">
   <div class="fields">
-   <label class="l" for="cmG">LV2 · 서비스 도메인</label><select id="cmG">${opt(LV2S,f.g)}</select><label class="l" for="cmK">LV3 · 서비스 유형</label><select id="cmK">${opt(lv3Of(f.g),f.k)}</select>
+   <label class="l" for="cmL1">LV1 · 상품 성격</label><select id="cmL1" disabled title="연결 상품은 LV1 상품만 조회합니다"><option>상품</option></select>
+   <label class="l" for="cmG">LV2 · 서비스 도메인</label><select id="cmG">${opt(lv2sOf('상품'),f.g)}</select><label class="l" for="cmK">LV3 · 서비스 유형</label><select id="cmK">${lv3OptHtml(f.g,f.k)}</select>
    <label class="l" for="cq">검색어</label><input type="text" id="cq" value="${esc(f.q)}" placeholder="상품명, EPC 상품ID, 상품 코드 또는 Product Spec 입력">
   </div>
   <div class="acts"><button type="button" class="btn dark-out" id="cmReset">초기화</button><button type="submit" class="btn primary">조회</button></div>
  </form>
  <div class="epc-head"><b>검색결과</b><span id="cmCnt"></span></div>
- <div class="epc-tbl"><table><thead><tr><th class="c"><input type="checkbox" id="cmAll" aria-label="검색결과 전체 선택"></th><th>EPC 상품ID</th><th>버전</th><th>EPC 상품명</th><th>LV2</th><th>LV3</th><th>Product Spec</th><th>판매상태</th></tr></thead><tbody id="cmRows"></tbody></table></div>`;
+ <div class="epc-tbl"><table><thead><tr><th class="c"><input type="checkbox" id="cmAll" aria-label="검색결과 전체 선택"></th><th>EPC 상품ID</th><th>버전</th><th>EPC 상품명</th><th>LV1</th><th>LV2</th><th>LV3</th><th>Product Spec</th><th>판매상태</th></tr></thead><tbody id="cmRows"></tbody></table></div>`;
  // LV2를 바꾸면 LV3는 전체로 돌아가고 선택지가 그 LV2 값으로 바뀐다. 검색결과는 [조회] 때 반영한다
- $('#cmG').addEventListener('change',e=>{ f.g=e.target.value; f.k='전체'; $('#cmK').innerHTML=opt(lv3Of(f.g),f.k); });
+ $('#cmG').addEventListener('change',e=>{ f.g=e.target.value; f.k='전체'; $('#cmK').innerHTML=lv3OptHtml(f.g,f.k); });
  $('#cmK').addEventListener('change',e=>{ f.k=e.target.value; });
  $('#cq').addEventListener('input',e=>{ f.q=e.target.value; });
  $('#cmForm').addEventListener('submit',e=>{ e.preventDefault(); CM.a={...f,q:f.q.trim()}; drawConnRows(); });
@@ -2087,8 +2091,8 @@ function drawConnRows(){
  const L=PO.filter(p=>{ const x=epcOf(p); return (a.g==='전체'||x.lv2===a.g)&&(a.k==='전체'||x.lv3===a.k)&&(!q||[p.name,p.id,p.epc,x.spec].some(v=>v.toLowerCase().includes(q))); });
  $('#cmCnt').textContent=`${L.length}건`;
  $('#cmRows').innerHTML=L.map(p=>{ const done=E.conn.includes(p.id), on=CM.sel.has(p.id), x=epcOf(p);
-  return `<tr class="${done?'done':''} ${on?'on':''}" data-row="${p.id}"><td class="c"><input type="checkbox" data-p="${p.id}" ${on||done?'checked':''} ${done?'disabled':''} aria-label="${esc(p.name)} 선택"></td><td>${p.epc}</td><td>${p.ver}</td><td class="nm">${esc(p.name)}${done?' <span class="chip">연결됨</span>':''}</td><td>${x.lv2}</td><td>${x.lv3}</td><td>${esc(x.spec)}</td><td><span class="sale-chip">${p.sale}</span></td></tr>`; }).join('')
-  ||'<tr class="empty-row"><td colspan="8">검색 결과가 없어요</td></tr>';
+  return `<tr class="${done?'done':''} ${on?'on':''}" data-row="${p.id}"><td class="c"><input type="checkbox" data-p="${p.id}" ${on||done?'checked':''} ${done?'disabled':''} aria-label="${esc(p.name)} 선택"></td><td>${p.epc}</td><td>${p.ver}</td><td class="nm">${esc(p.name)}${done?' <span class="chip">연결됨</span>':''}</td><td>${x.lv1}</td><td>${x.lv2}</td><td>${x.lv3}</td><td>${esc(x.spec)}</td><td><span class="sale-chip">${p.sale}</span></td></tr>`; }).join('')
+  ||'<tr class="empty-row"><td colspan="9">검색 결과가 없어요</td></tr>';
  // 전체 선택: 지금 검색결과 중 이미 연결된 상품을 뺀 나머지를 한 번에 고르거나 푼다
  const pick=L.filter(p=>!E.conn.includes(p.id)).map(p=>p.id), all=$('#cmAll');
  const sync=()=>{ const n=CM.sel.size, b=$('#mo'); b.disabled=!n; b.textContent=n?`추가 (${n})`:'추가';

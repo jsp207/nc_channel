@@ -162,10 +162,10 @@ GROUPS=GROUPS.filter(function(g){return g.id!=='CG-PRD-0001'});
 var EPC=[
  {id:'003379',v:'v1.0',n:'5GX 플래티넘',lv2:'이동전화',lv3:'이동전화 요금제형',spec:'5GX 플래티넘 Product Spec',st:'판매중',d:'무제한 · 테더링/공유 150GB · 스마트기기 2회선 무료',p:'월 125,000원'},
  {id:'003380',v:'v1.0',n:'5GX 프라임',lv2:'이동전화',lv3:'이동전화 요금제형',spec:'5GX 프라임 Product Spec',st:'판매중',d:'무제한 · 스마트 기기 2회선 이용 요금 무료',p:'월 89,000원'},
- {id:'003384',v:'v1.0',n:'FLO 앤 데이터',lv2:'이동전화',lv3:'이동전화 base 옵션형',spec:'데이터 Product Spec',st:'판매중',d:'FLO 무제한 감상 + 매달 데이터',p:'월 9,900원'},
+ {id:'003384',v:'v1.0',n:'FLO 앤 데이터',lv2:'이동전화',lv3:'이동전화 서비스 기반 옵션형',spec:'데이터 Product Spec',st:'판매중',d:'FLO 무제한 감상 + 매달 데이터',p:'월 9,900원'},
  {id:'003392',v:'v1.0',n:'베스트 Max(Google AI)',lv2:'이동전화',lv3:'이동전화 요금제형',spec:'베스트 Max(Google AI) Product Spec',st:'판매중',d:'무제한 · Google AI 혜택 · T 멤버십 VIP',p:'월 109,000원'},
  {id:'003393',v:'v1.0',n:'베스트 Pro(넷플릭스)',lv2:'이동전화',lv3:'이동전화 요금제형',spec:'베스트 Pro(넷플릭스) Product Spec',st:'판매중',d:'무제한 · 테더링/공유 120GB · 넷플릭스 혜택',p:'월 99,999원'},
- {id:'003401',v:'v1.0',n:'baro 요금제',lv2:'이동전화',lv3:'로밍형',spec:'로밍 Product Spec',st:'판매중',d:'해외 로밍 데이터 · 음성 통화',p:'일 11,000원'}
+ {id:'003401',v:'v1.0',n:'baro 요금제',lv2:'이동전화',lv3:'로밍 요금제',spec:'로밍 Product Spec',st:'판매중',d:'해외 로밍 데이터 · 음성 통화',p:'일 11,000원'}
 ];
 function epcOpt(p){return {n:p.n,d:p.d,p:p.p,b:'',x:'',lk:false,epc:p.id,k:'epc-'+p.id}}
 CORNERS.forEach(function(c){

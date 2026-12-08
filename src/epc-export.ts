@@ -10,7 +10,7 @@ export const ST_LIST = Object.keys(ST_SALE);
 const stamp = name => { const h = seedNum(name), p = n => String(n).padStart(2, '0'); return `2026.${p(1 + h % 10)}.${p(1 + h % 28)} ${p(h % 24)}:${p(h % 60)}:${p((h >>> 3) % 60)}`; };
 
 // 조회 목록 한 행: EPC 상품ID · 버전 · EPC 상품명 · LV2 · LV3 · Product Spec · EPC 상태 · 최종등록일시 (+ 검색용 PO ID · Spec ID)
-export const epcRow = p => { const x = epcOf(p); return { p, x, epc: p.epc, ver: p.ver, name: p.name, lv2: x.lv2, lv3: x.lv3, spec: x.spec, specId: `SPEC-${p.epc}`, st: p.st, po: p.id, at: stamp(p.name) }; };
+export const epcRow = p => { const x = epcOf(p); return { p, x, epc: p.epc, ver: p.ver, name: p.name, lv1: x.lv1, lv2: x.lv2, lv3: x.lv3, spec: x.spec, specId: `SPEC-${p.epc}`, st: p.st, po: p.id, at: stamp(p.name) }; };
 
 // 내려받기 레코드: 앞쪽은 조회 목록 컬럼과 같은 순서, 뒤쪽은 상세 스펙(PO · 계약 속성 · 가격 · PS 구성 · 템플릿 · 이미지)
 export function epcRecord(r) {
@@ -19,7 +19,7 @@ export function epcRecord(r) {
     epcProductId: r.epc,
     version: r.ver,
     epcProductName: r.name,
-    lv1: '상품',
+    lv1: r.lv1,
     lv2: r.lv2,
     lv3: r.lv3,
     productSpecId: r.specId,

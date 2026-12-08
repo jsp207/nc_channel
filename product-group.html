@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-J45JDGG545"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-J45JDGG545');
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상품 그룹 관리 v0.1 · 목록 | NC-Channel Product Admin</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+
+</head>
+<!-- 상품관리 · 상품 그룹 관리 v0.1 목록(12-08, ref/product-admin-prototype-v41.html 반영). 스크립트는 src/product-group.ts, 데이터는 src/product-group-store.ts(상품 전시 등록 v0.4.1과 함께 씀), 스타일은 src/product-group.css -->
+<body data-page="list" class="p4l ul">
+<div class="app">
+<nav class="app-nav" aria-label="주 메뉴"></nav>
+<div class="shell" id="shell">
+
+  <main class="work"><div id="view"></div></main>
+</div>
+</div>
+<div id="modal-root"></div>
+<div id="toast-root" aria-live="polite"></div>
+<script type="module" src="/src/product-group.ts"></script>
+</body>
+</html>

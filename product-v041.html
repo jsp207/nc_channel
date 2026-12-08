@@ -608,8 +608,8 @@
       .epc-search .l{font-size:13px;font-weight:500;color:var(--text)}
       .epc-search select,.epc-search input{width:100%;min-width:0}
       .epc-search .acts{display:flex;gap:8px;flex:none}
-      /* EPC 상품 조회: LV2 · LV3 한 줄, 검색어 한 줄 */
-      #cmForm .fields{grid-template-columns:130px minmax(0,220px) 130px minmax(0,220px)}
+      /* EPC 상품 조회: LV1 · LV2 · LV3 한 줄, 검색어 한 줄 (12-08 상품분류체계 종속 셀렉트 박스) */
+      #cmForm .fields{grid-template-columns:repeat(3,auto minmax(0,1fr))}
       #cmForm #cq{grid-column:2/-1}
       .epc-search .acts .btn{min-width:72px}
       .epc-head{display:flex;align-items:baseline;gap:10px;margin:0 0 16px}
@@ -1074,7 +1074,7 @@
       #sb-conn .cn-tbl table,#sb-order .cn-tbl table{table-layout:fixed}
       #sb-conn .cn-tbl col.c-id,#sb-order .cn-tbl col.c-id{width:90px}
       #sb-conn .cn-tbl col.c-ver,#sb-order .cn-tbl col.c-ver{width:56px}
-      #sb-conn .cn-tbl col.c-a,#sb-order .cn-tbl col.c-a{width:70px}
+      #sb-conn .cn-tbl col.c-a,#sb-order .cn-tbl col.c-a{width:100px}  /* 12-08 70 → 100px : 연결 상품 LV2 · 연결한 주문 프로세스 컨테이너 열 줄바꿈 방지 */
       #sb-conn .cn-tbl col.c-b,#sb-order .cn-tbl col.c-b{width:130px}
       #sb-conn .cn-tbl col.c-sp,#sb-order .cn-tbl col.c-sp{width:120px}
       #sb-conn .cn-tbl col.c-ded,#sb-order .cn-tbl col.c-ded{width:96px}
@@ -1152,7 +1152,7 @@
       .ch-cbs input,.ch-top .ch-each input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
       /* 할부개월수: 항목명 | 가입 유형 칸 | 개월 버튼 */
       /* 12-06 전시 채널 섹션 아래쪽 통합 App · Web 설정 블록 */
-      #chsetBox:not(:empty){margin-top:28px;padding-top:24px;border-top:1px dashed var(--line)}
+      #chsetBox:not(:empty){margin-top:28px}  /* 12-08 위쪽 점선 구분선 삭제 */
       /* 12-06 문구 행 두 칸 : 왼쪽 통합 App(기준) · 오른쪽 통합 Web. 위에 열 제목 행 */
       #sb-ch .tx-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
       #sb-ch .tx-2>input{width:100%;min-width:0}
@@ -1353,7 +1353,20 @@
       :root{--ft-lw:160px}
       @media(min-width:701px){
         #sb-kind .ft-row,#sb-method .ft-row,#sb-ch .ft-row,#chsetBox .ft-row,#chsetBox .ch-mset,#sb-info .ft-row,#sb-sim .ft-row{grid-template-columns:var(--ft-lw) minmax(0,1fr)}
+        /* 12-08 모든 영역(이 전시에서 수정할 수 있는 항목 · 콘텐츠 정보 · 메타 태그 등 포함)의 항목명 칸을 160px 하나로 맞춘다 */
+        #v-edit .ft-row,#v-edit .ch-mset{grid-template-columns:var(--ft-lw) minmax(0,1fr)}
+        #v-edit .mt-tbl{grid-template-columns:var(--ft-lw) 150px minmax(0,1fr)}
       }
+      /* 12-08 v0.4.1 상품 그룹 연동 : 설정 방식(상품 그룹 정책 사용) 그룹 안내 줄 · 그룹 없음 안내 · 비활성 라디오 */
+      .grp-info{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:16px 0 0;padding:12px 14px;border:1px solid #E8ECEF;border-radius:8px;background:#F8F9FB;font-size:13px;color:#1A1A1A}
+      .grp-info b{font-weight:700}
+      .grp-info .id{color:#454F59}
+      .grp-info a{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--accent);text-decoration:none}
+      .grp-info a svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+      .grp-info small{flex-basis:100%;font-size:12px;color:var(--muted)}
+      #chsetBox .grp-info{margin:0 0 14px}  /* 12-08 탭 메뉴 아래 */
+      .grp-none{display:inline-block;margin-left:12px;font-size:12px;color:var(--muted)}
+      #sb-sim .srch-radio label.dis{color:#A3A9B5;cursor:not-allowed}
 </style>
   </head>
   <body>
