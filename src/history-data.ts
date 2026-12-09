@@ -51,7 +51,7 @@ export const SCREENS: Screen[] = [
   { menu: 'EPC 상품 관리', ver: '0.2', screen: '목록·상세', file: 'epc-v02.html', date: '2026-12-02', note: '목록 · 상세를 한 파일로 통합(상세는 ?epc=EPC 상품ID), 공제항목 반영 ON/OFF · 변경이력조회 탭' },
   { menu: 'EPC 상품 관리', ver: '0.1', screen: '목록·상세', file: 'epc-list.html', date: '2026-10-31', note: '상세(epc-detail.html, 2026-11-23)를 목록 파일로 통합(상세는 ?epc=EPC 상품ID)' },
 
-  { menu: '상품 전시 관리', ver: '0.4.1', screen: '목록·등록', file: 'product-v041.html', date: '2026-12-07', note: 'v0.4-B(product-v040b.html) 복사본. 시연용으로 목록 화면 없이 등록 화면으로 바로 진입. 12-08 ref v41 반영: 전시 채널 레이아웃(리스트 · 검색 노출 여부 · 노출 카테고리를 채널 공통으로 이동), 상품 그룹 관리 연동(설정 방식 · 상품 그룹 기본값으로 복원)' },
+  { menu: '상품 전시 관리', ver: '0.4.1', screen: '목록·등록', file: 'product-v041.html', date: '2026-12-07', note: 'v0.4-B(product-v040b.html) 복사본. 시연용으로 목록 화면 없이 등록 화면으로 바로 진입. 12-08 ref v41 반영: 전시 채널 레이아웃(리스트 · 검색 노출 여부 · 노출 카테고리를 채널 공통으로 이동), 상품 그룹 관리 연동(설정 방식 · 상품 그룹 기본값으로 복원). 12-09: 연결 상품 유형에 따라 주문 프로세스 자동 설정(이동전화형 TP-ORD-012, 이동전화 요금제형 TP-ORD-001), 통합 App · Web 단말기 설정을 연결 주문 프로세스 안 카드로 이동(단말기 연결 시 항상 노출), 요금제 · T기프트 · 티다팩 그룹 띠 제거 및 [상품 그룹 변경] 팝업 추가, 상품 그룹 관리 목록 상품 유형 검색 제거, 연결한 상품 표에 상품 영문명 열 추가(연결한 주문 프로세스 표와 열 위치 맞춤), EPC 상품 조회 팝업 LV1 조회 조건 제거(PO 상품 전시 = LV1 상품만, MP 상품 전시 = LV1 마케팅 프로그램만), 이 전시에서 수정할 수 있는 항목 카드 접기 애니메이션, [상품 그룹 변경] → [상품 그룹 설정], 단말기 설정 → 가입·할부 설정(전체 적용 탭 · 모든 채널 동일 적용 · 모상품 그룹명 제거) + 배송 설정 카드 분리, 가입 / 전체 리스트 · 검색 노출 · 노출 카테고리를 전시 기간 아래로 이동, 연관 및 유사상품 CVM 연동 라디오 제거' },
   { menu: '상품 전시 관리', ver: '0.4-B', screen: '목록·등록', file: 'product-v040b.html', date: '2026-12-07', note: 'v0.4(product-v040.html) 복사본, 별도 검토안 B. 시연용으로 목록 화면 없이 등록 화면으로 바로 진입' },
   { menu: '상품 전시 관리', ver: '0.4-A', screen: '목록·등록', file: 'product-v040a.html', date: '2026-12-07', note: 'v0.4(product-v040.html) 복사본, 별도 검토안 A. 시연용으로 목록 화면 없이 등록 화면으로 바로 진입' },
   { menu: '상품 전시 관리', ver: '0.4', screen: '목록·등록', file: 'product-v040.html', date: '2026-12-02', note: 'v0.3.1 최종(product-v031.html, 2026-11-25)을 v0.4로 변경' },
@@ -84,7 +84,7 @@ export const SCREENS: Screen[] = [
 
 
   // ── 주문 ──────────────────────────────────────────
-  { menu: '주문 프로세스 관리', ver: '0.4', screen: '목록·등록', file: 'order-v040.html', date: '2026-12-02', note: 'v0.3.1(order8-create.html, 2026-11-30)을 v0.4로 변경, 파일명을 버전 형식(order-v0xx.html)으로 정리. v0.3.1 내용 : 목록 · 등록 화면 · 코너 추가 팝업 SB 기준 정리' },
+  { menu: '주문 프로세스 관리', ver: '0.4', screen: '목록·등록', file: 'order-v040.html', date: '2026-12-02', note: 'v0.3.1(order8-create.html, 2026-11-30)을 v0.4로 변경, 파일명을 버전 형식(order-v0xx.html)으로 정리. v0.3.1 내용 : 목록 · 등록 화면 · 코너 추가 팝업 SB 기준 정리. 12-09 EPC 상품분류체계 정책 반영: 주문 유형에 태블릿형 · Wearable형 · IoT형 · 보험형 · 클럽형 · 앱 서비스 · SKT기업솔루션(단독 유형) 추가, 목록 주문 유형을 축약 없이 주문 유형명 그대로 표기' },
   { menu: '주문 프로세스 관리', ver: '0.3', screen: '목록·등록', file: 'order-v030.html', date: '2026-11-09' },
   { menu: '주문 프로세스 관리', ver: '0.2.4', screen: '목록·등록', file: 'order-v024.html', date: '2026-11-05' },
   { menu: '주문 프로세스 관리', ver: '0.2.3', screen: '목록·등록', file: 'order-v023.html', date: '2026-11-02' },
@@ -169,6 +169,8 @@ export const SCREENS: Screen[] = [
 
 export const POLICIES: Record<Tab, Policy[]> = {
   prod: [
+    { name: 'EPC 상품분류체계 정책', ver: '0.1', file: 'epc-category-policy.html', date: '2026-12-09', note: 'LV1 · LV2 · LV3 분류 기준(Confluence NOVA_통합기획 > (1) 상품분류체계, 2026-12-08 조회), 마케팅 프로그램 · Product Spec 유형 · 종속 셀렉트 박스 규칙 · 이전 분류 대응',
+      for: [{ menu: 'EPC 상품 관리', ver: '0.4' }, ...['0.4.1', '0.4-B', '0.4-A', '0.4'].map(ver => ({ menu: '상품 전시 관리', ver }))] },
     { name: 'EPC 버전 정책', ver: '0.1', file: 'epc-version-policy.html', date: '2026-12-05', note: 'BO 설정(노출 ON/OFF · BO 수정값)의 항목 분류 · 버전 단위 저장 · 새 버전 승계 · EPC 변경 확인 필요 · 이전 버전 조회 규칙',
       for: [{ menu: 'EPC 상품 관리', ver: '0.4' }] },
     { name: '상품 기준·정책', ver: '0.1', file: 'policy.html', date: '2026-09-23',
