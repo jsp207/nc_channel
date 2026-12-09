@@ -17,10 +17,13 @@ tr.pg-over td{box-shadow:inset 0 2px 0 var(--ac)}
 .pg-tn{margin-left:4px;font-weight:600}
 
 /* 단말기 그룹 설정 : 탭 + 모든 채널 동일 적용 */
-.pg-tdsh{display:flex;align-items:flex-end;gap:16px;margin:0 0 12px}
-.pg-tdsh .tabs{margin-top:0;flex:1}
-.pg-tdsh .tabs button{font-size:13.5px;padding:9px 16px}
-.pg-tdsh>.dim-t,.pg-same{padding-bottom:10px;white-space:nowrap}
+/* 12-09 단말기 설정 탭 : 상품 전시 등록 전시 채널 탭(product-v041.html .ch-top · .ch-pills)과 같은 칩 모양 */
+.pg-tdsh{display:flex;align-items:center;gap:12px;margin:0 0 16px}
+.pg-tdsh .ch-pills{display:flex;gap:8px;flex-wrap:wrap;flex:1}
+.pg-tdsh .ch-pills button{height:36px;padding:0 16px;border:1px solid #e5e7f0;border-radius:18px;background:#fff;font:inherit;font-size:13px;font-weight:500;color:#1A1A1A;cursor:pointer}
+.pg-tdsh .ch-pills button.on{border-color:#4320d4;background:#4320d4;color:#fff;font-weight:600}
+.pg-tdsh>.dim-t,.pg-same{margin-left:auto;white-space:nowrap}
+.pg-same input{width:16px;height:16px;margin:0;accent-color:#4320d4}
 .pg-same{display:inline-flex;align-items:center;gap:7px;cursor:pointer}
 .pg-tds col.k{width:120px}
 .pg-tds col.k2{width:110px}
