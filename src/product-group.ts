@@ -1,7 +1,7 @@
 // @ts-nocheck
 // 상품 그룹 관리 v0.1 (12-08) : 목록(product-group.html) · 상세(product-group-detail.html?id=) · 등록/수정(product-group-form.html[?id=])
 // 기준 : ref/product-admin-prototype-v41.html '상품 관리 › 상품 그룹 관리' 최종 상태
-//  - 목록 : 검색어(그룹명 / 그룹 ID) · 설정 항목 · 상품 유형(LV2 · LV3) · 사용 여부 → 조회 결과(No. · 그룹 ID · 설정 항목 · 그룹명 · 적용 전시 수 · 사용 여부 · 최종 수정 일시) · [등록]
+//  - 목록 : 검색어(그룹명 / 그룹 ID) · 설정 항목 · 사용 여부(12-09 상품 유형 검색 항목 삭제) → 조회 결과(No. · 그룹 ID · 설정 항목 · 그룹명 · 적용 전시 수 · 사용 여부 · 최종 수정 일시) · [등록]
 //  - 상세 : [상세 정보] · [변경 이력] 탭. 기본 정보(그룹 ID · 설정 항목 · 그룹명 · 사용 여부 · 적용 전시 수 N건 [적용 전시 상품]) → {설정 항목} 그룹 설정 · [목록] [삭제] [수정]
 //  - 등록 · 수정 : 기본 정보(설정 항목(등록 때만) · 그룹 ID · 그룹명 · 사용 여부 · 수정 때 적용 전시 수) → {설정 항목} 그룹 설정 · [취소] [저장]
 //    설정 항목은 등록 때 기본 선택 없음. 고르면 그룹 설정 영역이 나온다. 등록 후에는 바꿀 수 없다
@@ -71,7 +71,7 @@ const cur = () => byId(QP.get('id')) || null;
 function listRows() {
   const f = UI.fA, q = f.q.trim().toLowerCase();
   return GRS.slice().sort((a, b) => a.id < b.id ? 1 : -1).filter(g => (!q || (f.ck === 'id' ? [g.id] : f.ck === 'nm' ? [g.nm] : [g.id, g.nm]).some(v => String(v).toLowerCase().includes(q)))
-    && (!f.it || g.item === f.it) && (!f.l2 || g.mode === 'com' || g.tys.some(t => t[0] === f.l2 && (!f.l3 || t[1] === f.l3 || t[1] === '전체'))) && (!f.use || g.use === f.use));
+    && (!f.it || g.item === f.it) && (!f.use || g.use === f.use));   // 12-09 상품 유형(LV2 · LV3) 검색 항목 삭제
 }
 function vList() {
   const f = UI.f, rows = listRows(), P = sliceP(rows, UI.page);
@@ -79,7 +79,6 @@ function vList() {
   <form class="lst-filter" autocomplete="off" onsubmit="return false"><div class="lf-row">
    ${lf('검색어', `<select data-f="ck" aria-label="검색 구분">${opts([['all', '전체'], ['nm', '그룹명'], ['id', '그룹 ID']], f.ck)}</select><input type="text" data-f="q" data-enter="search" value="${esc(f.q)}" maxlength="20" placeholder="그룹명 또는 그룹 ID 입력" aria-label="검색어">`, 'p6-q')}
    ${lf('설정 항목', `<select data-f="it">${opts(ITEMS, f.it, '전체')}</select>`)}
-   ${lf('상품 유형', `<select data-f="l2" data-c="l2" aria-label="LV2 서비스 도메인">${opts(Object.keys(LV), f.l2, 'LV2 전체')}</select><select data-f="l3" aria-label="LV3 서비스 유형" ${f.l2 ? '' : 'disabled'}>${opts(f.l2 ? LV[f.l2] : [], f.l3, 'LV3 전체')}</select>`)}
    ${lf('사용 여부', `<select data-f="use">${opts([['Y', '사용'], ['N', '미사용']], f.use, '전체')}</select>`)}
    <span class="lf-acts"><button type="button" class="btn dark" data-a="reset">초기화</button><button type="button" class="btn pri" data-a="search">조회</button></span></div></form>
   <div class="pm3-bar"><h2 class="lst-count">조회 결과 <span>총 <b>${rows.length}</b>건</span></h2></div>

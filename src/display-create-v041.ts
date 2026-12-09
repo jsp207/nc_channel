@@ -313,7 +313,8 @@ document.addEventListener('keydown',e=>{
  tabIdx=0; window.scrollTo({top:0,behavior:reduceMotion()?'auto':'smooth'});
  toast('모든 영역을 접었어요');
 });
-function goSec(k){ if(k==='chset') k='ch'; if(k==='plan'||k==='gift'||k==='td'){ const c=$('#sec-'+k); OECL[k]=false; setDock(false); rOrder(); openSec($('#sec-order')); setTimeout(()=>c.scrollIntoView({behavior:reduceMotion()?'auto':'smooth',block:'center'}),FOLD_MS+20); return; } if(k==='info'){ curI=secState(E).basic.st==='done'?'desc':'basic'; rInfo(); } const s=$('#sec-'+k); setDock(false); openSec(s); }
+function goSec(k){ if(k==='chset') k='order';   // 12-09 단말기 설정은 연결 주문 프로세스 섹션에 있다
+ if(k==='plan'||k==='gift'||k==='td'){ const c=$('#sec-'+k); OECL[k]=false; setDock(false); rOrder(); openSec($('#sec-order')); setTimeout(()=>c.scrollIntoView({behavior:reduceMotion()?'auto':'smooth',block:'center'}),FOLD_MS+20); return; } if(k==='info'){ curI=secState(E).basic.st==='done'?'desc':'basic'; rInfo(); } const s=$('#sec-'+k); setDock(false); openSec(s); }
 
 function renderAll(){ rKind(); rConn(); rMethod(); rAttr(); rCh(); rChset(); rInfo(); rBasic(); rDesc(); rExtra(); rGuide(); rReview(); rExpert(); rRel(); rSim(); rGift(); rTd(); rSearch(); rCvm(); rOrder(); refresh(); }
 // 섹션 상태·연결 상품 목록·미리보기 갱신
@@ -416,7 +417,8 @@ const CH_KEYS=['grp','join','months','ship','svc'];
 // 12-06 단말기 속성(가입 유형 · 할부 · 배송 · 노출 서비스 · 모상품 그룹명)은 단말기(이동전화형)를 연결했을 때만 쓴다. 요금제만 연결하면 쓰지 않는다
 const needPP=d=>devPOs(d).length>0;
 // 채널 제어 대상: 통합 APP · 통합 WEB
-const ctlChs=d=>d.channels.filter(c=>APP_CH.includes(c));
+// 12-09 단말기 설정은 전시 채널 선택과 관계없이 단말기(이동전화형)를 연결하면 항상 통합 App · 통합 Web 두 채널로 보여 준다
+const ctlChs=d=>APP_CH.slice();
 // EPC 채널 기본값(예시): 번이 · 기변, 할부 일시불 · 12 · 24 · 30 · 36개월
 // 12-08 단말기 설정 상품 그룹이 걸리면 가입 유형 · 할부개월수 · 배송방식의 기본값은 그룹 값이다(EPC 값 대신). 모상품 그룹명은 EPC 값 그대로
 //  그룹이 채널별(통합 App · 통합 Web)로 나뉘어 있으면 이 채널 탭 값을, 전체 적용이면 그 값을 쓴다. 배송방식은 연결 상품이 가진 값 안에서만
@@ -453,7 +455,7 @@ const chShown=(d,ch,k)=>String(chTextOf(d,ch)[k]||'').trim()||String(d[k]||'').t
 // 채널 표기 : 통합 App = 모바일, 통합 Web = 데스크톱
 const CH_DEV={'통합 APP':'모바일','통합 WEB':'데스크톱'};
 // 12-06 노출 설정 섹션을 전시 채널 섹션으로 합쳤다. 전시 채널 섹션 아래쪽 '통합 App · Web 설정' 블록(#chsetBox, rChInfo가 자리를 만든다)
-//  전시 채널에서 통합 App · Web을 골랐을 때만 보인다(PS · MP 상품 전시 제외)
+//  12-09 전시 채널 선택과 관계없이 단말기(이동전화형)를 연결하면 보인다(PS · MP 상품 전시 · 전시형 제외)
 //  · 탭 : 통합 App (모바일) · 통합 Web (데스크톱). [채널별 따로 설정]을 켜야 탭이 나뉜다
 //  · 채널별 문구는 12-06 위쪽 공통 표의 각 행 안으로 옮겼다(txRow). 이 블록은 단말기 속성만 다룬다
 //  · 단말기 속성(모상품 그룹명 · 가입 유형 · 할부개월수 · 배송방식 · 노출 서비스) : 단말기(이동전화형)를 연결했을 때만. 요금제만 연결하면 나오지 않는다
@@ -464,7 +466,8 @@ function rChset(){
  // 12-08 노출 서비스(바로주문 · T기프트 · 티다팩) 행은 뺐다(ref 상품 그룹 관리 이력). 예전에 바꾼 값도 지운다
  C.forEach(x=>{ delete chOv(E,x).stock; delete chOv(E,x).svc; });
  const dev=needPP(E);
- if(E.kind==='ps'||E.kind==='mp'||!C.length||!dev){ box.innerHTML=''; return; }
+ // 12-09 연결 주문 프로세스 섹션 안으로 옮겼다 : 전시형(orderOn false)이라 섹션이 숨으면 그리지 않는다
+ if(E.kind==='ps'||E.kind==='mp'||!E.orderOn||!C.length||!dev){ box.innerHTML=''; return; }
  // 적용 방식: same = 모든 채널에 같은 값(탭 하나), each = 채널(탭)마다 따로. 채널이 1개면 고를 필요 없이 same
  const same=C.length<2||E.chMode!=='each';
  if(same){ curCh=C[0]; C.slice(1).forEach(x=>{ E.chset[x]={ov:clone(chOv(E,C[0]))}; }); }
@@ -759,7 +762,8 @@ const secState=d=>{ const S=sectionState(d); S.expert={st:d.expert?'on':'off',e:
  // 채널별 노출 제어(통합 앱 전용 영역): 채널 전용 재고 수량 등 검사
  { const e=d.kind==='ps'?[]:chIssues(d); S.chset=e.length?{st:'warn',e}:{st:'done',e:[]}; }
  if(d.kind==='ps'){ PS_HIDE.forEach(k=>S[k]={st:'na',e:[]}); S.sim={st:'na',e:[]}; if(d.conn.length>1) S.conn={st:'warn',e:['PS 상품 전시는 PS 1개만 연결할 수 있어요']}; }
- if(d.kind!=='ps'&&!appScope(d)) APP_SECS.forEach(k=>S[k]={st:'na',e:[]});
+ // 12-09 단말기 설정(chset)은 전시 채널에서 통합 App · Web을 고르지 않아도 검사한다(단말기 연결 여부는 chIssues가 본다)
+ if(d.kind!=='ps'&&!appScope(d)) APP_SECS.filter(k=>k!=='chset').forEach(k=>S[k]={st:'na',e:[]});
  GUIDE_KEYS.forEach(k=>S[k]=d.kind!=='mp'?{st:'na',e:[]}:{st:(d.mpGuide||{})[k]===false?'off':'on',e:[]});
  if(d.kind==='mp') mpState(d,S);
  // 12-01 이미지 설정 N: 대표이미지 필수 검사를 뺀다
@@ -774,11 +778,13 @@ const secState=d=>{ const S=sectionState(d); S.expert={st:d.expert?'on':'off',e:
    const ce=[...S.ch.e,...mv]; S.ch={st:!d.channels.length&&!d.name.trim()?'todo':'warn',e:ce};
    S.info={st:S.basic.st==='done'&&S.desc.st==='done'?'done':S.basic.st==='todo'&&S.desc.st==='todo'?'todo':'warn',e:[...S.basic.e,...S.desc.e]}; } }
   S.ch.e=S.ch.e.map(t=>t==='전시명을 입력하세요'?'전시 상품명을 입력하세요':t);
- // 12-06 노출 설정을 전시 채널로 합쳤다 : 단말기 속성 검사 결과를 전시 채널 섹션 상태로 옮긴다
- if(S.chset&&S.chset.st==='warn'&&S.chset.e.length) S.ch={st:S.ch.st==='todo'?'todo':'warn',e:[...S.ch.e,...S.chset.e]};
- S.chset={st:'na',e:[]};
  // 12-07 v0.4-B : 상품 전시(가입 가능 여부 N)는 주문 프로세스 연동 영역이 없어 검사하지 않는다. 모든 채널 동일 적용 N이면 전시 상품명 · 전시 기간을 채널별로 검사한다
  if(d.kind!=='mp'&&!d.orderOn) S.order={st:'na',e:[]};
+ // 12-09 '연결한 프로세스의 주문 유형(…)이 상품 유형과 달라요' 검사 문구를 뺀다(공용 규칙 display-rules.ts는 다른 버전도 써서 이 화면에서만 거른다). 남는 문제가 없으면 완료
+ if(S.order&&S.order.e){ const o=S.order; o.e=o.e.filter(t=>!/^연결한 프로세스의 주문 유형(.*)이 상품 유형과 달라요$/.test(t)); if(o.st==='warn'&&!o.e.length) o.st='done'; }
+ // 12-09 통합 App · Web 단말기 설정을 연결 주문 프로세스 섹션으로 옮겼다 : 단말기 속성 검사 결과를 연결 주문 프로세스 섹션 상태로 옮긴다(전시형이면 검사하지 않는다)
+ if(d.orderOn&&S.chset&&S.chset.st==='warn'&&S.chset.e.length&&S.order) S.order={st:S.order.st==='todo'?'todo':'warn',e:[...S.order.e,...S.chset.e]};
+ S.chset={st:'na',e:[]};
  if(d.chSame===false) chvState(d,S);
  return S; };
 const CH_ERR=[/^전시명/,/^전시 시작일/,/^종료일/,/^전시 종료 일시/];
@@ -803,16 +809,24 @@ function syncImgDefault(){ if(!E||E.kind==='mp') return; if(E.imgAuto===false) r
 // 12-08 연결 상품의 LV3 조합에 맞는 주문 프로세스를 연결 주문 프로세스에 자동으로 연결한다(AUTO_PROC)
 //  · 단말기(이동전화형)뿐 → '(이동전화형)' 프로세스(TP-ORD-012 휴대폰 + 요금제 가입 프로세스 (이동전화형))
 //  · 요금제(이동전화 요금제형)뿐 → '이동전화 요금제 가입 프로세스'(TP-ORD-001)
-//  · 대상 : 승인 완료 · 사용 Y이고 주문 유형이 그 조합인 프로세스 중 이름이 맞는 것, 없으면 그 주문 유형의 첫 번째 프로세스
-//  · 이미 주문 프로세스를 연결했으면 바꾸지 않는다(이전 구성안만 남아 있으면 바꾼다). 다른 상품을 함께 연결하면 자동 연결하지 않는다
+//  · 12-09 대상 : 프로세스 ID로 먼저 찾는다(단말기 = TP-ORD-012, 요금제 = TP-ORD-001). 승인 완료 · 사용 Y가 아니거나 목록에 없으면
+//    주문 유형이 그 조합인 프로세스 중 이름이 맞는 것, 없으면 그 주문 유형의 첫 번째 프로세스
+//  · 12-09 자동으로 연결한 프로세스(E.orderAuto)는 연결 상품이 바뀌면 새 조합에 맞게 다시 연결한다(단말기 → 요금제로 바꾸면 012 → 001).
+//    새 조합에 자동 연결 규칙이 없으면 자동으로 연결한 프로세스를 해제한다. 운영자가 [주문 프로세스 추가]로 직접 고른 프로세스는 바꾸지 않는다
 //  [전제] 단말기 + 요금제처럼 다른 조합의 자동 연결 규칙은 정하지 않았다(확정 필요)
-const AUTO_PROC={'이동전화형':/\(이동전화형\)/,'이동전화 요금제형':/^이동전화 요금제 가입 프로세스$/};
+const AUTO_PROC={'이동전화형':['TP-ORD-012',/\(이동전화형\)/],'이동전화 요금제형':['TP-ORD-001',/^이동전화 요금제 가입 프로세스$/]};
 function autoProc(){
- const cat=lv3Text(), re=AUTO_PROC[cat];
- if(E.kind!=='po'||isProcPlan(E.orderPlan)||!re) return null;
- PROCS=loadProcs(); const L=PROCS.rows.filter(t=>procUsable(t)&&sameCat(t.cat,cat)), x=L.find(t=>re.test(t.n))||L[0];
- if(!x) return null;
- E.orderOv={}; CT.open=0; CT.sel={}; PVC=0; E.orderPlan=planFrom(x); return x;
+ const cat=lv3Text(), rule=AUTO_PROC[cat];
+ if(E.kind!=='po') return null;
+ const auto=isProcPlan(E.orderPlan)&&E.orderAuto===true;
+ if(isProcPlan(E.orderPlan)&&!auto) return null;
+ const drop=()=>{ if(auto){ E.orderPlan=null; E.orderOv={}; E.orderAuto=false; } return null; };
+ if(!rule) return drop();
+ const [id,re]=rule;
+ PROCS=loadProcs(); const L=PROCS.rows.filter(t=>procUsable(t)&&sameCat(t.cat,cat)), byId=PROCS.rows.find(t=>t.id===id&&procUsable(t)), x=byId||L.find(t=>re.test(t.n))||L[0];
+ if(!x) return drop();
+ if(auto&&E.orderPlan.id===x.id) return null;   // 이미 같은 프로세스가 자동 연결돼 있다
+ E.orderOv={}; CT.open=0; CT.sel={}; PVC=0; E.orderPlan=planFrom(x); E.orderAuto=true; return x;
 }
 function onConnChange(){ syncImgDefault(); syncSingle(); PV={}; syncPtype(); const ap=autoProc(); syncBenefitsV(E); const n=syncConnTpls(); rConn(); rMethod(); rAttr(); rChset(); rBasic(); rDesc(); rSearch(); rRel(); rGift(); rTd(); rOrder(); refresh(); if(ap) setTimeout(()=>toast(`'${ap.n}' 프로세스를 연결 주문 프로세스에 자동으로 연결했어요`),0); return n; }
 
@@ -1304,8 +1318,7 @@ function rChInfo(){
    </div>`; }
  }
  // 12-07 v0.4.1 : [다른 채널에 모두 적용](전체 적용 N · 채널 탭일 때)을 [EPC 상품 정보 가져오기]와 한 줄로 둔다
- h+=`<div class="cn-foot">${!same&&L.length?`<button type="button" class="btn" id="chvCopy" ${L.length<2?'disabled':''}>다른 채널에 모두 적용</button>`:''}<button type="button" class="btn" id="epcLoadCh" ${canEpcLoad()?'':'disabled'}>EPC 상품 정보 가져오기</button></div>
- <div id="chsetBox"></div>`;
+ h+=`<div class="cn-foot">${!same&&L.length?`<button type="button" class="btn" id="chvCopy" ${L.length<2?'disabled':''}>다른 채널에 모두 적용</button>`:''}<button type="button" class="btn" id="epcLoadCh" ${canEpcLoad()?'':'disabled'}>EPC 상품 정보 가져오기</button></div>`;   // 12-09 #chsetBox(통합 App · Web 단말기 설정)는 연결 주문 프로세스 섹션(#oeWrap 아래)으로 옮겼다
  box.innerHTML=h;
  // 12-06 노출 설정(통합 App · Web 설정)은 이 섹션 아래쪽에 그린다
  rChset();
@@ -2021,7 +2034,7 @@ function planBox(){ const plan=E.orderPlan, o5=isProcPlan(plan);
  return `${opBox(name,meta)}<div class="cn-foot"><button type="button" class="btn ${plan?'':'primary'}" data-op="pick">주문 프로세스 조회</button>${plan?'<button type="button" class="btn primary" data-op="rm">해제</button>':''}</div>`; }
 function bindPlan(){
  $$('#sb-order [data-op]').forEach(b=>b.addEventListener('click',()=>{ const k=b.dataset.op; if(k==='pick') openPlanModal();
-  else if(k==='rm'){ E.orderPlan=null; rMethod(); onOrderChange(); toast('프로세스 연결을 해제했어요'); }
+  else if(k==='rm'){ E.orderPlan=null; E.orderAuto=false; rMethod(); onOrderChange(); toast('프로세스 연결을 해제했어요'); }
   else if(k==='go') window.open(PROC_URL(E.orderPlan&&E.orderPlan.id),'_blank');
   else if(k==='tree') openTree();
   else if(k==='make') makeProc(); }));
@@ -2084,7 +2097,8 @@ function rOrder(){
  wrap.hidden=true;
  if(E.kind==='ps'||!E.orderOn){ box.innerHTML=''; return; }
  if(E.kind==='mp'){ rOrderMp(box); return; }
- const plan=E.orderPlan, o5=isProcPlan(plan), e=plan?secState(E).order.e:[];
+ // 12-09 단말기 설정 검사 문구는 #chsetBox 안에 따로 보이므로 위쪽 안내에서는 뺀다
+ const plan=E.orderPlan, o5=isProcPlan(plan), dvE=(sectionState(E).chset||{e:[]}).e||[], e=plan?secState(E).order.e.filter(t=>!dvE.includes(t)):[];
  // 12-07 연결 상품 영역과 같은 목록형 : '• 연결한 주문 프로세스' 소제목 → 표(비어 있어도 머리줄 노출) → 오른쪽 아래 버튼
  //  12-07 v0.4.1 : 버전은 앞의 V를 빼고 숫자만 보여 준다(V1.1 → 1.1). 앞자리가 없으면 1을 붙인다(V.1 → 1.1, procVer)
  //  열 = 프로세스 ID · 버전 · 프로세스명(누르면 주문 프로세스 관리 새 탭) · 컨테이너 · 코너 · 주문 유형 · 상세([보기] = 주문 구성 보기 팝업 · [연결 해제])
@@ -2227,7 +2241,7 @@ function drawPlan(){
  $('#mc').addEventListener('click',closeModal);
  $('#mo').addEventListener('click',()=>{ const x=procBy(PM.sel); if(!procUsable(x)) return;
   if(!isProcPlan(E.orderPlan)||E.orderPlan.id!==x.id){ E.orderOv={}; CT.open=0; CT.sel={}; PVC=0; }
-  E.orderPlan=planFrom(x); closeModal(); rMethod(); onOrderChange();
+  E.orderPlan=planFrom(x); E.orderAuto=false; closeModal(); rMethod(); onOrderChange();
   toast(`'${x.n}' 프로세스를 연결했어요`); });
  drawPlanRows();
 }
