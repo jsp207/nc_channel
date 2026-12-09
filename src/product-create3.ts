@@ -3,7 +3,7 @@
 // 상품 = 기본정보 + 기준 단품(디바이스형은 옵션목록·EPC 매칭) + 슬롯 0~N개. 섹션은 헤더를 눌러 접고 펼친다.
 import "./style.css";
 import { requireAuthentication } from "./auth";
-import { POLICY, AREAS, ITEMS, ITEM_BY_ID, $, el, esc, nameText, nameHtml, toast, joinKey, variants, TODAY, TYPES3 as TYPES, tdef as tdefAll, CATS, poRange, loadDisplays, saveDisplays } from "./product-display-store";
+import { POLICY, AREAS, ITEMS, ITEM_BY_ID, $, el, esc, nameText, nameHtml, toast, joinKey, variants, TODAY, TYPES4 as TYPES, TYPE_GROUPS, tdef as tdefAll, CATS, poRange, loadDisplays, saveDisplays } from "./product-display-store";
 
 requireAuthentication();
 
@@ -42,8 +42,14 @@ const emptySpec=()=>({model:'',product:'',brand:'',maker:'',minor:false,ageFrom:
 const emptyMedia=()=>({main:null,subs:[],detail:{mode:'image',images:[],html:''}});
 const copyMedia=m=>({main:m.main,subs:[...m.subs],detail:{mode:m.detail.mode,images:[...m.detail.images],html:m.detail.html}});
 const isDev=()=>F.type==='device';
-// 이 화면의 전시유형은 TYPES3(6종). 예전에 다른 유형(액세서리형·로밍형)으로 저장한 상품은 공통 정의로 보여 준다
+const devItem=i=>i.area==='기기서비스'&&i.type==='약정형';
+// 이 화면의 전시유형 버튼은 TYPE_GROUPS(4종), 저장 type은 TYPES4 세부 유형. 예전 유형(제휴·유선서비스 등)으로 저장한 상품은 공통 정의로 보여 준다
 const tdef=k=>TYPES.find(t=>t.k===k)||tdefAll(k);
+const gdef=k=>TYPE_GROUPS.find(g=>g.k===k);
+const partsOf=g=>TYPES.filter(t=>t.g===g);
+const grpOf=()=>{ const t=TYPES.find(t=>t.k===F.type); return t?t.g:null; };
+// 단품이 속한 세부 유형(현재 그룹 안에서)
+const partOf=i=>partsOf(grpOf()).find(t=>i.area===t.area&&(!t.types||t.types.includes(i.type)));
 
 // ---------- 기본정보 ----------
 // 전시유형 버튼 아이콘 (24×24 선 아이콘)
@@ -56,27 +62,36 @@ const TYPE_ICONS={
  sub:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="m10 10 5 2.5-5 2.5z"/><path d="M8 3h8"/>',
  partner:'<path d="m11 17 2 2a1 1 0 0 0 1.4 0l5.6-5.6a2 2 0 0 0 0-2.8L16 6.6a2 2 0 0 0-2.8 0L12 7.8l-1.2-1.2a2 2 0 0 0-2.8 0L4 10.6a2 2 0 0 0 0 2.8l1 1"/><path d="m8 14 2 2M10.5 11.5l2 2"/>',
  wired:'<rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 16.5h.01M11 16.5h.01M12 13V8M8.5 5.5a5 5 0 0 1 7 0M6 3a8.5 8.5 0 0 1 12 0"/>',
+ ship:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>',
 };
 (function(){
-  const seg=$('#typeSeg'); TYPES.forEach(t=>{const b=el('button','type-tile',`<svg viewBox="0 0 24 24" aria-hidden="true">${TYPE_ICONS[t.k]}</svg><span>${t.label}</span>`); b.type='button'; b.dataset.t=t.k; b.addEventListener('click',()=>{ if(F.type===t.k) return; setType(t.k); }); seg.appendChild(b);});
+  const seg=$('#typeSeg'); TYPE_GROUPS.forEach(g=>{const b=el('button','type-tile',`<svg viewBox="0 0 24 24" aria-hidden="true">${TYPE_ICONS[g.icon]}</svg><span>${g.lines.join('<br>')}</span>`); b.type='button'; b.dataset.g=g.k; b.title=g.label; b.setAttribute('aria-label',g.label); b.addEventListener('click',()=>{ if(grpOf()===g.k) return; setType(partsOf(g.k)[0].k); }); seg.appendChild(b);});
   $('#fName').addEventListener('input',e=>{F.name=e.target.value; renderPanel();});
   $('#useSeg').querySelectorAll('input').forEach(r=>r.addEventListener('change',()=>{F.use=r.value==='1'; renderInfo(); renderPanel();}));
 })();
 function setType(k){
   const t=tdef(k); F.type=k; F.ch=t.ch; F.head=null; F.noBase=false; F.hq=''; F.catAuto=true; F.cat=''; bindSpec(null);
   F.slots = k==='device'?[planSlot()]:[]; resetM();
-  renderAll(); toast(`${t.label}${/[가-힣]$/.test(t.label)&&(t.label.charCodeAt(t.label.length-1)-0xAC00)%28&&(t.label.charCodeAt(t.label.length-1)-0xAC00)%28!==8?'으로':'로'} 바꿨습니다. ${t.base} 선택과 슬롯을 비웠습니다`);
+  const g=t.g?gdef(t.g):null, name=g?g.label:t.label;
+  renderAll(); toast(`전시유형을 ${name}(으)로 바꿨습니다. 기준 단품 선택과 슬롯을 비웠습니다`);
+}
+// 같은 그룹 안에서 다른 세부 유형의 단품을 고르면 type·채널·슬롯을 그 유형 기준으로 바꾼다 (기준 단품 목록 검색어는 유지)
+function switchPart(k){
+  const t=tdef(k); F.type=k; F.ch=t.ch; F.noBase=false; F.catAuto=true; F.cat='';
+  F.slots = k==='device'?[planSlot()]:[]; resetM();
 }
 // 노출채널·카테고리 입력은 화면에서 뺐다. 채널은 전시유형 기본값, 카테고리는 기준 단품으로 자동 지정해 저장한다.
 function autoCat(){ if(!F.catAuto) return; const h=F.head; const c=h?CATS.find(c=>c.ch===F.ch&&c.cond(h)):null; F.cat=c?c.name:''; }
 function renderInfo(){
-  $('#typeSeg').querySelectorAll('button').forEach(b=>{ const on=b.dataset.t===F.type; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
+  const cg=grpOf(); $('#typeSeg').querySelectorAll('button').forEach(b=>{ const on=b.dataset.g===cg; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
   $('#fName').value=F.name;
   $('#useSeg').querySelectorAll('input').forEach(r=>{ r.checked=(r.value==='1')===F.use; });
 }
 
 // ---------- 기준 단품 ----------
-function headPool(){ const t=tdef(F.type); return ITEMS.filter(i=>i.area===t.area&&(!t.types||t.types.includes(i.type))); }
+// 그룹 버튼을 고른 상태면 그룹 안 세부 유형 단품을 모두 보여 준다. 예전 유형으로 저장한 상품은 그 유형 단품만
+function headPool(){ const g=grpOf(), parts=g?partsOf(g):[tdef(F.type)]; return ITEMS.filter(i=>parts.some(t=>i.area===t.area&&(!t.types||t.types.includes(i.type)))); }
+const poolLabel=()=>{ const g=grpOf(); return g?gdef(g).label:tdef(F.type).label; };
 function renderBase(){
   const t=tdef(F.type);
   $('#noBaseRow').hidden = F.type!=='sub'; $('#noBase').checked=F.noBase;
@@ -85,16 +100,16 @@ function renderBase(){
 }
 function drawHeadList(){
   const q=F.hq.trim(); const tb=$('#hList'); tb.innerHTML=''; const seen=new Set(); const rows=[];
-  headPool().forEach(i=>{ if(q&&!i.name.includes(q)&&!i.key.includes(q)) return; if(isDev()){ const k=i.key; if(seen.has(k)) return; seen.add(k); } rows.push(i); });
+  headPool().forEach(i=>{ if(q&&!i.name.includes(q)&&!i.key.includes(q)) return; if(devItem(i)){ const k=i.key; if(seen.has(k)) return; seen.add(k); } rows.push(i); });
   rows.slice(0,200).forEach(i=>{
-    const v=isDev()?variants(i):[i]; const on=F.head&&(isDev()?F.head.key===i.key:F.head.id===i.id);
-    const tr=el('tr',on?'on':''); tr.innerHTML=`<td class="c"><input type="radio" name="head" ${on?'checked':''} aria-label="${esc(i.name)}"></td><td>${esc(isDev()?i.key:i.name)}</td><td>${i.type}</td><td><span class="chip">${joinKey(i)}</span></td><td>${v.length>1?v.length+'종':'-'}</td>`;
+    const d=devItem(i), v=d?variants(i):[i]; const on=F.head&&(d&&devItem(F.head)?F.head.key===i.key:F.head.id===i.id);
+    const tr=el('tr',on?'on':''); tr.innerHTML=`<td class="c"><input type="radio" name="head" ${on?'checked':''} aria-label="${esc(i.name)}"></td><td>${esc(d?i.key:i.name)}</td><td>${i.type}</td><td><span class="chip">${joinKey(i)}</span></td><td>${v.length>1?v.length+'종':'-'}</td>`;
     const r=tr.querySelector('input'); r.addEventListener('change',()=>pickHead(i));
     tr.addEventListener('click',e=>{ if(e.target.tagName!=='INPUT') r.click(); });
     tb.appendChild(tr);
   });
   const onTr=tb.querySelector('tr.on'); if(onTr){ const w=tb.closest('.cl'); w.scrollTop=Math.max(0,onTr.offsetTop-40); }
-  if(!rows.length) tb.innerHTML=`<tr><td colspan="5" style="color:var(--muted)">${headPool().length?'검색 결과가 없습니다. 검색어를 줄여 보세요':`등록된 ${esc(tdef(F.type).label)} 단품이 없습니다. EPC 연동 후 표시됩니다`}</td></tr>`;
+  if(!rows.length) tb.innerHTML=`<tr><td colspan="5" style="color:var(--muted)">${headPool().length?'검색 결과가 없습니다. 검색어를 줄여 보세요':`등록된 ${esc(poolLabel())} 단품이 없습니다. EPC 연동 후 표시됩니다`}</td></tr>`;
   $('#hCnt').textContent=`(${rows.length}개${rows.length>200?' 중 200개 표시. 검색으로 좁히세요':''})`;
 }
 function renderHeadInfo(){
@@ -109,6 +124,7 @@ function specOf(h){
 }
 function bindSpec(h){ Object.assign(F.spec, h&&isDev()?specOf(h):{model:'',product:'',brand:'',maker:''}); }
 function pickHead(i){
+  const p=partOf(i); if(p&&p.k!==F.type){ switchPart(p.k); renderBase(); }
   F.head=i; Object.assign(M,{ax:null,rows:null,dirty:false,rowSel:new Set(),sel:null}); autoCat(); pruneSlots(); bindSpec(i);
   drawHeadList(); renderHeadInfo(); renderInfo(); renderMatrix(); renderSlots(); renderSpec();
 }
