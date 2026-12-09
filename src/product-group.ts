@@ -9,6 +9,11 @@
 //  - 적용 전시 상품 팝업 : 운영 상태 · 전시 채널 · 포함 방식(적용 전체 / 상품 유형 / 직접 지정 / 제외) · 검색. 수정 화면에서만 제외 / 지정 해제 / 제외 취소
 //  - EPC 상품 불러오기 팝업(SB BO-SHP-ETC-PG014-PU06 구성) : 설정 항목 공통. 검색어 · 체크 박스 다중 선택 · 이미 추가된 상품 비활성 · 페이지네이션 · [취소] [추가]
 //    연관 및 유사상품은 최대 10개
+//  - 12-09 '설정 항목' 표기를 목록 · 상세 · 등록 모두 '그룹 유형'으로 바꿨다(값 · 저장 키(item)는 그대로)
+//  - 12-09 EPC 상품 불러오기 팝업을 상품 전시 등록 v0.4.1 연결 상품의 'EPC 상품 조회' 팝업 구성으로 바꿨다
+//    (조회 조건 패널 → 검색결과 N건 → 스크롤 표(전체 선택 · 행 클릭 선택 · 추가된 상품 비활성) → [취소] [추가 (N)])
+//    요금제 = LV2 이동전화 · LV3 이동전화 요금제형을 미리 선택하고 고정, 연관 및 유사상품 = LV2 · LV3 전체에서 선택
+//    T기프트 · 사은품 · 티다팩 = EPC 분류가 없어 LV 셀렉트 박스 없이 같은 틀(검색어 · 표 · 버튼)로 보여 준다. 팝업 제목 옆에 그룹 유형을 표시
 // 데이터 · 적용 판정은 src/product-group-store.ts (상품 전시 등록 v0.4.1과 함께 쓴다)
 import "./admin-shell.css";
 import "./payment2.css";
@@ -22,7 +27,8 @@ import {
   TDS_JOIN, TDS_INST, TDS_SHIP, INST_DEF, TDS_TAB, defVal, poolOf, itemBy, itemName, itemCode, ITEM_COLS,
   applied, excluded, chName, modeTx, diff
 } from "./product-group-store";
-import { epcOf, LV2S } from "./display-data";
+import { epcOf } from "./display-data";
+import { lv2sOf, lv3sOf, lv3Tbd, isTbd } from "./data/epc";
 
 requireAuthentication();
 
@@ -78,11 +84,11 @@ function vList() {
   return `${crumb(['상품 그룹 관리'])}<h1 class="lst-title">상품 그룹 관리</h1>
   <form class="lst-filter" autocomplete="off" onsubmit="return false"><div class="lf-row">
    ${lf('검색어', `<select data-f="ck" aria-label="검색 구분">${opts([['all', '전체'], ['nm', '그룹명'], ['id', '그룹 ID']], f.ck)}</select><input type="text" data-f="q" data-enter="search" value="${esc(f.q)}" maxlength="20" placeholder="그룹명 또는 그룹 ID 입력" aria-label="검색어">`, 'p6-q')}
-   ${lf('설정 항목', `<select data-f="it">${opts(ITEMS, f.it, '전체')}</select>`)}
+   ${lf('그룹 유형', `<select data-f="it">${opts(ITEMS, f.it, '전체')}</select>`)}
    ${lf('사용 여부', `<select data-f="use">${opts([['Y', '사용'], ['N', '미사용']], f.use, '전체')}</select>`)}
    <span class="lf-acts"><button type="button" class="btn dark" data-a="reset">초기화</button><button type="button" class="btn pri" data-a="search">조회</button></span></div></form>
   <div class="pm3-bar"><h2 class="lst-count">조회 결과 <span>총 <b>${rows.length}</b>건</span></h2></div>
-  ${tbl('<th class="l">그룹 ID</th><th class="l">설정 항목</th><th class="l">그룹명</th><th>적용 전시 수</th><th>사용 여부</th><th>최종 등록(수정) 일시</th>',
+  ${tbl('<th class="l">그룹 ID</th><th class="l">그룹 유형</th><th class="l">그룹명</th><th>적용 전시 수</th><th>사용 여부</th><th>최종 등록(수정) 일시</th>',
     P.map(g => `<tr class="click" data-a="open" data-id="${g.id}" tabindex="0" title="상세 화면으로 이동"><td class="l"><a class="pg-lk" href="${URLS.det}?id=${g.id}">${g.id}</a></td><td class="l">${esc(itN(g.item))}</td><td class="l">${esc(g.nm)}</td><td>${applied(g).length}건</td><td>${useBdg(g.use)}</td><td class="num">${tsFull(g.upd)}</td></tr>`).join('')
     || empty(6, '조회 결과가 없습니다.'), 'lst-table pg-list')}
   <div class="lst-bottom">${pager(rows.length, UI.page, 'pg')}<div class="lst-foot"><a class="btn pri lg" href="${URLS.form}">등록</a></div></div>`;
@@ -133,7 +139,7 @@ function vDet() {
     ${H.length > SIZE ? pager(H.length, UI.hpage, 'hpg') : ''}<div class="foot p6-foot"><a class="btn lg" href="${URLS.list}">목록</a></div>`;
   }
   return `${head}
-  ${sec('기본 정보', ft(`<tr><th>그룹 ID</th><td>${g.id}</td><th>설정 항목</th><td>${esc(itN(g.item))}</td></tr>
+  ${sec('기본 정보', ft(`<tr><th>그룹 ID</th><td>${g.id}</td><th>그룹 유형</th><td>${esc(itN(g.item))}</td></tr>
    <tr><th>그룹명</th><td>${esc(g.nm)}</td><th>사용 여부</th><td>${useBdg(g.use)}</td></tr>
    <tr><th>적용 전시 수</th><td colspan="3">${mapCell(g)}</td></tr>`))}
   ${HIDE_SCOPE ? '' : sec('적용 대상', ft(`<tr><th>적용 범위</th><td colspan="3">${modeTx(g)}</td></tr>${g.mode === 'com' ? '' : `<tr><th>상품 유형</th><td colspan="3">${esc(tyTx(g.tys) || '-')}</td></tr>`}`))}
@@ -151,18 +157,17 @@ function initForm() {
 function vForm() {
   const g = UI.fm, isNew = !g.id, title = isNew ? '상품 그룹 등록' : '상품 그룹 수정';
   return `${crumb(['상품 그룹 관리', isNew ? '등록' : '수정'])}${ph(title)}
-  ${sec('기본 정보', ft(`<tr><th class="req">설정 항목</th><td colspan="3">${isNew ? radios('item', ITEMS, g.item, 'item') : `${esc(itN(g.item))} <span class="dim-t p6-s">· 등록 후 바꿀 수 없습니다</span>`}</td></tr>
+  ${sec('기본 정보', ft(`<tr><th class="req">그룹 유형</th><td colspan="3">${isNew ? radios('item', ITEMS, g.item, 'item') : `${esc(itN(g.item))} <span class="dim-t p6-s">· 등록 후 바꿀 수 없습니다</span>`}</td></tr>
    <tr><th>그룹 ID</th><td colspan="3">${isNew ? '<span class="dim-t">저장하면 그룹 ID가 자동으로 채번됩니다</span>' : g.id}</td></tr>
    <tr><th class="req">그룹명</th><td colspan="3"><span class="pg-nm"><input class="inp p5-full" id="gNm" maxlength="40" value="${esc(g.nm)}" placeholder="그룹명을 입력하세요"><span class="pg-cnt" id="gNmCnt">${g.nm.length} / 40</span></span></td></tr>
    <tr><th>사용 여부</th><td colspan="3">${radios('use', ['Y', 'N'], g.use, 'use')}</td></tr>
-   ${isNew ? '' : `<tr><th>적용 전시 수</th><td colspan="3">${mapCell(g)}</td></tr>`}`),
-    isNew ? '등록한 그룹은 공통(전체 상품)으로 적용됩니다. 적용 전시는 수정 화면의 [적용 전시 상품]에서 제외할 수 있습니다' : '')}
+   ${isNew ? '' : `<tr><th>적용 전시 수</th><td colspan="3">${mapCell(g)}</td></tr>`}`))}
   ${g.item ? sec(setTitle(g.item), setHtml(g, true)) : ''}
   <div class="foot p6-foot"><button type="button" class="btn lg" data-a="cancel">취소</button><button type="button" class="btn lg pri" data-a="save">저장</button></div>`;
 }
 const dirty = () => UI.fm && JSON.stringify(UI.fm) !== UI.fm0;
 function formErr(g) {
-  if (!g.item) return '설정 항목을 선택해 주세요.';
+  if (!g.item) return '그룹 유형을 선택해 주세요.';
   if (!g.nm.trim()) return '그룹명을 입력해 주세요.';
   if (g.item === 'tds') { const v = g.v, ks = v.split ? ['app', 'web'] : ['aw'], bad = ks.filter(k => !tdsOk(v.v[k])); if (bad.length) return `${bad.map(k => TDS_TAB[k]).join(', ')} 탭의 가입 유형 · 할부개월수 · 배송방식을 1개 이상 선택해 주세요.`; }
   return '';
@@ -192,37 +197,57 @@ function mMap(m) {
     || empty(m.ed ? 7 : 6, m.fA.how === 'exc' ? '제외한 전시가 없습니다.' : '조회 결과가 없습니다.'))}
    ${L.length > SIZE ? pager(L.length, m.page, 'mPg') : ''}`, f: `<button type="button" class="btn pri" data-a="close">확인</button>` };
 }
-// EPC 상품 불러오기 : 설정 항목 공통 팝업. 요금제 · 연관 및 유사상품은 EPC 상품(LV2 · LV3 · 검색어), T기프트 · 티다팩은 코드 · 상품명 검색
-const LF0 = () => ({ l2: '', l3: '', ck: 'n', q: '' });
+// EPC 상품 불러오기 (12-09) : 상품 전시 등록 v0.4.1 연결 상품 'EPC 상품 조회' 팝업(display-create-v041.ts drawConn)과 같은 구성
+//  조회 조건 패널(LV2 · LV3 · 검색어 / 초기화 · 조회) → 검색결과 N건 → 스크롤 표 → [취소] [추가 (N)]
+//  그룹 유형에 맞는 LV 값을 미리 선택 : 요금제 = 이동전화 › 이동전화 요금제형(고정), 연관 및 유사상품 = 전체(LV1 상품 범위에서 선택)
+//  T기프트 · 사은품 · 티다팩은 EPC 분류가 없어 LV 셀렉트 박스 없이 같은 틀로 보여 준다
+const LOCK = { plan: { g: '이동전화', k: '이동전화 요금제형' } };
+const isEpc = k => k === 'plan' || k === 'rel';
+const LF0 = () => { const L = LOCK[UI.fm && UI.fm.item]; return { g: L ? L.g : '', k: L ? L.k : '', q: '' }; };
+// LV3 선택지 : 고른 LV2에 속한 값만. 미확정(SKB기업솔루션 · 기술서비스)은 '(미확정)'을 붙여 보여 주되 고를 수 없다
+const lv3OptHtml = (g, v) => ['', ...lv3sOf(g, '상품')].map(x => `<option value="${esc(x)}" ${x === v ? 'selected' : ''} ${isTbd(x) ? 'disabled' : ''}>${esc(x || '전체')}${isTbd(x) ? ' (미확정)' : ''}</option>`).join('')
+  + (g && lv3Tbd(g) ? '<option value="" disabled>LV3 (미확정)</option>' : '');
 function loadList(m) {
-  const k = UI.fm.item, f = m.fA, q = f.q.trim().toLowerCase(), epc = k === 'plan' || k === 'rel';
-  return poolOf(k).filter(x => (!epc || !f.l2 || epcOf(x).lv2 === f.l2) && (!epc || !f.l3 || epcOf(x).lv3 === f.l3)
-    && (!q || String(f.ck === 'id' ? itemCode(k, x) : itemName(k, x)).toLowerCase().includes(q)));
+  const k = UI.fm.item, a = m.fA, q = a.q.trim().toLowerCase();
+  return poolOf(k).filter(x => {
+    if (!isEpc(k)) return !q || [itemName(k, x), itemCode(k, x)].some(v => String(v).toLowerCase().includes(q));
+    const e = epcOf(x);
+    return (!a.g || e.lv2 === a.g) && (!a.k || e.lv3 === a.k) && (!q || [x.name, x.id, x.epc, e.spec].some(v => String(v || '').toLowerCase().includes(q)));
+  });
 }
 function mLoad(m) {
-  const k = UI.fm.item, C = ITEM_COLS[k], f = m.f, epc = k === 'plan' || k === 'rel', has = UI.fm.v.items, L = loadList(m), P = sliceP(L, m.page);
-  const lim = k === 'rel' ? REL_MAX : 999, free = P.filter(x => !has.includes(x.id)), allOn = free.length && free.every(x => m.sel.includes(x.id));
-  const l3s = f.l2 ? (LV[f.l2] || []) : Object.values(LV).flat();
-  return { t: 'EPC 상품 조회', w: 'w9', b: `<form class="lst-filter pg-mf" autocomplete="off" onsubmit="return false">
-    ${epc ? `<div class="lf-row">${lf('LV2 · 서비스 도메인', `<select data-m="l2" data-c="ml2">${opts(LV2S.filter(x => LV[x]), f.l2, '전체')}</select>`)}${lf('LV3 · 서비스 유형', `<select data-m="l3">${opts(l3s, f.l3, '전체')}</select>`)}</div>` : ''}
-    <div class="lf-row">${lf('검색어', `<select data-m="ck" aria-label="검색 구분">${opts(epc ? [['n', 'EPC 상품명'], ['id', 'EPC 상품 ID']] : [['n', '상품명'], ['id', '코드']], f.ck)}</select><input type="text" data-m="q" data-enter="mFind" value="${esc(f.q)}" maxlength="30" placeholder="검색어를 입력하세요" aria-label="검색어">`)}
-    <span class="lf-acts"><button type="button" class="btn dark" data-a="mReset">초기화</button><button type="button" class="btn pri" data-a="mFind">조회</button></span></div></form>
-   <h2 class="lst-count pg-mc">검색 결과 <span>총 <b>${L.length}</b>건</span>${k === 'rel' ? `<em class="pg-lim">최대 ${REL_MAX}개 · 지금 ${has.length + m.sel.length}개</em>` : ''}</h2>
-   ${tbl(`<th class="pg-ck"><input type="checkbox" data-c="lAll" ${allOn ? 'checked' : ''} ${free.length ? '' : 'disabled'} aria-label="이 페이지 전체 선택"></th><th>${epc ? 'EPC 상품 ID' : '코드'}</th><th class="l">${C.nm}</th>${C.head.map(h => `<th class="l">${h}</th>`).join('')}`,
-    P.map(x => { const on = has.includes(x.id), s = m.sel.includes(x.id), full = !on && !s && has.length + m.sel.length >= lim;
-      return `<tr class="${on ? 'pg-off' : s ? 'pg-on' : ''}"><td class="pg-ck"><input type="checkbox" data-c="lPick" value="${x.id}" ${on || s ? 'checked' : ''} ${on || full ? 'disabled' : ''} aria-label="${esc(itemName(k, x))} 선택"></td><td class="num">${esc(itemCode(k, x))}</td><td class="l">${esc(itemName(k, x))}${on ? ' <span class="dim-t">· 추가됨</span>' : ''}</td>${C.cells(x).map(v => `<td class="l">${esc(v)}</td>`).join('')}</tr>`; }).join('')
-    || empty(C.head.length + 3, '조회 결과가 없습니다. 조회 조건을 변경해 주세요.'))}
-   ${L.length > SIZE ? pager(L.length, m.page, 'mPg') : ''}`,
-    f: `<button type="button" class="btn" data-a="close">취소</button><button type="button" class="btn pri" data-a="lOk" ${m.sel.length ? '' : 'disabled'}>추가</button>` };
+  const k = UI.fm.item, C = ITEM_COLS[k], f = m.f, epc = isEpc(k), lock = LOCK[k], has = UI.fm.v.items, L = loadList(m);
+  const left = (k === 'rel' ? REL_MAX : Infinity) - has.length - m.sel.length;
+  const pick = L.filter(x => !has.includes(x.id)).map(x => x.id), nOn = pick.filter(id => m.sel.includes(id)).length;
+  const lvF = epc ? `<label class="l" for="lmG">LV2 · 서비스 도메인</label><select id="lmG" data-m="g" data-c="mg" ${lock ? 'disabled' : ''}>${opts(lv2sOf('상품'), f.g, '전체')}</select>
+     <label class="l" for="lmK">LV3 · 서비스 유형</label><select id="lmK" data-m="k" ${lock ? 'disabled' : ''}>${lv3OptHtml(f.g, f.k)}</select>` : '';
+  const ph = epc ? '상품명, EPC 상품ID, 상품 코드 또는 Product Spec 입력' : `${C.nm} 또는 코드 입력`;
+  const head = epc ? ['EPC 상품ID', '버전', 'EPC 상품명', 'LV1', 'LV2', 'LV3', 'Product Spec', '판매상태'] : ['코드', C.nm, ...C.head];
+  const cells = x => { if (!epc) return [esc(itemCode(k, x)), null, ...C.cells(x).map(esc)]; const e = epcOf(x); return [x.epc, x.ver, null, e.lv1, e.lv2, e.lv3, esc(e.spec), `<span class="sale-chip">${esc(x.sale || '-')}</span>`]; };
+  const rows = L.map(x => {
+    const done = has.includes(x.id), on = m.sel.includes(x.id), full = !done && !on && left <= 0, nm = itemName(k, x);
+    return `<tr class="${done ? 'done' : ''} ${on ? 'on' : ''} ${full ? 'full' : ''}" ${done || full ? '' : `data-a="lRow" data-id="${esc(x.id)}"`}><td class="c"><input type="checkbox" data-c="lPick" value="${esc(x.id)}" ${on || done ? 'checked' : ''} ${done || full ? 'disabled' : ''} aria-label="${esc(nm)} 선택"></td>`
+      + cells(x).map(v => v === null ? `<td class="nm">${esc(nm)}${done ? ' <span class="chip">추가됨</span>' : ''}</td>` : `<td>${v}</td>`).join('') + '</tr>';
+  }).join('') || `<tr class="empty-row"><td colspan="${head.length + 1}">검색 결과가 없어요</td></tr>`;
+  return { t: 'EPC 상품 조회', sub: `그룹 유형 : ${itN(k)}${lock ? ` · ${lock.g} › ${lock.k} (고정)` : ''}`, w: 'pg-epc',
+    b: `<form class="epc-search ${epc ? 'lv' : ''}" autocomplete="off" onsubmit="return false">
+     <div class="fields">${lvF}<label class="l" for="lmQ">검색어</label><input type="text" id="lmQ" data-m="q" data-enter="mFind" value="${esc(f.q)}" placeholder="${ph}"></div>
+     <div class="acts"><button type="button" class="btn dark-out" data-a="mReset">초기화</button><button type="button" class="btn pri" data-a="mFind">조회</button></div></form>
+    <div class="epc-head"><b>검색결과</b><span>${L.length}건</span>${k === 'rel' ? `<em class="pg-lim">최대 ${REL_MAX}개 · 지금 ${has.length + m.sel.length}개</em>` : ''}</div>
+    <div class="epc-tbl"><table><thead><tr><th class="c"><input type="checkbox" data-c="lAll" ${pick.length && nOn === pick.length ? 'checked' : ''} ${pick.length ? '' : 'disabled'} aria-label="검색결과 전체 선택"></th>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`,
+    f: `<button type="button" class="btn dark-out" data-a="close">취소</button><button type="button" class="btn pri" data-a="lOk" ${m.sel.length ? '' : 'disabled'}>${m.sel.length ? `추가 (${m.sel.length})` : '추가'}</button>`,
+    after: r => { const all = r.querySelector('[data-c="lAll"]'); if (all) all.indeterminate = nOn > 0 && nOn < pick.length; } };
 }
 function renderModal() {
   const r = $('#modal-root'), m = UI.modal;
   if (!m) { r.innerHTML = ''; return; }
   const f = m.type === 'map' ? mMap(m) : m.type === 'load' ? mLoad(m)
     : { t: m.title, w: 'w5', b: `<p class="pg-msg">${esc(m.body)}</p>`, f: `${m.alert ? '' : '<button type="button" class="btn" data-a="close">취소</button>'}<button type="button" class="btn pri" data-a="ok">${esc(m.ok)}</button>` };
-  const sc = r.querySelector('.mdl-b')?.scrollTop || 0;
-  r.innerHTML = `<div class="dimbg"><div class="mdl ${f.w}" role="dialog" aria-modal="true" aria-labelledby="mdl-t"><div class="mdl-h"><h2 id="mdl-t">${f.t}</h2><button type="button" class="x" data-a="close" aria-label="닫기">×</button></div><div class="mdl-b">${f.b}</div><div class="mdl-f">${f.f}</div></div></div>`;
+  const sc = r.querySelector('.mdl-b')?.scrollTop || 0, tsc = r.querySelector('.epc-tbl')?.scrollTop || 0;
+  r.innerHTML = `<div class="dimbg"><div class="mdl ${f.w}" role="dialog" aria-modal="true" aria-labelledby="mdl-t"><div class="mdl-h"><h2 id="mdl-t">${f.t}</h2>${f.sub ? `<span class="mdl-sub">${esc(f.sub)}</span>` : ''}<button type="button" class="x" data-a="close" aria-label="닫기">×</button></div><div class="mdl-b">${f.b}</div><div class="mdl-f">${f.f}</div></div></div>`;
   const b = r.querySelector('.mdl-b'); if (b) b.scrollTop = sc;
+  const t = r.querySelector('.epc-tbl'); if (t) t.scrollTop = tsc;
+  f.after?.(r);
 }
 const confirmBox = (title, body, ok, run) => { UI.modal = { type: 'confirm', title, body, ok, run }; renderModal(); };
 const alertBox = (title, body, run) => { UI.modal = { type: 'confirm', alert: true, title, body, ok: '확인', run: run || (() => { UI.modal = null; renderModal(); }) }; renderModal(); };
@@ -275,7 +300,9 @@ const A = {
   // 그룹 설정
   rm(el) { UI.fm.v.items.splice(+el.dataset.i, 1); render(); },
   tdsTab(el) { const g = PAGE === 'form' ? UI.fm : cur(); g.v.tab = el.dataset.v; render(); },
-  load() { UI.modal = { type: 'load', f: LF0(), fA: LF0(), page: 1, sel: [] }; renderModal(); },
+  load() { UI.modal = { type: 'load', f: LF0(), fA: LF0(), page: 1, sel: [] }; renderModal(); $('#lmQ')?.focus(); },
+  // 행을 눌러도 선택(체크 박스 칸을 누르면 체크 박스 change가 처리)
+  lRow(el, e) { if (e && e.target.closest('input')) return; const m = UI.modal, id = el.dataset.id, i = m.sel.indexOf(id); i >= 0 ? m.sel.splice(i, 1) : m.sel.push(id); renderModal(); },
   map() { UI.modal = { type: 'map', ed: PAGE === 'form', f: MF0(), fA: MF0(), page: 1 }; renderModal(); },
   // 팝업 공통
   mFind() { const m = UI.modal; m.fA = { ...m.f }; m.page = 1; renderModal(); },
@@ -288,7 +315,7 @@ const A = {
 // change 이벤트 (data-c)
 const C = {
   l2() { UI.f.l3 = ''; render(); },
-  ml2() { UI.modal.f.l3 = ''; renderModal(); },
+  mg() { UI.modal.f.k = ''; renderModal(); },   // LV2를 바꾸면 LV3는 전체로 돌아가고 선택지가 그 LV2 값으로 바뀐다. 검색결과는 [조회] 때 반영
   item(el) { UI.fm.item = el.value; UI.fm.v = defVal(el.value); render(); },
   use(el) { UI.fm.use = el.value; },
   tdsSame(el) {
@@ -305,7 +332,8 @@ const C = {
   inst(el) { const o = UI.fm.v.v[UI.fm.v.tab], j = el.dataset.j, s = o.inst[j] || []; o.inst[j] = TDS_INST.filter(x => x === el.value ? el.checked : s.includes(x)); },
   lPick(el) { const m = UI.modal, i = m.sel.indexOf(el.value); if (el.checked && i < 0) m.sel.push(el.value); if (!el.checked && i >= 0) m.sel.splice(i, 1); renderModal(); },
   lAll(el) {
-    const m = UI.modal, has = UI.fm.v.items, ids = sliceP(loadList(m), m.page).map(x => x.id).filter(id => !has.includes(id));
+    // 전체 선택 : 지금 검색결과 중 이미 추가된 상품을 뺀 나머지(연관 및 유사상품은 최대 개수까지)
+    const m = UI.modal, has = UI.fm.v.items, ids = loadList(m).map(x => x.id).filter(id => !has.includes(id));
     m.sel = el.checked ? [...m.sel, ...ids.filter(id => !m.sel.includes(id))] : m.sel.filter(id => !ids.includes(id));
     if (UI.fm.item === 'rel') m.sel = m.sel.slice(0, Math.max(0, REL_MAX - has.length));
     renderModal();
@@ -316,7 +344,7 @@ const C = {
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]');
   if (!el || el.disabled) return;
-  A[el.dataset.a]?.(el);
+  A[el.dataset.a]?.(el, e);
 });
 document.addEventListener('change', e => {
   const el = e.target;

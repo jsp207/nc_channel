@@ -432,7 +432,9 @@ function epcCh(d,ch){
  return B;
 }
 const chOv=(d,ch)=>{ const s=d.chset=d.chset||{}; if(!s[ch]||!s[ch].ov) s[ch]={ov:{}}; return s[ch].ov; };
-const chOf=(d,ch)=>{ const B=epcCh(d,ch), ov=chOv(d,ch); return Object.fromEntries(CH_KEYS.map(k=>[k,k in ov?ov[k]:B[k]])); };
+// 12-09 운영자 수정값(ov)은 그 카드 설정 방식이 운영자 설정일 때만 쓴다(가입 유형 · 할부개월수 = joinSrc, 배송방식 = shipSrc). 상품 그룹 설정이면 그룹 값(B)
+const ovOn=(d,k)=>k==='ship'?d.shipSrc==='own':(k==='join'||k==='months')?d.joinSrc==='own':true;
+const chOf=(d,ch)=>{ const B=epcCh(d,ch), ov=chOv(d,ch); return Object.fromEntries(CH_KEYS.map(k=>[k,ovOn(d,k)&&k in ov?ov[k]:B[k]])); };
 const chMod=(d,ch,k)=>{ const ov=chOv(d,ch); return k in ov&&JSON.stringify(ov[k])!==JSON.stringify(epcCh(d,ch)[k]); };
 function setCh(ch,k,v){ const ov=chOv(E,ch); if(JSON.stringify(v)===JSON.stringify(epcCh(E,ch)[k])) delete ov[k]; else ov[k]=clone(v); }
 const chTxt=(k,v,B)=>k==='grp'?(v||'-'):k==='stock'?(v.t==='own'?`채널 전용 재고 ${v.qty||0}개`:'공통 재고')
@@ -440,9 +442,10 @@ const chTxt=(k,v,B)=>k==='grp'?(v||'-'):k==='stock'?(v.t==='own'?`채널 전용 
  :(svcOf(E).filter(([x])=>v[x]==='Y').map(([,t])=>t).join(' · ')||'없음');
 let curCh=null;
 function chIssues(d){ return ctlChs(d).flatMap(ch=>{ const c=chOf(d,ch), e=[];
- if(needPP(d)){ if(!c.join.length) e.push(`${ch}: 가입유형을 1개 이상 고르세요`);
-  c.join.forEach(j=>{ if(!c.months[j].length) e.push(`${ch}: ${j} 할부개월수를 1개 이상 고르세요`); });
-  if(shipOpts().length&&!c.ship.length) e.push(`${ch}: 배송방식을 1개 이상 고르세요`); }
+ // 12-09 사용 여부 N인 카드(가입·할부 · 배송)는 검사하지 않는다
+ if(needPP(d)){ if(d.joinUse!==false){ if(!c.join.length) e.push(`${ch}: 가입유형을 1개 이상 고르세요`);
+  c.join.forEach(j=>{ if(!c.months[j].length) e.push(`${ch}: ${j} 할부개월수를 1개 이상 고르세요`); }); }
+  if(d.shipUse!==false&&shipOpts().length&&!c.ship.length) e.push(`${ch}: 배송방식을 1개 이상 고르세요`); }
  return e; }); }
 // 미리보기는 휴대폰 화면이므로 통합 App(모바일) 문구 = 기준 값(E[항목])을 보여 준다
 const pvTx=k=>String(E[k]||'').trim();
@@ -463,61 +466,77 @@ const CH_DEV={'통합 APP':'모바일','통합 WEB':'데스크톱'};
 //  · 채널별 재고 : 12-06 뺐다
 // 이 전시에서 수정할 수 있는 항목 · 단말기 설정 카드의 접힘 상태(카드 키 → true면 접힘)
 const OECL={};
+// 12-09 가입·할부 설정 · 배송 설정 : 티다팩과 같은 구성. 사용 여부(Y/N) → 설정 방식(상품 그룹 설정 / 운영자 설정) → 값 → 오른쪽 아래 버튼
+//  · 카드마다 따로 : 가입·할부 = E.joinUse · E.joinSrc(가입 유형 · 할부개월수), 배송 = E.shipUse · E.shipSrc(배송방식)
+//  · 사용 여부 N : 티다팩과 같이 설정 방식 · 값 · 버튼을 숨기고 검사하지 않는다
+//    [전제] N이면 이 전시에서 가입 · 할부 · 배송 값을 제한하지 않는다(미리보기 코너는 EPC 값을 모두 보여 준다). FO · 주문 프로세스 동작 확인 필요
+//  · 상품 그룹 설정 : 단말기 설정 그룹(item tds) 값을 읽기 전용으로 보여 주고 [상품 그룹 설정](그룹 선택 팝업). 두 카드는 같은 그룹을 쓴다
+//  · 운영자 설정 : 체크 박스로 직접 고른다. 상품 그룹 설정에서 바꾸면 그때의 그룹 값을 시작값으로 쓴다. 버튼 없음
+//  · 기본값 : 적용되는 그룹이 있으면 상품 그룹 설정, 없으면 운영자 설정(티다팩 srcOf와 같은 규칙. 운영자가 직접 운영자 설정을 고르면 유지)
+//  · 값은 통합 App · 통합 Web 두 채널에 같이 쓴다. 할부개월수는 상품 그룹 설정이면 한 칸 안에 가입 유형별 한 줄, 운영자 설정이면 가입 유형별 체크 박스 줄
+const OWN_CARD={join:['join','months'],ship:['ship']};
+function cardSrc(card,d=E){ const K=card+'Src', g=grpOf('tds',d); d[K]=d[K+'U']&&d[K]==='own'?'own':g?'grp':'own'; return d[K]; }
+const cardOn=(card,d=E)=>d[card+'Use']!==false;
 function rChset(){
  const box=$('#chsetBox'); if(!box) return;
- // 12-09 카드 2개로 나눴다 : '가입·할부 설정'(#sec-tds · 가입 유형 · 할부개월수) → 그 아래 '배송 설정'(#sec-ship · 배송방식)
- //  · 전체 적용 탭 · [모든 채널 동일 적용] 체크 박스 · 모상품 그룹명 행은 뺐다. 값은 통합 App · 통합 Web 두 채널에 항상 같이 쓴다(채널별로 나누지 않음)
- //  · 예전에 채널별로 다르게 둔 값은 첫 번째 채널(통합 App) 값으로 합친다. 모상품 그룹명 수정값은 지운다(EPC 값)
  const cards=[['tds',$('#sec-tds')],['ship',$('#oec-ship')]];   // 배송 카드 id는 oec-ship : sec-ship은 예전 배송 섹션 키(SECS)와 겹쳐 섹션 표시 규칙이 숨긴다
  const hide=(k,v)=>{ const card=(cards.find(x=>x[0]===k)||[])[1]; if(!card) return; card.hidden=v; if(!v){ const cl=!!OECL[k]; card.classList.toggle('cl',cl); card.querySelector(':scope>header').setAttribute('aria-expanded',String(!cl)); } };
  const sbox=$('#shipBox');
  const C=ctlChs(E);
- // 12-08 노출 서비스(바로주문 · T기프트 · 티다팩) 행은 뺐다(ref 상품 그룹 관리 이력). 예전에 바꾼 값도 지운다
  C.forEach(x=>{ delete chOv(E,x).stock; delete chOv(E,x).svc; delete chOv(E,x).grp; });
  const dev=needPP(E);
- // 12-09 연결 주문 프로세스 섹션 안에 있다 : 전시형(orderOn false)이라 섹션이 숨으면 그리지 않는다
  if(E.kind==='ps'||E.kind==='mp'||!E.orderOn||!C.length||!dev){ box.innerHTML=''; if(sbox) sbox.innerHTML=''; hide('tds',true); hide('ship',true); return; }
- hide('tds',false);
- E.chMode='same'; curCh=C[0]; C.slice(1).forEach(x=>{ E.chset[x]={ov:clone(chOv(E,C[0]))}; });
- const T=C, put=(k,v)=>T.forEach(x=>setCh(x,k,v));
- const ch=curCh, c=chOf(E,ch), B=epcCh(E,ch);
- const nModOf=ks=>ks.filter(k=>chMod(E,ch,k)).length;
- // 12-08 상품 그룹이 걸리면 기준 값 = 상품 그룹 값
- const tg=grpOf('tds'), BL=k=>tg?'상품 그룹 값':'EPC 값';
- const rv=k=>chMod(E,ch,k)?`<p class="ft-hint at-bss">${BL(k)}: ${esc(chTxt(k,B[k],B))} <button type="button" class="lnk" data-crv="${k}">${BL(k)}으로 복원</button></p>`:'';
+ hide('tds',false); E.chMode='same'; curCh=C[0]; C.slice(1).forEach(x=>{ E.chset[x]={ov:clone(chOv(E,C[0]))}; });
+ const g=grpOf('tds'), ch=curCh, put=(k,v)=>C.forEach(x=>setCh(x,k,v));
+ const none='<span class="ro-none">없음</span>';
  const cbx=(attr,v,on,label,extra='')=>`<label class="chkl"><input type="checkbox" data-${attr}="${v}" ${extra} ${on?'checked':''}>${label||v}</label>`;
- const JK=['join','months'], SK=['ship'];
- box.innerHTML=`<div class="ftbl">
- ${seoRow('가입 유형',null,`<div class="ch-cbs" role="group" aria-label="가입 유형">${JOINS.map(j=>cbx('cj',j,c.join.includes(j))).join('')}</div>${rv('join')}`)}
- <div class="ft-row ch-mset"><div class="ft-l">할부개월수</div><div class="ch-msub">${c.join.map(j=>`<div class="ch-mr"><div class="ch-ml">${j}</div><div class="ch-mv"><div class="ch-cbs" role="group" aria-label="${j} 할부개월수">${INST.map(m=>cbx('cm',m,c.months[j].includes(m),m,`data-cmj="${j}"`)).join('')}</div>${c.months[j].length?'<div class="er" hidden></div>':'<div class="er">1개 이상 고르세요</div>'}</div></div>`).join('')}${rv('months')?`<div class="ch-mr"><div class="ch-ml"></div><div class="ch-mv">${rv('months')}</div></div>`:''}</div></div>
- </div>
- <div class="cn-foot"><button type="button" class="btn sm" data-creset="join" ${nModOf(JK)?'':'disabled'}>상품 그룹 기본값으로 복원</button></div>`;
+ const useRow=card=>seoRow('사용 여부',null,yn(card==='join'?'jUse':'sUse',`${card==='join'?'가입·할부':'배송'} 설정 사용 여부`,cardOn(card)));
+ const srcRadio=(card,src)=>seoRow('설정 방식',null,`<span class="srch-radio" role="radiogroup" aria-label="설정 방식"><label class="${g?'':'dis'}"><input type="radio" name="${card}Src" value="grp" ${src==='grp'?'checked':''} ${g?'':'disabled'}>상품 그룹 설정</label><label><input type="radio" name="${card}Src" value="own" ${src==='own'?'checked':''}>운영자 설정</label></span>${g?'':GRP_NONE}`);
+ // 가입·할부 설정
+ const jOn=cardOn('join'), jSrc=cardSrc('join'), c=chOf(E,ch);
+ let jBody='';
+ if(jOn&&jSrc==='grp'){
+  const instTx=c.join.length?c.join.map(j=>`<div class="ro-l"><b>${esc(j)}</b><span>${c.months[j]&&c.months[j].length?esc(c.months[j].join(' · ')):none}</span></div>`).join(''):none;
+  jBody=`${seoRow('가입 유형',null,c.join.length?esc(c.join.join(' · ')):none)}${seoRow('할부개월수',null,instTx)}`;
+ } else if(jOn){
+  jBody=`${seoRow('가입 유형',null,`<div class="ch-cbs" role="group" aria-label="가입 유형">${JOINS.map(j=>cbx('cj',j,c.join.includes(j))).join('')}</div>`)}
+  <div class="ft-row ch-mset"><div class="ft-l">할부개월수</div><div class="ch-msub">${c.join.map(j=>`<div class="ch-mr"><div class="ch-ml">${j}</div><div class="ch-mv"><div class="ch-cbs" role="group" aria-label="${j} 할부개월수">${INST.map(m=>cbx('cm',m,c.months[j].includes(m),m,`data-cmj="${j}"`)).join('')}</div>${c.months[j].length?'':'<div class="er">1개 이상 고르세요</div>'}</div></div>`).join('')}</div></div>`;
+ }
+ box.innerHTML=`<div class="ftbl ${jSrc==='grp'?'ro-tbl':''}">${useRow('join')}${jOn?srcRadio('join',jSrc):''}${jBody}</div>${jOn&&jSrc==='grp'?`<div class="cn-foot">${GRP_BTN('tds')}</div>`:''}`;
  // 배송 설정 : 연결 상품에 배송방식 값이 있을 때만
  const hasShip=shipOpts().length>0;
  hide('ship',!hasShip);
- if(sbox) sbox.innerHTML=hasShip?`<div class="ftbl">
- ${seoRow('배송방식',null,`<div class="ch-cbs" role="group" aria-label="배송방식">${shipOpts().map(v=>cbx('csh',v,c.ship.includes(v))).join('')}</div>${c.ship.length?'':'<div class="er">1개 이상 고르세요</div>'}${rv('ship')}`)}
- </div>
- <div class="cn-foot"><button type="button" class="btn sm" data-creset="ship" ${nModOf(SK)?'':'disabled'}>상품 그룹 기본값으로 복원</button></div>`:'';
+ if(sbox){
+  const sOn=cardOn('ship'), sSrc=cardSrc('ship');
+  const sBody=!sOn?'':sSrc==='grp'?seoRow('배송방식',null,c.ship.length?esc(c.ship.join(' · ')):none)
+   :seoRow('배송방식',null,`<div class="ch-cbs" role="group" aria-label="배송방식">${shipOpts().map(v=>cbx('csh',v,c.ship.includes(v))).join('')}</div>${c.ship.length?'':'<div class="er">1개 이상 고르세요</div>'}`);
+  sbox.innerHTML=hasShip?`<div class="ftbl ${sSrc==='grp'?'ro-tbl':''}">${useRow('ship')}${sOn?srcRadio('ship',sSrc):''}${sBody}</div>${sOn&&sSrc==='grp'?`<div class="cn-foot">${GRP_BTN('tds')}</div>`:''}`:'';
+ }
  const re=()=>{ rChset(); refresh(); };
- const Q=s=>[...$$(`#chsetBox ${s}`),...(sbox?[...sbox.querySelectorAll(s)]:[])];
+ const Q=s=>[...box.querySelectorAll(s),...(sbox?[...sbox.querySelectorAll(s)]:[])];
+ // 사용 여부
+ Q('input[name=jUse],input[name=sUse]').forEach(x=>x.addEventListener('change',()=>{ const card=x.name==='jUse'?'join':'ship', on=x.value==='Y'; E[card+'Use']=on; re();
+  toast(`${card==='join'?'가입·할부':'배송'} 설정을 ${on?'사용해요':'사용하지 않아요'}`); }));
+ // 설정 방식 : 운영자 설정으로 바꾸면 지금 보이는 값(그룹 값)을 시작값으로 두고, 상품 그룹 설정으로 바꾸면 이 카드의 운영자 값을 지운다
+ Q('input[name=joinSrc],input[name=shipSrc]').forEach(x=>x.addEventListener('change',()=>{ const card=x.name==='joinSrc'?'join':'ship', ks=OWN_CARD[card];
+  const cur=chOf(E,ch); E[card+'Src']=x.value; E[card+'SrcU']=1;
+  if(x.value==='own') ks.forEach(k=>put(k,cur[k])); else C.forEach(y=>{ ks.forEach(k=>{ delete chOv(E,y)[k]; }); });
+  re(); toast(x.value==='grp'?'상품 그룹 값을 보여줘요':'운영자 설정으로 바꿨어요. 지금 값을 시작값으로 써요'); }));
  Q('[data-cj]').forEach(x=>x.addEventListener('change',()=>{ const j=x.dataset.cj, nx=JOINS.filter(v=>v===j?x.checked:c.join.includes(v));
   if(!nx.length){ x.checked=true; toast('가입유형은 1개 이상 선택해야 해요'); return; }
   put('join',nx); re(); }));
  Q('[data-cm]').forEach(x=>x.addEventListener('change',()=>{ const j=x.dataset.cmj, m=x.dataset.cm, mo=clone(c.months);
   mo[j]=INST.filter(v=>v===m?x.checked:mo[j].includes(v)); put('months',mo); re(); }));
  Q('[data-csh]').forEach(x=>x.addEventListener('change',()=>{ const v=x.dataset.csh; put('ship',shipOpts().filter(o=>o===v?x.checked:c.ship.includes(o))); re(); }));
- Q('[data-crv]').forEach(b=>b.addEventListener('click',()=>{ const l=BL(b.dataset.crv); T.forEach(x=>{ delete chOv(E,x)[b.dataset.crv]; }); re(); toast(`${l}으로 복원했어요`); }));
- // [상품 그룹 기본값으로 복원] : 카드마다 그 카드 항목만 되돌린다(가입·할부 = 가입 유형 · 할부개월수, 배송 = 배송방식). 그룹이 없으면 EPC 값
- Q('[data-creset]').forEach(b=>b.addEventListener('click',()=>{ const ship=b.dataset.creset==='ship', ks=ship?SK:JK; if(!nModOf(ks)) return;
-  const what=ship?'배송방식':'가입 유형 · 할부개월수', to=tg?`상품 그룹(${tg.nm}) 값`:'EPC 기본값';
-  if(!confirm(`상품 그룹 기본값으로 복원할까요?\n${what}을 ${to}으로 되돌려요.`)) return;
-  T.forEach(x=>{ ks.forEach(k=>{ delete chOv(E,x)[k]; }); }); re(); toast(`${what}을 ${to}으로 복원했어요`); }));
+ Q('[data-gchg]').forEach(x=>x.addEventListener('click',()=>openGrpPick('tds')));
 }
 // 미리보기의 가입 · 할부 · 배송 코너는 미리보기 채널(통합 APP · WEB 중 먼저 고른 채널)의 채널별 설정을 따른다
 function pvChHidden(k,v){
  if(!needPP(E)) return false;
  const ch=ctlChs(E)[0]; if(!ch) return false;
+ // 12-09 [전제] 사용 여부 N이면 제한하지 않는다(EPC 값을 모두 보여 준다)
+ if((k==='join'||k==='inst')&&E.joinUse===false) return false;
+ if(k==='ship'&&E.shipUse===false) return false;
  const c=chOf(E,ch);
  if(k==='join') return !c.join.includes(v);
  if(k==='inst') return !c.join.some(j=>c.months[j].includes(v));
@@ -1270,7 +1289,31 @@ function chvState(d,S){
 }
 const CAT_T={'기기서비스':'휴대폰','요금제':'요금제','부가서비스':'부가서비스'};
 const catOf=ch=>{ if(!APP_CH.includes(ch)||E.kind!=='po') return null; const p=connPOs(E)[0]; return p?['홈','통합 상품 전시',CAT_T[p.type]||'기타']:null; };
-const catHtml=ch=>{ const c=catOf(ch); return `<span class="catv">${c?`<span class="cat2">${c.map(esc).join('<i>›</i>')}</span>`:`<span class="cat-none">매핑된 카테고리 없음</span><button type="button" class="catgo" data-catgo="${esc(ch)}">카테고리 매핑하기${svg(EXT)}</button>`}</span>`; };
+// 12-09 노출 카테고리를 채널마다 고른다(E.catSel[채널] = [1단계, 2단계, 3단계]). 고르지 않은 채널은 자동 매핑 값(catOf, 통합 App · Web만)을 보여 준다
+//  · 모든 채널 동일 적용(전체 적용 탭) : 선택한 채널마다 한 줄씩. 채널 탭 : 그 채널 한 줄
+//  · [카테고리 선택] → 팝업에서 1 · 2 · 3단계 셀렉트 박스로 고른다. [자동 매핑으로 되돌리기]는 고른 값을 지운다
+//  [미확정] 카테고리 체계는 TBD라 아래 목록은 화면 확인용 샘플이다. 채널마다 카테고리 체계가 다른지도 확인 필요
+const CAT_TREE={'홈':{'통합 상품 전시':['휴대폰','태블릿','웨어러블','요금제','부가서비스','기타'],'기획전':['신규 출시','이달의 혜택','시즌 특가'],'혜택':['멤버십','제휴 할인','쿠폰']}};
+const catSelOf=ch=>((E.catSel||{})[ch])||null;
+const catHtml=ch=>{ const s=catSelOf(ch), c=s||catOf(ch); return `<span class="catv">${c?`<span class="cat2">${c.map(esc).join('<i>›</i>')}</span>${s?'':'<span class="chip">자동</span>'}`:'<span class="cat-none">매핑된 카테고리 없음</span>'}<button type="button" class="btn sm" data-catpick="${esc(ch)}">카테고리 선택</button></span>`; };
+function openCatPick(ch){
+ const cur=catSelOf(ch)||catOf(ch)||[], v=[cur[0]||'',cur[1]||'',cur[2]||''];
+ modal('노출 카테고리 선택',`${CH_LB[ch]||ch} · 카테고리 목록은 샘플(미확정)`,720,'epc');
+ const o=(list,val)=>['<option value="">선택하세요</option>',...list.map(x=>`<option value="${esc(x)}" ${x===val?'selected':''}>${esc(x)}</option>`)].join('');
+ const draw=()=>{ const l2=v[0]?Object.keys(CAT_TREE[v[0]]||{}):[], l3=v[0]&&v[1]?((CAT_TREE[v[0]]||{})[v[1]]||[]):[];
+  $('#mBody').innerHTML=`<div class="epc-search" style="margin:0"><div class="fields" style="grid-template-columns:90px minmax(0,1fr)">
+   <label class="l" for="ct1">1단계</label><select id="ct1">${o(Object.keys(CAT_TREE),v[0])}</select>
+   <label class="l" for="ct2">2단계</label><select id="ct2" ${l2.length?'':'disabled'}>${o(l2,v[1])}</select>
+   <label class="l" for="ct3">3단계</label><select id="ct3" ${l3.length?'':'disabled'}>${o(l3,v[2])}</select>
+  </div></div>`;
+  [['ct1',0],['ct2',1],['ct3',2]].forEach(([id,i])=>$('#'+id).addEventListener('change',e=>{ v[i]=e.target.value; for(let j=i+1;j<3;j++) v[j]=''; draw(); }));
+  $('#mo').disabled=!(v[0]&&v[1]&&v[2]); };
+ $('#mFoot').innerHTML=`<button type="button" class="btn" id="ctAuto" ${catSelOf(ch)?'':'disabled'} style="margin-right:auto">자동 매핑으로 되돌리기</button><button type="button" class="btn dark-out" id="mc">취소</button><button type="button" class="btn primary" id="mo" disabled>적용</button>`;
+ $('#mc').addEventListener('click',closeModal);
+ $('#ctAuto').addEventListener('click',()=>{ const m={...(E.catSel||{})}; delete m[ch]; E.catSel=m; closeModal(); rChInfo(); refresh(); toast(`${CH_LB[ch]||ch} 노출 카테고리를 자동 매핑 값으로 되돌렸어요`); });
+ $('#mo').addEventListener('click',()=>{ if(!(v[0]&&v[1]&&v[2])) return; E.catSel={...(E.catSel||{}),[ch]:v.slice()}; closeModal(); rChInfo(); refresh(); toast(`${CH_LB[ch]||ch} 노출 카테고리를 '${v.join(' › ')}'(으)로 정했어요`); });
+ draw();
+}
 const CAT_LB='<span>노출 카테고리<span class="tbd">(TBD)</span></span>';
 // 12-07 v0.4.1 : 전시 채널의 노출 여부 3가지(가입 리스트 · 전체 리스트 · 검색). 통합 App · 통합 Web을 골랐을 때만 보인다
 // 12-08 v0.4.1 (ref/product-admin-prototype-v41.html) : 가입 / 전체 리스트 · 검색 노출 여부 · 노출 카테고리를 '전시 채널 전체 적용' 바로 아래로 옮겨 채널 공통으로 둔다
@@ -1289,17 +1332,23 @@ function rChInfo(){
  if(E.nameEn==null) E.nameEn=''; if(E.briefEn==null) E.briefEn=''; delete E.epcShow;
  // 이전 시안(디바이스별 따로 설정 · 통합 App/Web 두 칸 문구)의 저장값은 쓰지 않는다
  delete E.devMob; delete E.devMode; delete E.chSplit; E.chText={};
- const all=CHS.every(c=>E.channels.includes(c)), same=E.chSame!==false, L=chList(E), aw=L.some(c=>APP_CH.includes(c));
+ // 12-09 전시 채널 체크 박스 행을 뺐다(채널 탭과 겹침). 전시 채널은 항상 모든 채널이고, 채널마다 노출할지는 탭의 전시 여부로 정한다
+ //  · 기본은 채널 탭(통합 App · 통합 Web · T-Gate …)이 모두 보이는 상태(chSame false). [모든 채널 동일 적용]을 체크하면 '전체 적용' 탭 하나로 합친다
+ //  · '채널별 전시 설정' 소제목은 뺐다
+ //  [전제] 예전에 일부 채널만 골라 저장한 전시도 모든 채널로 연다. 고르지 않았던 채널의 전시 여부는 그 채널 탭에서 정한다
+ E.channels=CHS.slice(); if(E.chSame==null) E.chSame=false;
+ const same=E.chSame!==false, L=chList(E), aw=L.some(c=>APP_CH.includes(c));
  if(!same){ L.forEach(c=>chvOf(E,c)); chvSync(E); if(!L.includes(chvTab)) chvTab=L[0]||''; }
  // 12-07 v0.4.1 : 전시 채널 전체 적용 Y 안내 문구는 뺐다. N일 때 안내만 남긴다
  // 12-07 v0.4.1 : 전시 채널 전체 적용 N 안내 문구도 뺐다
  // 12-08 v0.4.1 : 통합 App · 통합 Web 안내 문구는 뺐다
- const cats=L.length?`<div class="catl">${L.map(c=>`<div><b>${esc(CH_LB[c]||c)}</b>${catHtml(c)}</div>`).join('')}</div>`:'<span class="cat-none">전시 채널을 선택하면 채널별 노출 카테고리가 표시돼요</span>';
- let h=`<div class="ftbl binfo">
- ${seoRow('전시 채널',null,`<div class="chg"><label class="chc all"><input type="checkbox" id="chAll" ${all?'checked':''}>전체</label>${CHS.map(c=>`<label class="chc"><input type="checkbox" data-ch="${c}" ${E.channels.includes(c)?'checked':''}>${CH_LB[c]||c}</label>`).join('')}</div>`)}
- </div>`;
+ // 12-09 노출 카테고리는 채널마다 따로 정한다 : 전체 적용 탭 = 선택한 채널 모두, 채널 탭 = 그 채널만
+ const catChs=same?L:(chvTab?[chvTab]:[]);
+ const cats=catChs.length?`<div class="catl">${catChs.map(c=>`<div><b>${esc(CH_LB[c]||c)}</b>${catHtml(c)}</div>`).join('')}</div>`:'<span class="cat-none">전시 채널을 선택하면 채널별 노출 카테고리가 표시돼요</span>';
+ let h='';
  // 12-09 가입 / 전체 리스트 · 검색 노출 여부 · 노출 카테고리는 전시 채널 행 아래에서 채널별 전시 설정 표의 전시 기간 아래로 옮겼다
- //  [전제] 값은 그대로 채널 공통(E.joinList · E.allList · E.search.expose). 모든 채널 동일 적용 N(채널 탭)에서도 같은 자리에 같은 값을 보여 준다
+ //  [전제] 가입 / 전체 리스트 · 검색 노출 여부는 채널 공통(E.joinList · E.allList · E.search.expose). 모든 채널 동일 적용 N(채널 탭)에서도 같은 자리에 같은 값을 보여 준다
+ //  12-09 노출 카테고리만 채널별 값(E.catSel)이다
  const common=`${lstRows({jl:E.joinList===true,al:E.allList===true,seo:!!E.search&&E.search.expose===true},'d','')}${seoRow(CAT_LB,null,cats)}`;
  // 12-08 v0.4.1 : '전시 채널 전체 적용' Y/N 행을 없애고 채널별 전시 설정 탭 줄 오른쪽 끝 체크 박스([채널별 설정])로 바꿨다
  //  · 체크 해제(기본) = 전체 적용 : 탭은 '전체 적용' 하나, 값은 모든 채널 공통(E.name 등)
@@ -1307,10 +1356,9 @@ function rChInfo(){
  //  · 채널별 전시 설정 옆 '총 N개 채널', 탭 안의 미전시 · 입력 필요 점 표시는 뺐다(탭 이름만)
  //  · 체크 박스는 전시 채널이 2개 이상일 때 쓸 수 있다
  // 12-08 체크 박스 이름 '모든 채널 동일 적용' : 체크(기본) = 전체 적용 탭 하나, 해제 = 채널별 탭(단말기 설정의 같은 체크 박스와 같은 방식)
- const eachBox=`<label class="chkl ch-each"><input type="checkbox" id="chvEach" ${same?'checked':''} ${same&&L.length<2?'disabled':''}>모든 채널 동일 적용</label>`;
+ const eachBox=`<label class="chkl ch-each"><input type="checkbox" id="chvEach" ${same?'checked':''}>모든 채널 동일 적용</label>`;
  if(same){
-  h+=`<div class="bh chv-h">채널별 전시 설정</div>
-  <div class="ch-top"><div class="ch-pills" role="tablist" aria-label="채널별 전시 설정"><button type="button" role="tab" class="on" aria-selected="true">전체 적용</button></div>${eachBox}</div>
+  h+=`<div class="ch-top"><div class="ch-pills" role="tablist" aria-label="채널별 전시 설정"><button type="button" role="tab" class="on" aria-selected="true">전체 적용</button></div>${eachBox}</div>
   <div class="ftbl binfo">
   ${seoRow('전시 여부',null,yn('dShow','전시 여부',E.show))}
   ${CTX.map(([k,l])=>txRow(k,l)).join('')}
@@ -1319,12 +1367,10 @@ function rChInfo(){
   ${aw?badgeRowCh():''}
   </div>`;
  } else {
-  if(!L.length) h+=`<div class="bh chv-h">채널별 전시 설정</div><div class="ch-top"><div class="ch-pills"></div>${eachBox}</div><div class="chv-empty">전시 채널을 선택하세요</div>`;
-  else { const c=chvTab, v=chvOf(E,c), off=!v.show;
+  { const c=chvTab, v=chvOf(E,c), off=!v.show;
    const tabs=L.map(x=>`<button type="button" role="tab" data-cvtab="${esc(x)}" class="${x===c?'on':''}" aria-selected="${x===c}">${esc(CH_LB[x]||x)}</button>`).join('');
    const tx=CTX.map(([k,l,mx])=>seoRow(l,null,`<input type="text" data-cv="${k}" value="${esc(v[k])}" maxlength="${mx()}" placeholder="${TX_PH[k]}" aria-label="${esc(CH_LB[c]||c)} ${l}" style="width:100%">`)).join('');
-   h+=`<div class="bh chv-h">채널별 전시 설정</div>
-   <div class="ch-top"><div class="ch-pills" role="tablist" aria-label="채널별 전시 설정">${tabs}</div>${eachBox}</div>
+   h+=`<div class="ch-top"><div class="ch-pills" role="tablist" aria-label="채널별 전시 설정">${tabs}</div>${eachBox}</div>
    <div class="ftbl binfo">
    ${seoRow('전시 여부',null,`${yn('cvShow',`${CH_LB[c]||c} 전시 여부`,v.show)}`)}
    ${tx}
@@ -1340,11 +1386,6 @@ function rChInfo(){
  rChset();
  // 12-06 EPC 상품 정보 가져오기 : 전시 채널 항목(상품명 · 영문명 · 마케팅 문구 · 마케팅 문구 영문명 · 기간 · 배지)을 항목별로 골라 불러온다(openChEpcLoad). 동일 적용 N이면 지금 탭 채널에 넣는다
  $('#epcLoadCh').addEventListener('click',openChEpcLoad);
- // 전시 채널: 바뀌면 채널에 기대는 영역(노출 설정 등)도 다시 그린다
- { const ca=$('#chAll'); ca.indeterminate=!all&&E.channels.length>0;
-  const set=v=>{ E.channels=v; onOrderChange(); };
-  ca.addEventListener('change',e=>set(e.target.checked?CHS.slice():[]));
-  $$('#sb-ch [data-ch]').forEach(c=>c.addEventListener('change',()=>{ const v=c.dataset.ch; set(CHS.filter(x=>x===v?c.checked:E.channels.includes(x))); })); }
  // 12-08 [채널별 설정] 체크 박스 : 체크하면 채널 탭으로 나누고, 해제하면 전체 적용으로 합친다(채널마다 값이 다르면 확인 후 첫 번째 채널 값으로)
  { const ce=$('#chvEach'); if(ce) ce.addEventListener('change',()=>{
   if(!ce.checked){ E.chSame=false; E.chv={}; chList(E).forEach(c=>chvOf(E,c)); chvTab=chList(E)[0]||''; rChInfo(); refresh(); return; }
@@ -1356,7 +1397,7 @@ function rChInfo(){
  $$('#sb-ch input[name=dLs_seo]').forEach(r=>r.addEventListener('change',()=>{ E.search=E.search||{}; E.search.expose=r.value==='Y'; refresh(); }));
  $$('#sb-ch input[name=dLs_jl]').forEach(r=>r.addEventListener('change',()=>{ E.joinList=r.value==='Y'; refresh(); }));
  $$('#sb-ch input[name=dLs_al]').forEach(r=>r.addEventListener('change',()=>{ E.allList=r.value==='Y'; refresh(); }));
- $$('#sb-ch [data-catgo]').forEach(b=>b.addEventListener('click',()=>toast(`${CH_LB[b.dataset.catgo]||b.dataset.catgo} 카테고리 관리 화면이 새 창으로 열려요. 매핑 후 이 화면을 새로고침하면 반영돼요 (TBD)`)));
+ $$('#sb-ch [data-catpick]').forEach(b=>b.addEventListener('click',()=>openCatPick(b.dataset.catpick)));   // 12-09 채널별 노출 카테고리 선택(예전 [카테고리 매핑하기] 안내 대체)
  if(same){
   Object.entries(TX_ID).forEach(([k,id])=>{ const el=$('#'+id); if(el) el.addEventListener('input',e=>{ E[k]=e.target.value; refresh(); }); });
   // 전시 기간: 일시 한 칸(YYYY.MM.DD HH:MM). 저장값은 날짜(from · to)와 시간(fromTime · toTime)으로 나눠 둔다
@@ -1631,8 +1672,11 @@ const relIds=()=>{ if(E.kind==='ps') return []; const r=E.rel, g=r.mode==='grp'?
 //  처음으로 그룹이 걸릴 때 CVM 연동이었으면 상품 그룹 설정으로 둔다(ref). 그룹이 없어지면 CVM 연동으로 돌린다
 // 12-09 설정 방식에서 CVM 연동(auto) 라디오를 뺐다 : 상품 그룹 설정 / 운영자 설정 두 가지. 예전 값 auto는 그룹이 있으면 상품 그룹 설정, 없으면 운영자 설정으로 읽는다
 //  운영자 설정으로 바뀔 때 고른 상품이 없으면 CVM 추천 상품(relCvm)을 시작값으로 넣는다(예전 CVM 연동 목록과 같은 상품)
-function relModeSync(){ const r=E.rel, g=grpOf('rel'); if(g&&!r.gInit){ r.gInit=1; if(r.mode==='auto') r.mode='grp'; }
- if(r.mode==='auto'||(r.mode==='grp'&&!g)){ r.mode=g?'grp':'manual'; if(r.mode==='manual'&&!r.items.length) r.items=relCvm(); }
+//  12-09 기본값 규칙은 티다팩(srcOf)과 같다 : 운영자가 직접 운영자 설정을 고르지 않았으면(r.modeU) 그룹이 있을 때 상품 그룹 설정, 없을 때 운영자 설정
+//  (예전에는 연결 상품이 없을 때 운영자 설정으로 바뀐 뒤 단말기를 연결해도 상품 그룹 설정으로 돌아오지 않았다)
+function relModeSync(){ const r=E.rel, g=grpOf('rel');
+ r.mode=r.modeU&&r.mode==='manual'?'manual':g?'grp':'manual';
+ if(r.mode==='manual'&&!r.items.length) r.items=relCvm();
  E.sim.mode=r.mode==='manual'?'custom':'def'; return g; }
 const relRow=(p,i,manual)=>`<tr class="rl-r" data-rk="${p.id}">${manual?`<td class="c">${gripBtn(i,esc(p.name))}</td>`:`<td class="c"><span class="rl-no">${i+1}</span></td>`}<td><span class="rimg">${relImg(p)}</span></td><td><b>${esc(p.name)}</b></td><td class="rl-pr">${priceTxt(p)}</td><td class="rl-op" title="${esc(relOpt(p))}">${esc(relOpt(p))}</td>${manual?`<td class="c"><button type="button" class="lnk" data-rx="${p.id}">연결 해제</button></td>`:''}</tr>`;
 // v0.3: CVM 데이터 연동 결과(예시). [CVM 불러오기]를 누를 때 받아 온다. 연결 상품이 있어야 하고, 같은 상품군을 먼저, 모자라면 다른 상품으로 채운다
@@ -1665,7 +1709,9 @@ function rRel(){
  const table=!ids.length?'':`<div class="cl gtbl bf-tbl bf-fix rl-tbl2"><table>${BF_COLS(true)}<thead><tr><th class="c">순서</th><th class="c">이미지</th><th class="l" colspan="2">상품명</th><th>가격</th></tr></thead><tbody>${ids.map((id,i)=>relTr(poBy(id),i)).join('')}</tbody></table></div>`;
  const head=ids.length?`<div class="bf-h"><b>노출 결과</b><span><em>${ids.length}</em>건</span></div>`:'';
  // 12-08 상품 그룹 설정 : 그룹명 · 노출 상품(읽기 전용)만 보여 주고 버튼은 없다
- if(grp&&g){ box.innerHTML=`${grpLine(g)}${head}${ids.length?table:empty('상품 그룹에 등록된 상품이 없어요')}`; return; }
+ // 12-09 목록 아래 오른쪽 [상품 그룹 설정] : 그룹 선택 팝업(openGrpPick('rel'))에서 고른 그룹의 상품을 가져와 노출한다(요금제 · 티다팩과 같은 버튼)
+ if(grp&&g){ box.innerHTML=`${grpLine(g)}${head}${ids.length?table:empty('상품 그룹에 등록된 상품이 없어요')}<div class="cn-foot">${GRP_BTN('rel')}</div>`;
+  box.querySelector('[data-gchg]').addEventListener('click',()=>openGrpPick('rel')); return; }
  box.innerHTML=`${head}${!on?empty('연관 및 유사 상품을 선택하세요'):!hasConn?empty('연결 상품을 선택하세요'):ids.length?table:empty('연관 및 유사 상품을 선택하세요')}
  <div class="cn-foot">${on&&manual?'':`<button type="button" class="btn" id="rlCvm" ${dis?'disabled':''}>CVM 상품 설정</button>`}${on&&!manual?'':`<button type="button" class="btn" id="rlSet" ${dis?'disabled':''}>상품 설정</button>`}</div>`;
  // 12-04: 사용 Y일 때 수급이 CVM 연동이면 [상품 설정]을, 운영자 설정이면 [CVM 상품 설정]를 뺀다(N이면 둘 다 비활성으로 둔다)
@@ -1690,7 +1736,7 @@ function rSim(){
  $$('#sb-sim input[name=rlUse]').forEach(x=>x.addEventListener('change',()=>{ E.related=E.sim.on=x.value==='Y'; if(E.related&&E.rel.mode==='manual'&&!E.rel.items.length) E.rel.items=relCvm(); rSim(); rRel(); refresh(); toast(E.related?'연관 및 유사상품을 노출해요':'연관 및 유사상품을 숨겼어요'); }));
  if(!on) return;
  $$('#sb-sim input[name=rlSrc]').forEach(x=>x.addEventListener('change',()=>{
-  const prev=E.rel.mode; E.rel.mode=x.value; m.mode=x.value==='manual'?'custom':'def';
+  const prev=E.rel.mode; E.rel.mode=x.value; E.rel.modeU=1; m.mode=x.value==='manual'?'custom':'def';
   // 상품 그룹 설정 → 운영자 설정 : 그룹의 노출 상품을 시작값으로 복사한다
   if(x.value==='manual'&&prev==='grp'&&g) E.rel.items=g.v.items.filter(id=>poBy(id)&&!E.conn.includes(id)).slice(0,REL_MAX);
   else if(x.value==='manual'&&!E.rel.items.length) E.rel.items=relCvm();
@@ -1786,21 +1832,23 @@ function rPlan(){
 //  지금 적용 중인 그룹이 선택된 채로 열린다. [적용]하면 이 전시에만 그 그룹을 걸고(E.grpSel) 노출 결과를 그룹 목록으로 바꾼다
 //  [전제] 상품 그룹 관리의 적용 전시(적용 범위 · 제외)에는 반영하지 않는다. 확정 필요
 function openGrpPick(k){
- const nm={plan:'요금제',gift:'T기프트 · 사은품',td:'티다팩'}[k], cur=grpOf(k), L=GRPS.filter(g=>g.item===GRP_ITEM[k]).slice().sort((a,b)=>a.id<b.id?1:-1);
+ // 12-09 tds(가입·할부 · 배송 설정)도 같은 팝업으로 고른다. 등록 상품 열 대신 그룹 값 요약(가입 유형 · 배송방식)을 보여 준다
+ const T=k==='tds', nm={plan:'요금제',gift:'T기프트 · 사은품',td:'티다팩',tds:'가입·할부 · 배송',rel:'연관 및 유사상품'}[k], cur=grpOf(k), L=GRPS.filter(g=>g.item===GRP_ITEM[k]).slice().sort((a,b)=>a.id<b.id?1:-1);
  let sel=cur?cur.id:null;
- modal('상품 그룹 설정',nm,960,'epc');
+ modal('상품 그룹 설정',nm,T?1100:960,'epc');
+ const tdsTx=g=>{ const v=g.v||{}, a=v.split?(v.v||{}).app:(v.v||{}).aw; return a?`${(a.join||[]).join(' · ')||'-'} / ${(a.ship||[]).join(' · ')||'-'}${v.split?' (채널별)':''}`:'-'; };
  const itemsN=g=>(g.v&&g.v.items||[]).length;
  $('#mBody').innerHTML=`<div class="epc-head"><b>상품 그룹 목록</b><span>${L.length}건</span></div>
- <div class="epc-tbl"><table><thead><tr><th class="c">선택</th><th>그룹 ID</th><th>그룹명</th><th>등록 상품</th><th>사용 여부</th><th>최종 등록(수정) 일시</th></tr></thead><tbody id="gpRows">${L.map(g=>{ const ok=g.use==='Y';
-  return `<tr class="${g.id===sel?'on':''} ${ok?'':'dis'}" data-row="${g.id}" ${ok?'':'title="사용 중인 그룹만 고를 수 있어요"'}><td class="c"><input type="radio" name="gpSel" value="${g.id}" ${g.id===sel?'checked':''} ${ok?'':'disabled'} aria-label="${esc(g.nm)} 선택"></td><td>${esc(g.id)}</td><td class="nm">${esc(g.nm)}${cur&&g.id===cur.id?' <span class="chip">적용 중</span>':''}</td><td>${itemsN(g)}건</td><td>${ok?'사용':'미사용'}</td><td>${esc(String(g.upd||'-').replace(/-/g,'.'))}</td></tr>`; }).join('')||'<tr class="empty-row"><td colspan="6">상품 그룹이 없습니다</td></tr>'}</tbody></table></div>`;
+ <div class="epc-tbl"><table><thead><tr><th class="c">선택</th><th>그룹 ID</th><th>그룹명</th><th>${T?'가입 유형 / 배송방식':'등록 상품'}</th><th>사용 여부</th><th>최종 등록(수정) 일시</th></tr></thead><tbody id="gpRows">${L.map(g=>{ const ok=g.use==='Y';
+  return `<tr class="${g.id===sel?'on':''} ${ok?'':'dis'}" data-row="${g.id}" ${ok?'':'title="사용 중인 그룹만 고를 수 있어요"'}><td class="c"><input type="radio" name="gpSel" value="${g.id}" ${g.id===sel?'checked':''} ${ok?'':'disabled'} aria-label="${esc(g.nm)} 선택"></td><td>${esc(g.id)}</td><td class="nm">${esc(g.nm)}${cur&&g.id===cur.id?' <span class="chip">적용 중</span>':''}</td><td>${T?esc(tdsTx(g)):`${itemsN(g)}건`}</td><td>${ok?'사용':'미사용'}</td><td>${esc(String(g.upd||'-').replace(/-/g,'.'))}</td></tr>`; }).join('')||'<tr class="empty-row"><td colspan="6">상품 그룹이 없습니다</td></tr>'}</tbody></table></div>`;
  $('#mFoot').innerHTML=`<button type="button" class="btn dark-out" id="mc">취소</button><button type="button" class="btn primary" id="mo" ${sel?'':'disabled'}>적용</button>`;
  const pick=id=>{ sel=id; $$('#gpRows tr[data-row]').forEach(tr=>{ const on=tr.dataset.row===id; tr.classList.toggle('on',on); tr.querySelector('input').checked=on; }); $('#mo').disabled=!sel; };
  $$('#gpRows tr[data-row]:not(.dis)').forEach(tr=>tr.addEventListener('click',()=>pick(tr.dataset.row)));
  $('#mc').addEventListener('click',closeModal);
  $('#mo').addEventListener('click',()=>{ const g=grpById(sel); if(!g||g.use!=='Y') return; closeModal();
   if(cur&&cur.id===g.id){ toast('지금 적용 중인 그룹이에요'); return; }
-  E.grpSel={...(E.grpSel||{}),[k]:g.id}; E[SRC_K[k]]='grp'; grpSync();
-  if(k==='plan') planChanged(); else { benefitBox(k); rBasic(); refresh(); }
+  E.grpSel={...(E.grpSel||{}),[k]:g.id}; if(SRC_K[k]) E[SRC_K[k]]='grp'; grpSync();
+  if(T){ rChset(); refresh(); } else if(k==='rel'){ E.rel.mode='grp'; rSim(); rRel(); refresh(); } else if(k==='plan') planChanged(); else { benefitBox(k); rBasic(); refresh(); }
   toast(`${nm} 상품 그룹을 '${g.nm}'(으)로 바꿨어요`); });
 }
 // 12-07 v0.4.1 : 요금제 · T기프트 · 티다팩 · 연관 및 유사상품의 [EPC 상품 설정] · [상품 설정] 팝업을 하나로 합쳤다(openBfPick)

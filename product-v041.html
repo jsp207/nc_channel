@@ -1158,6 +1158,14 @@
       /* 12-06 전시 채널 섹션 아래쪽 통합 App · Web 설정 블록 */
       /* 12-09 단말기 설정은 카드(#sec-tds)로 감쌌다 : 위 코너 카드 목록이 보이면 카드 간격(12px), 없으면 섹션 표와 간격(28px) */
       #sec-tds{margin-top:28px}
+      /* 12-09 가입·할부 · 배송 설정 : 상품 그룹 값 읽기 전용 표시 (할부개월수는 한 칸 안에 가입 유형별 한 줄) */
+      .ro-tbl .ft-v{color:#1A1A1A;font-size:13px}
+      .ro-v+.ro-v{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+      .ro-ch{display:inline-block;margin-bottom:4px;font-size:11px;font-weight:600;color:#454F59}
+      .ro-l{display:flex;gap:16px;line-height:1.9}
+      .ro-l b{min-width:56px;font-weight:600;color:#454F59}
+      .ro-none{color:var(--muted)}
+      .ro-hint{margin:10px 0 0}
       #oeWrap:not([hidden])+#sec-tds{margin-top:12px}
       /* 12-06 문구 행 두 칸 : 왼쪽 통합 App(기준) · 오른쪽 통합 Web. 위에 열 제목 행 */
       #sb-ch .tx-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
