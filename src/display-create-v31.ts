@@ -288,7 +288,7 @@ function rCh(){
  // v0.3.1: 채널마다 적용 범위를 붙인다. 통합 APP · WEB = 공통 + 통합 앱 전용, T-gate · 스마트플래너 = 공통(전시 정보 · 콘텐츠 정보)만
  // 전시 정보와 같은 표(왼쪽 항목명 · 오른쪽 입력). 공제항목 반영은 연결 상품 섹션 아래로 옮겼다
  $('#sb-ch').innerHTML=`<div class="ftbl">
- ${seoRow('전시 채널',null,`<div class="chg"><label class="chc all"><input type="checkbox" id="chAll" ${all?'checked':''}>전체</label>${CHS.map(c=>`<label class="chc"><input type="checkbox" data-ch="${c}" ${E.channels.includes(c)?'checked':''}>${CH_LB[c]||c}</label>`).join('')}</div>`)}
+ ${seoRow(E.kind==='mp'?'노출 채널':'전시 채널',null,`<div class="chg"><label class="chc all"><input type="checkbox" id="chAll" ${all?'checked':''}>전체</label>${CHS.map(c=>`<label class="chc"><input type="checkbox" data-ch="${c}" ${E.channels.includes(c)?'checked':''}>${CH_LB[c]||c}</label>`).join('')}</div>`)}
  <div id="attrBox" style="display:contents"></div>
  </div>`;
  // v0.3.2: 노출 채널 표 = 노출 채널 + 공통 속성(모든 채널 · 보기만, 제목 없이 같은 표). 채널별 노출 제어는 바로 아래 별도 섹션으로 분리
@@ -517,14 +517,11 @@ const MP_XDEF=[
  ['target','가입 대상','<p>이동전화 요금제를 이용 중인 고객이 가입할 수 있어요.</p>'],
  ['caution','유의 사항','<p>결합 회선을 해지하면 할인이 중단될 수 있어요.</p>'],
  ['docs','필요 서류 안내','<p>가족 관계를 확인할 수 있는 서류가 필요해요.</p>']];
-// MP 상품 전시 안내 섹션: 섹션마다 노출 ON/OFF만 정한다. 문구 · 버튼은 시연값(관리 위치 미정). 값: E.mpGuide = {gcs, gshop, ggov}
-const MP_GUIDE=[
- ['gcs','상담 안내','상담으로 빠르게 도와드려요',['고객센터 114 (SKT 휴대폰에서 무료)','평일 09:00 ~ 18:00 (토요일 · 공휴일 휴무)'],null,['전화 가입상담 신청','1:1 채팅 상담']],
- ['gshop','지점 · 대리점 방문 안내','지점 · 대리점 방문 가입',null,['필요 서류 확인','가까운 지점 · 대리점 방문','지점 · 대리점에서 접수'],['매장 찾기']],
- ['ggov','정부24 · 복지로 홈페이지 신청','정부24, 복지로 홈페이지 신청',['정부24 또는 복지로 홈페이지에서 신청할 수 있어요.'],null,['정부24 바로가기','복지로 바로가기']]];
+// v0.3.1(11-29 SB): 상담 안내 · 지점 · 대리점 방문 안내 · 정부24 · 복지로 신청 섹션은 SB에 없어 뺐다. E.mpGuide는 더 쓰지 않는다
+//  섹션 · 미리보기 · 검사 코드가 MP_GUIDE를 참조하므로 빈 목록으로 둔다
+const MP_GUIDE=[];
 const GUIDE_KEYS=MP_GUIDE.map(g=>g[0]);
 function rGuide(){
- if(!E.mpGuide) E.mpGuide={gcs:true,gshop:true,ggov:true};
  MP_GUIDE.forEach(([k,,title,lines,steps,btns])=>{
   const on=!!E.mpGuide[k], sw=$(`[data-gd="${k}"]`); if(!sw) return;
   sw.checked=on; sw.disabled=VIEW==='view';
@@ -552,7 +549,8 @@ function mpNorm(d,fresh){
  d.method='fixed'; d.orderOn=true; if(d.orderPlan&&!isMpPlan(d.orderPlan)) d.orderPlan=null;
  // 구매 후기 · 전문가 리뷰는 MP 상품 전시에서 쓰지 않는다
  d.review=false; d.expert=false;
- if(fresh){ d.related=false; if(d.sim) d.sim.on=false; d.mpGuide={gcs:true,gshop:true,ggov:true}; }
+ // v0.3.1(11-29 SB): 노출 채널 전체 체크 · 연관 및 유사 상품 사용 여부 Y · 수급 CVM 연동 · 타이틀 기본 문구
+ if(fresh){ d.channels=CHS.slice(); d.related=true; if(d.sim) Object.assign(d.sim,{on:true,mode:'def'}); if(d.rel) d.rel.mode='auto'; }
 }
 function rKind(){
  // v0.3.1: 'PO/MP 상품 전시' → 'PO 상품 전시'
@@ -590,8 +588,8 @@ function rConnMp(){
  const m=mpDemo(E.mp);
  // v0.3.1(11-25 시안): PO와 같은 배치(소제목 → 표 → 오른쪽 아래 버튼)
  $('#sb-conn').innerHTML=`<div class="bh">연결한 상품<span>총 <b>${m?1:0}</b>건</span></div>
- <div class="cn-tbl"><table><thead><tr><th>EPC 상품 ID</th><th>버전</th><th class="l">EPC 상품명</th><th>MP Spec</th><th>유효기간</th><th>판매 상태</th><th>상세</th></tr></thead><tbody>${m?`<tr><td>${m.id}</td><td>${m.ver}</td><td class="l"><b>${esc(m.name)}</b></td><td>${esc(m.target)}</td><td>${mpPeriod(m)}</td><td><span class="chip ${m.sale==='판매중'?'ok':''}">${m.sale}</span></td><td><span class="cn-acts"><button type="button" class="btn sm" id="mpView">보기</button><button type="button" class="btn sm" id="mpUn">연결 해제</button></span></td></tr>`
- :'<tr class="none"><td colspan="7">상품 추가로 전시할 MP 상품 1개를 연결하세요</td></tr>'}</tbody></table></div>
+ <div class="cn-tbl"><table><thead><tr><th>EPC ID</th><th>버전</th><th class="l">EPC 상품명</th><th>Product Spec</th><th>유효기간</th><th>판매 상태</th><th>상세</th><th>삭제</th></tr></thead><tbody>${m?`<tr><td>${m.id}</td><td>${m.ver}</td><td class="l"><b>${esc(m.name)}</b></td><td>${esc(m.target)}</td><td>${mpPeriod(m)}</td><td><span class="chip ${m.sale==='판매중'?'ok':''}">${m.sale}</span></td><td><button type="button" class="btn sm" id="mpView">상세 내용</button></td><td><button type="button" class="btn sm" id="mpUn">연결 해제</button></td></tr>`
+ :'<tr class="none"><td colspan="8">상품 추가로 전시할 MP 상품 1개를 연결하세요</td></tr>'}</tbody></table></div>
  <div class="cn-foot"><button type="button" class="btn" id="connReset" ${m?'':'disabled'}>초기화</button><span title="${m?MP_ONE:''}"><button type="button" class="btn primary" id="connAdd" ${m?'disabled':''}>상품 추가</button></span></div>${bnfHtml()}`;
  bindBnf();
  const clear=msg=>{ E.mp=''; onConnChange(); toast(msg); };
@@ -1044,7 +1042,7 @@ function rBasic(){
  ${seoRow('전시명',{id:'nameCnt',v:`${E.name.length}/${NAME_MAX}`},`<input type="text" id="fName" value="${esc(E.name)}" maxlength="${NAME_MAX}" placeholder="고객에게 보이는 이름" aria-label="전시명" style="width:100%">`)}
  ${seoRow('설명',{id:'briefCnt',v:`${E.brief.length}/${BRIEF_MAX}`},`<input type="text" id="fBrief" value="${esc(E.brief)}" maxlength="${BRIEF_MAX}" placeholder="고객에게 보이는 추가설명 작성" aria-label="설명" style="width:100%">`)}
  ${seoRow('전시 상품 배지',{id:'bCnt',v:`${E.badges.length}/${BADGE_MAX}`},`<div class="row" style="gap:8px;margin:0"><button type="button" class="bd-add" id="bAdd" aria-label="전시 상품 배지 추가" ${E.badges.length<BADGE_MAX?'':'disabled'}>+</button>${autoBadges(E).map(b=>`<span class="bd auto" style="${bstyle(b)}" title="${b.from} 섹션 설정으로 자동 표시">${esc(b.t)}<small>자동</small></span>`).join('')}${E.badges.map((b,i)=>`<span class="bd" style="${bstyle(b)};cursor:default">${esc(b.t)}<button type="button" class="x" data-bx="${i}" aria-label="${esc(b.t)} 삭제">×</button></span>`).join('')}${E.badges.length<BADGE_MAX?'<span class="bin-w"><input type="text" id="bIn" maxlength="10" placeholder="입력" aria-label="전시 상품 배지 추가 (최대 10자, Enter로 추가)" size="4"><button type="button" class="x" id="bInClr" aria-label="입력 지우기">×</button></span>':''}</div><div class="er" id="berr"></div>`)}
- ${E.kind==='mp'?seoRow('대표 이미지',null,ntc('info',MP_NOIMG))+seoRow('추가 이미지',null,ntc('info',MP_NOIMG)):noImg(E)?seoRow('이미지',null,ntc('info',NOIMG_MSG)):seoRow('대표 이미지',{id:'mainCnt',v:`${E.main?1:0}/1`},mainImgHtml())+seoRow('추가 이미지',{id:'subCnt',v:`${E.subs.length}/${SUB_MAX}`},subImgHtml())}
+ ${E.kind==='mp'?seoRow('대표 이미지',null,`<div class="mp-noimg">${MP_NOIMG}</div>`)+seoRow('추가 이미지',null,`<div class="mp-noimg">${MP_NOIMG_SUB}</div>`):noImg(E)?seoRow('이미지',null,ntc('info',NOIMG_MSG)):seoRow('대표 이미지',{id:'mainCnt',v:`${E.main?1:0}/1`},mainImgHtml())+seoRow('추가 이미지',{id:'subCnt',v:`${E.subs.length}/${SUB_MAX}`},subImgHtml())}
  ${seoRow('전시 기간',null,`<div class="row dtr" style="margin:0"><input type="datetime-local" id="fFrom" value="${E.from?`${E.from}T${E.fromTime||'00:00'}`:''}" aria-label="전시 시작 일시"><span class="dt-sep">-</span><input type="datetime-local" id="fTo" value="${!E.noEnd&&E.to?`${E.to}T${E.toTime||'23:59'}`:''}" aria-label="전시 종료 일시" ${E.noEnd?'disabled':''}><label class="chkl"><input type="checkbox" id="noEnd" ${E.noEnd?'checked':''}>종료일 없음</label></div>`)}
  ${seoRow('전시 여부',null,yn('dShow','전시 여부',E.show))}
  ${E.kind==='po'?seoRow('구매 후기',null,yn('rvUse','구매 후기 사용 여부',E.review))+seoRow('전문가 리뷰',null,yn('exUse','전문가 리뷰 사용 여부',E.expert)):''}
@@ -1075,7 +1073,7 @@ const readImgs=files=>Promise.all(files.map(f=>new Promise(r=>{ const rd=new Fil
 const BADGE_MAX=5, NAME_MAX=20, BRIEF_MAX=20;
 const NOIMG_MSG='이동전화 요금제형은 대표 이미지를 쓰지 않아요';
 // MP 상품 전시는 대표 · 추가 이미지를 쓰지 않는다(입력 칸 대신 안내만 보여 준다)
-const MP_NOIMG='대표 이미지를 사용하지 않습니다.';
+const MP_NOIMG='대표 이미지를 사용하지 않습니다.', MP_NOIMG_SUB='추가 이미지를 사용하지 않습니다.';
 // ---------- 4-1. 이미지 (v0.3.2: v0.2.0처럼 대표이미지 1장 · 추가이미지 최대 4장. 기기 구분 없음) ----------
 // 공용 검사 규칙(display-rules)은 E.imgs.mobile이 비었는지로 필수를 보므로, 대표이미지가 있을 때만 대표 + 추가를 넣는다(추가이미지만 있으면 미등록)
 const syncImgs=()=>{ E.imgs={mobile:E.main?[E.main,...E.subs]:[],desktop:[]}; };
