@@ -98,7 +98,8 @@ function vList() {
 // 요금제 · T기프트 · 사은품 · 티다팩 · 연관 및 유사상품 : 노출 결과 표. 등록 · 수정에서는 순서 변경(▲▼) · 연결 해제 · [EPC 상품 불러오기]
 function itemsHtml(g, ed) {
   const k = g.item, C = ITEM_COLS[k], L = g.v.items.map(id => itemBy(k, id)).filter(Boolean), n = C.head.length + 3 + (ed ? 1 : 0);
-  const title = k === 'rel' ? `노출 상품 <span class="p6-cnt">${L.length}건 · 최대 ${REL_MAX}개</span>` : `노출 결과 <span class="p6-cnt">${L.length}건</span>`;
+  // 12-09 제목 옆 건수 · 최대 개수 표시(N건 · 최대 10개)는 뺐다. 최대 개수 제한은 그대로 둔다
+  const title = k === 'rel' ? '노출 상품' : '노출 결과';
   // 12-08 순서 변경 : ▲▼ 버튼 → 손잡이를 끌어서 바꾼다(상품 전시 등록 노출 결과 표와 같은 방식). 손잡이에 포커스를 두고 위 · 아래 화살표 키로도 옮긴다
   const rows = L.map((x, i) => `<tr${ed ? ` class="pg-dr" data-i="${i}"` : ''}><td>${ed ? `<button type="button" class="pg-grip" draggable="true" data-gi="${i}" aria-label="${esc(itemName(k, x))} 순서 이동 (위·아래 화살표 키)" title="끌어서 순서 변경">${GRIP}</button>` : i + 1}</td>
     <td class="num">${esc(itemCode(k, x))}</td><td class="l"><b>${esc(itemName(k, x))}</b></td>${C.cells(x).map(v => `<td class="l">${esc(v)}</td>`).join('')}
@@ -114,7 +115,8 @@ function tdsHtml(g, ed) {
   const o = v.v[v.tab], cbs = (f, all, on) => ed ? `<div class="ck-g">${all.map(x => `<label><input type="checkbox" data-c="tds" data-k="${f}" value="${esc(x)}" ${on.includes(x) ? 'checked' : ''}>${esc(x)}</label>`).join('')}</div>` : esc(on.join(', ') || '-');
   const inst = o.join.length ? o.join.map((j, i) => `<tr>${i === 0 ? `<th rowspan="${o.join.length}">할부개월수</th>` : ''}<th class="pg-s">${esc(j)}</th><td>${ed ? `<div class="ck-g">${TDS_INST.map(m => `<label><input type="checkbox" data-c="inst" data-j="${esc(j)}" value="${esc(m)}" ${(o.inst[j] || []).includes(m) ? 'checked' : ''}>${esc(m)}</label>`).join('')}</div>` : esc((o.inst[j] || []).join(', ') || '-')}</td></tr>`).join('')
     : '<tr><th colspan="2">할부개월수</th><td><span class="dim-t">가입 유형을 선택하면 유형별로 할부 개월 수를 정할 수 있습니다</span></td></tr>';
-  return `<div class="pg-tdsh"><div class="tabs" role="tablist">${ks.map(k => `<button type="button" role="tab" class="${k === v.tab ? 'on' : ''}" aria-selected="${k === v.tab}" data-a="tdsTab" data-v="${k}">${TDS_TAB[k]}</button>`).join('')}</div>
+  // 12-09 탭(전체 적용 · 통합 App · 통합 Web)은 상품 전시 등록 전시 채널 탭(.ch-pills)과 같은 칩 모양
+  return `<div class="pg-tdsh"><div class="ch-pills" role="tablist" aria-label="채널별 단말기 설정">${ks.map(k => `<button type="button" role="tab" class="${k === v.tab ? 'on' : ''}" aria-selected="${k === v.tab}" data-a="tdsTab" data-v="${k}">${TDS_TAB[k]}</button>`).join('')}</div>
    ${ed ? `<label class="pg-same"><input type="checkbox" data-c="tdsSame" ${v.split ? '' : 'checked'}>모든 채널 동일 적용</label>` : `<span class="dim-t">모든 채널 동일 적용 · ${v.split ? 'N' : 'Y'}</span>`}</div>
   <table class="ft pg-tds"><colgroup><col class="k"><col class="k2"><col></colgroup><tbody>
    <tr><th colspan="2">모상품 그룹명</th><td><span class="dim-t">적용 전시별 EPC 모상품 그룹명이 적용됩니다</span></td></tr>
@@ -145,6 +147,8 @@ function vDet() {
   ${HIDE_SCOPE ? '' : sec('적용 대상', ft(`<tr><th>적용 범위</th><td colspan="3">${modeTx(g)}</td></tr>${g.mode === 'com' ? '' : `<tr><th>상품 유형</th><td colspan="3">${esc(tyTx(g.tys) || '-')}</td></tr>`}`))}
   ${sec(setTitle(g.item), setHtml(g, false))}
   <p class="p5-note">적용 전시에서 이 항목을 "상품 그룹 설정"으로 둔 전시에 반영됩니다. "운영자 설정"인 전시는 그대로 유지됩니다.</p>
+  ${sec('관리 정보', ft(`<tr><th>등록 일시</th><td>${esc(dotAt(g.reg) || '-')}</td><th>등록자</th><td>${esc(g.regBy || '-')}</td></tr>
+   <tr><th>최종 수정 일시</th><td>${esc(dotAt(g.upd) || '-')}</td><th>최종 수정자</th><td>${esc(g.by || '-')}</td></tr>`))}
   <div class="foot p6-foot"><span class="p6-l"><a class="btn lg" href="${URLS.list}">목록</a><button type="button" class="btn lg dng" data-a="del">삭제</button></span><a class="btn lg pri" href="${URLS.form}?id=${g.id}">수정</a></div>`;
 }
 
@@ -175,26 +179,19 @@ function formErr(g) {
 
 /* ================= 팝업 ================= */
 // 적용 전시 상품 : 상세(보기) · 수정(제외 / 지정 해제 / 제외 취소)
-const MF0 = () => ({ st: '', ch: '', how: '', ck: 'n', q: '' });
+// 12-09 조회 조건(운영 상태 · 전시 채널 · 포함 방식 · 검색어)과 [초기화] [조회]를 뺐다. 적용 전시 목록 표만 보여 준다
+//  상세 = 적용 전시만, 수정 = 적용 전시 뒤에 제외한 전시를 함께 보여 줘 [제외 취소]할 수 있게 한다
+const MF0 = () => ({});
 const HOWN = { ty: '상품 유형', dir: '직접 지정', exc: '제외' };
-const ST_OPTS = ['예정', '전시중', '미전시', '종료', '작성중'];
-function mapList(g, f) {
-  const q = f.q.trim().toLowerCase(), all = [...applied(g), ...excluded(g)];
-  return all.filter(x => (f.how ? x.how === f.how : x.how !== 'exc') && (!q || String(f.ck === 'id' ? x.r.code : x.r.n).toLowerCase().includes(q)) && (!f.st || x.r.st === f.st) && (!f.ch || x.r.ch.includes(f.ch)));
-}
+const mapList = (g, ed) => [...applied(g), ...(ed ? excluded(g) : [])];
 function mMap(m) {
-  const g = m.ed ? UI.fm : cur(), L = mapList(g, m.fA), P = sliceP(L, m.page), f = m.f;
+  const g = m.ed ? UI.fm : cur(), L = mapList(g, m.ed), P = sliceP(L, m.page), nExc = L.filter(x => x.how === 'exc').length;
   const howTx = x => x.how === 'ty' && g.mode === 'com' ? '공통' : HOWN[x.how];
   const act = x => x.how === 'ty' ? `<button type="button" class="btn sm" data-a="exc" data-id="${x.r.id}">제외</button>` : x.how === 'dir' ? `<button type="button" class="btn sm" data-a="exc" data-id="${x.r.id}">지정 해제</button>` : `<button type="button" class="btn sm" data-a="inc" data-id="${x.r.id}">제외 취소</button>`;
-  return { t: '적용 전시 상품', w: 'w9', b: `<form class="lst-filter pg-mf" autocomplete="off" onsubmit="return false"><div class="lf-row">
-    ${lf('운영 상태', `<select data-m="st">${opts(ST_OPTS, f.st, '전체')}</select>`)}${lf('전시 채널', `<select data-m="ch">${opts([['통합 APP', '통합 App'], ['통합 WEB', '통합 Web']], f.ch, '전체')}</select>`)}
-    ${lf('포함 방식', `<select data-m="how">${opts([['', '적용 전체'], ['ty', '상품 유형'], ['dir', '직접 지정'], ['exc', '제외']], f.how)}</select>`)}</div>
-    <div class="lf-row">${lf('검색', `<select data-m="ck" aria-label="검색 구분">${opts([['n', '전시명'], ['id', '전시 ID']], f.ck)}</select><input type="text" data-m="q" data-enter="mFind" value="${esc(f.q)}" placeholder="검색어를 입력하세요" aria-label="검색어">`)}
-    <span class="lf-acts"><button type="button" class="btn dark" data-a="mReset">초기화</button><button type="button" class="btn pri" data-a="mFind">조회</button></span></div></form>
-   <h2 class="lst-count pg-mc">조회 결과 <span>총 <b>${L.length}</b>건</span></h2>
+  return { t: '적용 전시 상품', w: 'w9', b: `<h2 class="lst-count pg-mc">적용 전시 <span>총 <b>${L.length - nExc}</b>건${nExc ? ` · 제외 ${nExc}건` : ''}</span></h2>
    ${tbl(`<th>전시 ID</th><th>버전</th><th class="l">전시명</th><th class="l">전시 채널</th><th>운영 상태</th><th>포함 방식</th>${m.ed ? '<th>관리</th>' : ''}`,
     P.map(x => `<tr class="${x.how === 'exc' ? 'pg-off' : ''}"><td>${x.r.code}</td><td>V${x.r.v}</td><td class="l">${esc(x.r.n)}</td><td class="l">${esc(x.r.ch.map(chName).join(', ') || '-')}</td><td>${stLb(x.r.st, x.r.stc)}</td><td>${howTx(x)}</td>${m.ed ? `<td>${act(x)}</td>` : ''}</tr>`).join('')
-    || empty(m.ed ? 7 : 6, m.fA.how === 'exc' ? '제외한 전시가 없습니다.' : '조회 결과가 없습니다.'))}
+    || empty(m.ed ? 7 : 6, '적용 전시가 없습니다.'))}
    ${L.length > SIZE ? pager(L.length, m.page, 'mPg') : ''}`, f: `<button type="button" class="btn pri" data-a="close">확인</button>` };
 }
 // EPC 상품 불러오기 (12-09) : 상품 전시 등록 v0.4.1 연결 상품 'EPC 상품 조회' 팝업(display-create-v041.ts drawConn)과 같은 구성
