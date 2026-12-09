@@ -1152,7 +1152,9 @@
       .ch-cbs input,.ch-top .ch-each input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
       /* 할부개월수: 항목명 | 가입 유형 칸 | 개월 버튼 */
       /* 12-06 전시 채널 섹션 아래쪽 통합 App · Web 설정 블록 */
-      #chsetBox:not(:empty){margin-top:28px}  /* 12-08 위쪽 점선 구분선 삭제 */
+      /* 12-09 단말기 설정은 카드(#sec-tds)로 감쌌다 : 위 코너 카드 목록이 보이면 카드 간격(12px), 없으면 섹션 표와 간격(28px) */
+      #sec-tds{margin-top:28px}
+      #oeWrap:not([hidden])+#sec-tds{margin-top:12px}
       /* 12-06 문구 행 두 칸 : 왼쪽 통합 App(기준) · 오른쪽 통합 Web. 위에 열 제목 행 */
       #sb-ch .tx-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
       #sb-ch .tx-2>input{width:100%;min-width:0}
@@ -1425,8 +1427,9 @@
             <div class="oec" id="sec-gift" data-oe="gift"><header role="button" tabindex="0" aria-expanded="true"><b>T기프트 · 사은품</b><svg class="oe-car" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></header><div class="oeb" id="sb-gift"></div></div>
             <div class="oec" id="sec-td" data-oe="td"><header role="button" tabindex="0" aria-expanded="true"><b>티다팩</b><svg class="oe-car" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></header><div class="oeb" id="sb-td"></div></div>
           </div>
-          <!-- 12-09 통합 App · Web 단말기 설정 : 전시 채널 섹션 아래쪽에서 '이 전시에서 수정할 수 있는 항목' 아래로 옮겼다(src/display-create-v041.ts rChset) -->
-          <div id="chsetBox"></div>
+          <!-- 12-09 통합 App · Web 단말기 설정 : 전시 채널 섹션 아래쪽에서 '이 전시에서 수정할 수 있는 항목' 아래로 옮겼다(src/display-create-v041.ts rChset)
+               12-09 요금제 · 티다팩처럼 접고 펼치는 카드(.oec)로 감쌌다. 단말기를 연결하지 않으면 카드째 숨긴다 -->
+          <div class="oec" id="sec-tds" data-oe="tds" hidden><header role="button" tabindex="0" aria-expanded="true"><b>통합 App · Web 단말기 설정</b><svg class="oe-car" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></header><div class="oeb" id="chsetBox"></div></div>
         </div>
       </div>
       <div class="step" id="sec-method">

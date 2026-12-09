@@ -51,7 +51,7 @@ export const SCREENS: Screen[] = [
   { menu: 'EPC 상품 관리', ver: '0.2', screen: '목록·상세', file: 'epc-v02.html', date: '2026-12-02', note: '목록 · 상세를 한 파일로 통합(상세는 ?epc=EPC 상품ID), 공제항목 반영 ON/OFF · 변경이력조회 탭' },
   { menu: 'EPC 상품 관리', ver: '0.1', screen: '목록·상세', file: 'epc-list.html', date: '2026-10-31', note: '상세(epc-detail.html, 2026-11-23)를 목록 파일로 통합(상세는 ?epc=EPC 상품ID)' },
 
-  { menu: '상품 전시 관리', ver: '0.4.1', screen: '목록·등록', file: 'product-v041.html', date: '2026-12-07', note: 'v0.4-B(product-v040b.html) 복사본. 시연용으로 목록 화면 없이 등록 화면으로 바로 진입. 12-08 ref v41 반영: 전시 채널 레이아웃(리스트 · 검색 노출 여부 · 노출 카테고리를 채널 공통으로 이동), 상품 그룹 관리 연동(설정 방식 · 상품 그룹 기본값으로 복원)' },
+  { menu: '상품 전시 관리', ver: '0.4.1', screen: '목록·등록', file: 'product-v041.html', date: '2026-12-07', note: 'v0.4-B(product-v040b.html) 복사본. 시연용으로 목록 화면 없이 등록 화면으로 바로 진입. 12-08 ref v41 반영: 전시 채널 레이아웃(리스트 · 검색 노출 여부 · 노출 카테고리를 채널 공통으로 이동), 상품 그룹 관리 연동(설정 방식 · 상품 그룹 기본값으로 복원). 12-09: 연결 상품 유형에 따라 주문 프로세스 자동 설정(이동전화형 TP-ORD-012, 이동전화 요금제형 TP-ORD-001), 통합 App · Web 단말기 설정을 연결 주문 프로세스 안 카드로 이동(단말기 연결 시 항상 노출), 요금제 · T기프트 · 티다팩 그룹 띠 제거 및 [상품 그룹 변경] 팝업 추가, 상품 그룹 관리 목록 상품 유형 검색 제거' },
   { menu: '상품 전시 관리', ver: '0.4-B', screen: '목록·등록', file: 'product-v040b.html', date: '2026-12-07', note: 'v0.4(product-v040.html) 복사본, 별도 검토안 B. 시연용으로 목록 화면 없이 등록 화면으로 바로 진입' },
   { menu: '상품 전시 관리', ver: '0.4-A', screen: '목록·등록', file: 'product-v040a.html', date: '2026-12-07', note: 'v0.4(product-v040.html) 복사본, 별도 검토안 A. 시연용으로 목록 화면 없이 등록 화면으로 바로 진입' },
   { menu: '상품 전시 관리', ver: '0.4', screen: '목록·등록', file: 'product-v040.html', date: '2026-12-02', note: 'v0.3.1 최종(product-v031.html, 2026-11-25)을 v0.4로 변경' },
@@ -169,6 +169,8 @@ export const SCREENS: Screen[] = [
 
 export const POLICIES: Record<Tab, Policy[]> = {
   prod: [
+    { name: 'EPC 상품분류체계 정책', ver: '0.1', file: 'epc-category-policy.html', date: '2026-12-09', note: 'LV1 · LV2 · LV3 분류 기준(Confluence NOVA_통합기획 > (1) 상품분류체계, 2026-12-08 조회), 마케팅 프로그램 · Product Spec 유형 · 종속 셀렉트 박스 규칙 · 이전 분류 대응',
+      for: [{ menu: 'EPC 상품 관리', ver: '0.4' }, ...['0.4.1', '0.4-B', '0.4-A', '0.4'].map(ver => ({ menu: '상품 전시 관리', ver }))] },
     { name: 'EPC 버전 정책', ver: '0.1', file: 'epc-version-policy.html', date: '2026-12-05', note: 'BO 설정(노출 ON/OFF · BO 수정값)의 항목 분류 · 버전 단위 저장 · 새 버전 승계 · EPC 변경 확인 필요 · 이전 버전 조회 규칙',
       for: [{ menu: 'EPC 상품 관리', ver: '0.4' }] },
     { name: '상품 기준·정책', ver: '0.1', file: 'policy.html', date: '2026-09-23',

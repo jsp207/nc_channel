@@ -75,7 +75,7 @@ import { CORNERS } from "./order-corner-v22-data";
 import { CH_GROUPS, chItemsOf, lv2sOf, lv3sOf, lv3Tbd, isTbd } from "./data/epc";
 import { planCorners, meta as dispMeta } from "./display-rules";
 // 12-08 상품 그룹 관리 v0.1(product-group.html) 연동 : 이 전시에 적용되는 상품 그룹 판정 · 그룹 저장소
-import { pick as grpPick, typeOf as grpTypeOf, reloadGroups } from "./product-group-store";
+import { pick as grpPick, typeOf as grpTypeOf, reloadGroups, GRS as GRPS, byId as grpById } from "./product-group-store";
 
 requireAuthentication();
 
@@ -313,7 +313,7 @@ document.addEventListener('keydown',e=>{
  tabIdx=0; window.scrollTo({top:0,behavior:reduceMotion()?'auto':'smooth'});
  toast('모든 영역을 접었어요');
 });
-function goSec(k){ if(k==='chset') k='order';   // 12-09 단말기 설정은 연결 주문 프로세스 섹션에 있다
+function goSec(k){ if(k==='chset'){ OECL.tds=false; rChset(); k='order'; }   // 12-09 단말기 설정은 연결 주문 프로세스 섹션에 있다
  if(k==='plan'||k==='gift'||k==='td'){ const c=$('#sec-'+k); OECL[k]=false; setDock(false); rOrder(); openSec($('#sec-order')); setTimeout(()=>c.scrollIntoView({behavior:reduceMotion()?'auto':'smooth',block:'center'}),FOLD_MS+20); return; } if(k==='info'){ curI=secState(E).basic.st==='done'?'desc':'basic'; rInfo(); } const s=$('#sec-'+k); setDock(false); openSec(s); }
 
 function renderAll(){ rKind(); rConn(); rMethod(); rAttr(); rCh(); rChset(); rInfo(); rBasic(); rDesc(); rExtra(); rGuide(); rReview(); rExpert(); rRel(); rSim(); rGift(); rTd(); rSearch(); rCvm(); rOrder(); refresh(); }
@@ -460,14 +460,19 @@ const CH_DEV={'통합 APP':'모바일','통합 WEB':'데스크톱'};
 //  · 채널별 문구는 12-06 위쪽 공통 표의 각 행 안으로 옮겼다(txRow). 이 블록은 단말기 속성만 다룬다
 //  · 단말기 속성(모상품 그룹명 · 가입 유형 · 할부개월수 · 배송방식 · 노출 서비스) : 단말기(이동전화형)를 연결했을 때만. 요금제만 연결하면 나오지 않는다
 //  · 채널별 재고 : 12-06 뺐다
+// 이 전시에서 수정할 수 있는 항목 · 단말기 설정 카드의 접힘 상태(카드 키 → true면 접힘)
+const OECL={};
 function rChset(){
  const box=$('#chsetBox'); if(!box) return;
+ // 12-09 요금제 · 티다팩 카드처럼 접고 펼치는 카드(#sec-tds)로 감쌌다. 그릴 내용이 없으면 카드째 숨긴다
+ const card=$('#sec-tds'), hide=v=>{ if(card){ card.hidden=v; if(!v){ const cl=!!OECL.tds; card.classList.toggle('cl',cl); card.querySelector(':scope>header').setAttribute('aria-expanded',String(!cl)); } } };
  const C=ctlChs(E);
  // 12-08 노출 서비스(바로주문 · T기프트 · 티다팩) 행은 뺐다(ref 상품 그룹 관리 이력). 예전에 바꾼 값도 지운다
  C.forEach(x=>{ delete chOv(E,x).stock; delete chOv(E,x).svc; });
  const dev=needPP(E);
  // 12-09 연결 주문 프로세스 섹션 안으로 옮겼다 : 전시형(orderOn false)이라 섹션이 숨으면 그리지 않는다
- if(E.kind==='ps'||E.kind==='mp'||!E.orderOn||!C.length||!dev){ box.innerHTML=''; return; }
+ if(E.kind==='ps'||E.kind==='mp'||!E.orderOn||!C.length||!dev){ box.innerHTML=''; hide(true); return; }
+ hide(false);
  // 적용 방식: same = 모든 채널에 같은 값(탭 하나), each = 채널(탭)마다 따로. 채널이 1개면 고를 필요 없이 same
  const same=C.length<2||E.chMode!=='each';
  if(same){ curCh=C[0]; C.slice(1).forEach(x=>{ E.chset[x]={ov:clone(chOv(E,C[0]))}; }); }
@@ -489,9 +494,8 @@ function rChset(){
  ${seoRow('가입 유형',null,`<div class="ch-cbs" role="group" aria-label="가입 유형">${JOINS.map(j=>cbx('cj',j,c.join.includes(j))).join('')}</div>${rv('join')}`)}
  <div class="ft-row ch-mset"><div class="ft-l">할부개월수</div><div class="ch-msub">${c.join.map(j=>`<div class="ch-mr"><div class="ch-ml">${j}</div><div class="ch-mv"><div class="ch-cbs" role="group" aria-label="${j} 할부개월수">${INST.map(m=>cbx('cm',m,c.months[j].includes(m),m,`data-cmj="${j}"`)).join('')}</div>${c.months[j].length?'<div class="er" hidden></div>':'<div class="er">1개 이상 고르세요</div>'}</div></div>`).join('')}${rv('months')?`<div class="ch-mr"><div class="ch-ml"></div><div class="ch-mv">${rv('months')}</div></div>`:''}</div></div>
  ${shipOpts().length?seoRow('배송방식',null,`<div class="ch-cbs" role="group" aria-label="배송방식">${shipOpts().map(v=>cbx('csh',v,c.ship.includes(v))).join('')}</div>${c.ship.length?'':'<div class="er">1개 이상 고르세요</div>'}${rv('ship')}`):''}`;
- box.innerHTML=`<div class="bh">통합 App · Web 단말기 설정</div>
+ box.innerHTML=`
  <div class="ch-top"><div class="ch-pills" role="tablist" aria-label="통합 App · Web">${tabs}</div>${C.length>1?`<label class="chkl ch-each"><input type="checkbox" id="cEach" ${same?'checked':''}>모든 채널 동일 적용</label>`:''}</div>
- ${tg?grpLine(tg):''}
  <div class="ftbl">${devRows}</div>
  <div class="cn-foot"><button type="button" class="btn sm" id="cReset" ${nMod?'':'disabled'}>상품 그룹 기본값으로 복원</button></div>`;
  const re=()=>{ rChset(); refresh(); };
@@ -704,7 +708,9 @@ const autoBadges=d=>{ const a=[]; if(d.giftBadge&&d.giftOn!==false&&visibleGifts
 //    grp → own으로 바꾸면 그룹 목록을 시작값으로 쓴다(목록을 그대로 둔다)
 //  · 그룹이 없으면 '상품 그룹 설정'은 고를 수 없고 '이 상품 유형에 적용되는 상품 그룹이 없습니다'를 보여 준다
 const GRP_ITEM={plan:'plan',gift:'gift',td:'tdp',rel:'rel',tds:'tds'};
-const grpOf=(k,d=E)=>d&&d.kind==='po'?grpPick(GRP_ITEM[k],d.id??null,grpTypeOf(d.conn)):null;
+// 12-09 요금제 · T기프트 · 사은품 · 티다팩은 [상품 그룹 변경]으로 고른 그룹(d.grpSel[k])을 먼저 쓴다. 고른 그룹이 지워졌거나 사용 N이면 자동 판정(pick)으로 돌아간다
+const grpUsable=k=>GRPS.filter(g=>g.item===GRP_ITEM[k]&&g.use==='Y');
+const grpOf=(k,d=E)=>{ if(!d||d.kind!=='po') return null; const id=(d.grpSel||{})[k], x=id&&grpById(id); if(x&&x.item===GRP_ITEM[k]&&x.use==='Y') return x; return grpPick(GRP_ITEM[k],d.id??null,grpTypeOf(d.conn)); };
 // 12-08 그룹명 · ID · [상품 그룹 보기]만 둔다(안내 문구 삭제). 그룹명은 상품 그룹 저장소에서 읽으므로 상품 그룹 관리에서 바꾸면 여기에도 바뀐 이름이 나온다
 const grpLine=g=>`<div class="grp-info"><b>${esc(g.nm)}</b><span class="id">(${esc(g.id)})</span><a href="product-group-detail.html?id=${encodeURIComponent(g.id)}" target="_blank" rel="noopener" title="상품 그룹 관리에서 열기 (새 탭)">상품 그룹 보기${svg(EXT)}</a></div>`;
 const GRP_NONE='<span class="grp-none">이 상품 유형에 적용되는 상품 그룹이 없습니다</span>';
@@ -713,7 +719,11 @@ const SRC_K={plan:'planSrc',gift:'giftSrc',td:'tdSrc'}, LIST_K={plan:'plans',gif
 //  (예전에는 연결 상품이 없을 때 정한 운영자 설정이 남아 단말기를 연결해도 그룹이 기본으로 잡히지 않았다)
 function srcOf(k,d=E){ const g=grpOf(k,d), K=SRC_K[k]; d[K]=d[K+'U']&&d[K]==='own'?'own':g?'grp':'own'; return d[K]; }
 function grpSync(d=E){ if(!d||d.kind!=='po') return; ['plan','gift','td'].forEach(k=>{ if(srcOf(k,d)!=='grp') return; d[LIST_K[k]]=grpOf(k,d).v.items.map(id=>({id,src:'grp',show:true})); }); }
-const srcRow=(k,src,g)=>seoRow('설정 방식',null,`<span class="srch-radio" role="radiogroup" aria-label="설정 방식"><label class="${g?'':'dis'}"><input type="radio" name="${k}Src" value="grp" ${src==='grp'?'checked':''} ${g?'':'disabled'}>상품 그룹 설정</label><label><input type="radio" name="${k}Src" value="own" ${src==='own'?'checked':''}>운영자 설정</label></span>${g||k==='gift'||k==='td'?'':GRP_NONE}`);
+// 12-09 이 전시에 자동으로 걸리는 그룹이 없어도 사용 중인 그룹이 있으면 상품 그룹 설정을 고를 수 있다(고르면 첫 번째 그룹을 걸고 [상품 그룹 변경]으로 바꾼다)
+const srcRow=(k,src,g0)=>{ const g=g0||grpUsable(k)[0]; return seoRow('설정 방식',null,`<span class="srch-radio" role="radiogroup" aria-label="설정 방식"><label class="${g?'':'dis'}"><input type="radio" name="${k}Src" value="grp" ${src==='grp'?'checked':''} ${g?'':'disabled'}>상품 그룹 설정</label><label><input type="radio" name="${k}Src" value="own" ${src==='own'?'checked':''}>운영자 설정</label></span>${g||k==='gift'||k==='td'?'':GRP_NONE}`); };
+// 12-09 상품 그룹 설정으로 바꿨는데 걸리는 그룹이 없으면 사용 중인 첫 번째 그룹을 건다
+function grpEnsure(k){ if(grpOf(k)) return; const x=grpUsable(k)[0]; if(x){ E.grpSel={...(E.grpSel||{}),[k]:x.id}; } }
+const GRP_BTN=k=>`<button type="button" class="btn" data-gchg="${k}">상품 그룹 변경</button>`;
 // v0.3.2: T기프트는 연결한 단말기(기기서비스), 티다팩은 연결한 요금제의 EPC 값으로만 자동 매칭한다(공용 syncBenefits는 연결 상품 전체로 매칭)
 const connOfType=(d,type)=>Object.assign({},d,{conn:d.conn.filter(id=>(poBy(id)||{}).type===type)});
 function syncBenefitsV(d){
@@ -1715,16 +1725,15 @@ function benefitBox(k){
   return `<tr class="td-r ${st.auto?'dim':''}" ${own?`data-tk="${x.id}"`:''}><td class="c">${no}</td><td class="c">${BF_IMG}</td><td class="l"><b>${esc(name)}</b></td><td>${esc(gm.benefit)}</td><td>${bfPeriod(gm)}</td></tr>`; }).join('');
  const none=own?`연결한 ${G?'단말기':'요금제'}에 해당하는 ${nm}가 없어요. 상품 설정으로 붙일 수 있어요`:`상품 그룹에 등록된 ${nm}가 없어요`;
  box.innerHTML=`<div class="ftbl">${seoRow('사용 여부',null,yn(G?'gUse':'tUse',`${nm} 사용 여부`,on))}${on?srcRow(k,src,g):''}</div>
- ${on&&!own?grpLine(g):''}
  ${on?`<div class="bf-h"><b>노출 결과</b></div>
  <div class="cl gtbl bf-tbl bf-fix"><table>${BF_COLS(true)}<thead><tr><th class="c">순서</th><th class="c">이미지</th><th class="l">${G?'사은품명':'상품명'}</th><th>${G?'조건':'혜택'}</th><th>기간</th></tr></thead>
  <tbody>${rows||`<tr class="none"><td colspan="5">${none}</td></tr>`}</tbody></table></div>
- ${own?'<div class="cn-foot"><button type="button" class="btn" data-bf="set">상품 설정</button></div>':''}`:''}`;
+ <div class="cn-foot">${own?'<button type="button" class="btn" data-bf="set">상품 설정</button>':GRP_BTN(k)}</div>`:''}`;
  $$(`${sel} input[name=${G?'gUse':'tUse'}]`).forEach(x=>x.addEventListener('change',()=>{ E[onKey]=x.value==='Y'; benefitBox(k); rBasic(); refresh(); toast(E[onKey]?`${nm}를 노출해요`:`${nm}를 숨겼어요`); }));
  if(!on) return;
- $$(`${sel} input[name=${k}Src]`).forEach(x=>x.addEventListener('change',()=>{ E[SRC_K[k]]=x.value; E[SRC_K[k]+'U']=1; if(x.value==='grp') grpSync(); benefitBox(k); rBasic(); refresh();
+ $$(`${sel} input[name=${k}Src]`).forEach(x=>x.addEventListener('change',()=>{ E[SRC_K[k]]=x.value; E[SRC_K[k]+'U']=1; if(x.value==='grp'){ grpEnsure(k); grpSync(); } benefitBox(k); rBasic(); refresh();
   toast(x.value==='grp'?`상품 그룹의 ${nm} 목록을 노출해요`:`운영자 설정으로 바꿨어요. 지금 목록을 시작값으로 써요`); }));
- if(!own) return;
+ if(!own){ box.querySelector('[data-gchg]').addEventListener('click',()=>openGrpPick(k)); return; }
  const after=()=>{ benefitBox(k); rBasic(); refresh(); };
  dndList(sel,G?'gk':'tk',list,after,null,G?'tr.gf-r':'tr.td-r');
  box.querySelector('[data-bf=set]').addEventListener('click',()=>openBfPick(k));
@@ -1750,18 +1759,39 @@ function rPlan(){
  const on=E.planOn!==false, list=E.plans, own=src==='own';
  const rows=list.map((x,i)=>{ const p=poBy(x.id); if(!p) return ''; return `<tr class="pl-r" ${own?`data-pk="${x.id}"`:''}><td class="c">${own?gripBtn(i,esc(p.name)):`<span class="rl-no">${i+1}</span>`}</td><td class="l"><b>${esc(p.name)}</b></td><td>${esc(planBnf(p))}</td></tr>`; }).join('');
  box.innerHTML=`<div class="ftbl">${seoRow('사용 여부',null,yn('pUse','요금제 사용 여부',on))}${on?srcRow('plan',src,g):''}</div>
- ${on&&!own?grpLine(g):''}
  ${on?`<div class="bf-h"><b>노출 결과</b></div>
  <div class="cl gtbl bf-tbl bf-fix pl-tbl"><table>${BF_COLS(false)}<thead><tr><th class="c">순서</th><th class="l">요금제명</th><th>혜택</th></tr></thead>
  <tbody>${rows||`<tr class="none"><td colspan="3">${own?'노출할 요금제가 없어요. 상품 설정으로 추가하세요':'상품 그룹에 등록된 요금제가 없어요'}</td></tr>`}</tbody></table></div>
- ${own?'<div class="cn-foot"><button type="button" class="btn" data-pf="set">상품 설정</button></div>':''}`:''}`;
+ <div class="cn-foot">${own?'<button type="button" class="btn" data-pf="set">상품 설정</button>':GRP_BTN('plan')}</div>`:''}`;
  $$('#sb-plan input[name=pUse]').forEach(x=>x.addEventListener('change',()=>{ E.planOn=x.value==='Y'; planChanged(); toast(E.planOn?'요금제를 노출해요':'요금제를 숨겼어요'); }));
  if(!on) return;
- $$('#sb-plan input[name=planSrc]').forEach(x=>x.addEventListener('change',()=>{ E.planSrc=x.value; E.planSrcU=1; planChanged(); toast(x.value==='grp'?'상품 그룹의 요금제 목록을 노출해요':'운영자 설정으로 바꿨어요. 지금 목록을 시작값으로 써요'); }));
- if(!own) return;
+ $$('#sb-plan input[name=planSrc]').forEach(x=>x.addEventListener('change',()=>{ E.planSrc=x.value; E.planSrcU=1; if(x.value==='grp') grpEnsure('plan'); planChanged(); toast(x.value==='grp'?'상품 그룹의 요금제 목록을 노출해요':'운영자 설정으로 바꿨어요. 지금 목록을 시작값으로 써요'); }));
+ if(!own){ box.querySelector('[data-gchg]').addEventListener('click',()=>openGrpPick('plan')); return; }
  const after=()=>planChanged();
  dndList('#sb-plan','pk',list,after,null,'tr.pl-r');
  box.querySelector('[data-pf=set]').addEventListener('click',()=>openBfPick('plan'));
+}
+// 12-09 [상품 그룹 변경] 팝업 : 설정 방식이 상품 그룹 설정일 때 요금제 · T기프트 · 사은품 · 티다팩 카드 아래 오른쪽 버튼으로 연다
+//  목록 = 같은 설정 항목의 상품 그룹(사용 N 그룹은 고를 수 없음). 열 = 선택 · 그룹 ID · 그룹명 · 등록 상품 · 사용 여부 · 최종 등록(수정) 일시
+//  지금 적용 중인 그룹이 선택된 채로 열린다. [적용]하면 이 전시에만 그 그룹을 걸고(E.grpSel) 노출 결과를 그룹 목록으로 바꾼다
+//  [전제] 상품 그룹 관리의 적용 전시(적용 범위 · 제외)에는 반영하지 않는다. 확정 필요
+function openGrpPick(k){
+ const nm={plan:'요금제',gift:'T기프트 · 사은품',td:'티다팩'}[k], cur=grpOf(k), L=GRPS.filter(g=>g.item===GRP_ITEM[k]).slice().sort((a,b)=>a.id<b.id?1:-1);
+ let sel=cur?cur.id:null;
+ modal('상품 그룹 변경',nm,960,'epc');
+ const itemsN=g=>(g.v&&g.v.items||[]).length;
+ $('#mBody').innerHTML=`<div class="epc-head"><b>상품 그룹 목록</b><span>${L.length}건</span></div>
+ <div class="epc-tbl"><table><thead><tr><th class="c">선택</th><th>그룹 ID</th><th>그룹명</th><th>등록 상품</th><th>사용 여부</th><th>최종 등록(수정) 일시</th></tr></thead><tbody id="gpRows">${L.map(g=>{ const ok=g.use==='Y';
+  return `<tr class="${g.id===sel?'on':''} ${ok?'':'dis'}" data-row="${g.id}" ${ok?'':'title="사용 중인 그룹만 고를 수 있어요"'}><td class="c"><input type="radio" name="gpSel" value="${g.id}" ${g.id===sel?'checked':''} ${ok?'':'disabled'} aria-label="${esc(g.nm)} 선택"></td><td>${esc(g.id)}</td><td class="nm">${esc(g.nm)}${cur&&g.id===cur.id?' <span class="chip">적용 중</span>':''}</td><td>${itemsN(g)}건</td><td>${ok?'사용':'미사용'}</td><td>${esc(String(g.upd||'-').replace(/-/g,'.'))}</td></tr>`; }).join('')||'<tr class="empty-row"><td colspan="6">상품 그룹이 없습니다</td></tr>'}</tbody></table></div>`;
+ $('#mFoot').innerHTML=`<button type="button" class="btn dark-out" id="mc">취소</button><button type="button" class="btn primary" id="mo" ${sel?'':'disabled'}>적용</button>`;
+ const pick=id=>{ sel=id; $$('#gpRows tr[data-row]').forEach(tr=>{ const on=tr.dataset.row===id; tr.classList.toggle('on',on); tr.querySelector('input').checked=on; }); $('#mo').disabled=!sel; };
+ $$('#gpRows tr[data-row]:not(.dis)').forEach(tr=>tr.addEventListener('click',()=>pick(tr.dataset.row)));
+ $('#mc').addEventListener('click',closeModal);
+ $('#mo').addEventListener('click',()=>{ const g=grpById(sel); if(!g||g.use!=='Y') return; closeModal();
+  if(cur&&cur.id===g.id){ toast('지금 적용 중인 그룹이에요'); return; }
+  E.grpSel={...(E.grpSel||{}),[k]:g.id}; E[SRC_K[k]]='grp'; grpSync();
+  if(k==='plan') planChanged(); else { benefitBox(k); rBasic(); refresh(); }
+  toast(`${nm} 상품 그룹을 '${g.nm}'(으)로 바꿨어요`); });
 }
 // 12-07 v0.4.1 : 요금제 · T기프트 · 티다팩 · 연관 및 유사상품의 [EPC 상품 설정] · [상품 설정] 팝업을 하나로 합쳤다(openBfPick)
 //  레이아웃 · 스타일 = 기존 티다팩 [상품 설정] 팝업(EPC 상품 조회 팝업 구성) : 조회 조건 상자(검색어 · 초기화 · 조회) → 검색결과 N건 → 표 → 취소 · 적용
@@ -2077,7 +2107,7 @@ function openMpPlanModal(){
 //    요금제 = 요금제 코너(CN-ORD-0005) + 단말기만 연결, T기프트 · 사은품 = T 기프트 코너(CN-ORD-0007) + 단말기 연결, 티다팩 = 티다팩 코너(CN-ORD-0008) + 요금제 연결
 //    요금제 전시(요금제만 연결)는 레퍼런스처럼 티다팩 카드만 보여 준다(프로세스에 티다팩 코너가 없어도)
 const OE_CN={plan:'CN-ORD-0005',gift:'CN-ORD-0007',td:'CN-ORD-0008'};
-const OECL={};
+// 12-09 OECL 선언은 rChset(단말기 설정 카드)도 쓰므로 위쪽으로 옮겼다
 const planDisp=d=>hasPlan(d)&&!hasDev(d);
 // 12-07 2차 : 연결한 프로세스의 코너와 관계없이 연결 상품으로 정한다
 //  요금제 = 단말기만 연결, T기프트 · 사은품 = 단말기 연결(요금제 카드 아래), 티다팩 = 요금제를 연결했거나 요금제 카드에서 요금제를 골랐을 때(사용 여부 Y · 노출 요금제 1개 이상)
@@ -2125,8 +2155,9 @@ function rOrder(){
 }
 // 코너 카드 접기 · 펼치기 : 머리줄을 누르거나 Enter · Space
 { const tg=h=>{ const c=h.parentElement, k=c.dataset.oe; OECL[k]=!OECL[k]; c.classList.toggle('cl',OECL[k]); h.setAttribute('aria-expanded',String(!OECL[k])); };
- $('#oeWrap').addEventListener('click',e=>{ const h=e.target.closest('.oec>header'); if(h) tg(h); });
- $('#oeWrap').addEventListener('keydown',e=>{ const h=e.target.closest&&e.target.closest('.oec>header'); if(h&&e.target===h&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); tg(h); } }); }
+ // 12-09 단말기 설정 카드(#sec-tds)도 같은 방식으로 접고 펼친다(#oeWrap 밖이라 연결 주문 프로세스 섹션에 건다)
+ $('#sec-order').addEventListener('click',e=>{ const h=e.target.closest('.oec>header'); if(h) tg(h); });
+ $('#sec-order').addEventListener('keydown',e=>{ const h=e.target.closest&&e.target.closest('.oec>header'); if(h&&e.target===h&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); tg(h); } }); }
 // 12-07 v0.4.1 : 연결 주문 프로세스 목록의 버전 표기. 주문 프로세스 시연 데이터(order-process-data.ts)는 'V.1'이라 화면에서만 1.1로 보여 준다
 const procVer=v=>{ const t=String(v||'').trim().replace(/^v/i,''); return !t?'-':t.startsWith('.')?'1'+t:t; };
 // [주문 구성 보기] : 컨테이너를 하나씩 펼쳐 코너 목록 · 코너 상세를 본다(조회 전용). 처음에는 첫 번째 컨테이너를 펼친다
