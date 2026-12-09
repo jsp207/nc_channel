@@ -611,6 +611,7 @@
       /* EPC 상품 조회: LV1 · LV2 · LV3 한 줄, 검색어 한 줄 (12-08 상품분류체계 종속 셀렉트 박스) */
       #cmForm .fields{grid-template-columns:repeat(3,auto minmax(0,1fr))}
       #cmForm #cq{grid-column:2/-1}
+      #cmForm label[for=cq]{grid-column:1}   /* 12-09 LV1 칸을 뺀 뒤에도 검색어는 항상 새 줄 첫 칸에서 시작 */
       .epc-search .acts .btn{min-width:72px}
       .epc-head{display:flex;align-items:baseline;gap:10px;margin:0 0 16px}
       .epc-head b{font-size:18px;font-weight:700}
@@ -1076,6 +1077,9 @@
       #sb-conn .cn-tbl col.c-ver,#sb-order .cn-tbl col.c-ver{width:56px}
       #sb-conn .cn-tbl col.c-a,#sb-order .cn-tbl col.c-a{width:100px}  /* 12-08 70 → 100px : 연결 상품 LV2 · 연결한 주문 프로세스 컨테이너 열 줄바꿈 방지 */
       #sb-conn .cn-tbl col.c-b,#sb-order .cn-tbl col.c-b{width:130px}
+/* 12-09 상품 영문명 열(c-en) : 폭을 고정하지 않고 상품명 열과 남은 폭을 반씩 나눈다. 연결한 주문 프로세스 표는 프로세스명이 두 열(c-nm + c-en)을 쓴다.
+   두 표 모두 최소 폭을 같게 둬서 좁은 화면에서도 상품명이 사라지지 않고 열 위치가 위아래로 맞는다(넘치면 가로 스크롤) */
+#sb-conn .cn-tbl table,#sb-order .cn-tbl table{min-width:900px}
       #sb-conn .cn-tbl col.c-sp,#sb-order .cn-tbl col.c-sp{width:120px}
       #sb-conn .cn-tbl col.c-ded,#sb-order .cn-tbl col.c-ded{width:96px}
       #sb-conn .cn-tbl col.c-act,#sb-order .cn-tbl col.c-act{width:140px}
@@ -1429,7 +1433,9 @@
           </div>
           <!-- 12-09 통합 App · Web 단말기 설정 : 전시 채널 섹션 아래쪽에서 '이 전시에서 수정할 수 있는 항목' 아래로 옮겼다(src/display-create-v041.ts rChset)
                12-09 요금제 · 티다팩처럼 접고 펼치는 카드(.oec)로 감쌌다. 단말기를 연결하지 않으면 카드째 숨긴다 -->
-          <div class="oec" id="sec-tds" data-oe="tds" hidden><header role="button" tabindex="0" aria-expanded="true"><b>통합 App · Web 단말기 설정</b><svg class="oe-car" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></header><div class="oeb" id="chsetBox"></div></div>
+          <div class="oec" id="sec-tds" data-oe="tds" hidden><header role="button" tabindex="0" aria-expanded="true"><b>가입·할부 설정</b><svg class="oe-car" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></header><div class="oeb" id="chsetBox"></div></div>
+          <!-- 12-09 배송방식은 가입·할부 설정에서 분리해 별도 카드로 둔다 (src/display-create-v041.ts rChset이 #shipBox를 채운다) -->
+          <div class="oec" id="oec-ship" data-oe="ship" hidden><header role="button" tabindex="0" aria-expanded="true"><b>배송 설정</b><svg class="oe-car" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></header><div class="oeb" id="shipBox"></div></div>
         </div>
       </div>
       <div class="step" id="sec-method">

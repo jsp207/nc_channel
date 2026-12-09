@@ -1535,6 +1535,7 @@ body.ul #scrList .lf-i :is(.rad,.chk){gap:18px}
 body.ul #scrList .lf-i :is(.rad,.chk) label{gap:6px}
 body.ul #scrList .lf-act .btn{min-width:76px;border-radius:6px;font-weight:500}
 body.ul #scrList .ltbl td.nw{white-space:nowrap}   /* ID · 날짜 · 수정자는 한 줄 */
+body.ul #scrList .ltbl td.cat41{min-width:150px;max-width:200px;white-space:normal;word-break:keep-all}   /* 12-09 주문 유형명(정책 명칭)은 길어서 줄을 바꾼다 */
 /* 화면이 좁아지면 프로세스명만 0까지 줄던 문제 : 고정 레이아웃(고정 열 합계 1180px)을 코너 · 그룹 목록처럼 자동 레이아웃으로.
    고정 열 폭을 줄이고(합계 688px) 주문 유형은 비율(22%)로, 프로세스명은 최소 폭을 두고 글은 자르지 않고 줄을 바꾼다 */
 body.ul #scrList .ltbl table{table-layout:auto}
@@ -2065,7 +2066,7 @@ html body .st31{padding:3px 8px !important;font-size:12px !important;font-weight
           <div class="lf-i"><span class="lt">승인 상태</span><div class="chk"><label><input type="checkbox" id="lAp0" checked>전체</label><label><input type="checkbox" id="lAp1" checked>임시 저장</label><label><input type="checkbox" id="lAp2" checked>승인 대기</label><label><input type="checkbox" id="lAp3" checked>승인 완료</label><label><input type="checkbox" id="lAp4" checked>반려</label><label><input type="checkbox" id="lAp5" checked>요청 취소</label></div></div>
         </div>
         <div class="lf-row">
-          <div class="lf-i"><span class="lt">주문 유형</span><div class="sel" style="width:300px"><select id="lCat"><option value="">전체</option><option>이동전화 요금제형</option><option>이동전화형 + 이동전화 요금제형</option><option>이동전화 요금제형 + 이동전화 서비스 기반 옵션형</option><option>이동전화형 + 이동전화 요금제형 + 이동전화 서비스 기반 옵션형</option><option>이동전화형</option><option>태블릿형 + 이동전화 요금제형</option><option>Wearable형 + 이동전화 요금제형</option><option>이동전화 서비스 기반 옵션형</option><option>이동전화 기반 제휴서비스</option><option>플랫폼</option><option>로밍 요금제</option></select></div></div>
+          <div class="lf-i"><span class="lt">주문 유형</span><div class="sel" style="width:300px"><select id="lCat"><option value="">전체</option><option>이동전화 요금제형</option><option>이동전화형 + 이동전화 요금제형</option><option>이동전화 요금제형 + 이동전화 서비스 기반 옵션형</option><option>이동전화형 + 이동전화 요금제형 + 이동전화 서비스 기반 옵션형</option><option>이동전화형</option><option>태블릿형 + 이동전화 요금제형</option><option>Wearable형 + 이동전화 요금제형</option><option>이동전화 서비스 기반 옵션형</option><option>이동전화 기반 제휴서비스</option><option>플랫폼</option><option>로밍 요금제</option><option>태블릿형</option><option>Wearable형</option><option>IoT형</option><option>보험형</option><option>클럽형</option><option>앱 서비스</option><option>SKT기업솔루션</option></select></div></div>
           <div class="lf-i"><span class="lt">프로세스 ID</span><div class="tf"><input type="text" id="lId" placeholder="최대 30자까지 입력 가능" maxlength="30" autocomplete="off"><button class="clr" type="button" data-clr="lId" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
           <div class="lf-i"><span class="lt">프로세스명</span><div class="tf"><input type="text" id="lNm" placeholder="최대 30자까지 입력 가능" maxlength="30" autocomplete="off"><button class="clr" type="button" data-clr="lNm" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
           <div class="lf-i"><span class="lt">등록 기간</span><div class="dt"><input type="text" id="lFrom" placeholder="0000.00.00" maxlength="10" autocomplete="off"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#555" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></div><span>-</span><div class="dt"><input type="text" id="lTo" placeholder="0000.00.00" maxlength="10" autocomplete="off"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#555" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></div></div>
@@ -2116,7 +2117,7 @@ html body .st31{padding:3px 8px !important;font-size:12px !important;font-weight
                 <div class="bt">
                   <!-- 주문 유형: 주문 대상 상품 유형 하나뿐이라(상품 대상 주문 유형은 요구사항에서 빠져 삭제) 상품 유형 셀렉트만 둔다. 값은 숨긴 select#fCat에 두고 기존 로직이 그대로 읽는다 -->
                   <div class="th req"><span>주문 유형</span></div>
-                  <div class="td" id="catTd"><div class="sel cat-pt" id="fPtWrap"><select id="fPt" aria-label="주문 유형"><option value="">선택하세요</option><option>이동전화 요금제형</option><option>이동전화형 + 이동전화 요금제형</option><option>이동전화 요금제형 + 이동전화 서비스 기반 옵션형</option><option>이동전화형 + 이동전화 요금제형 + 이동전화 서비스 기반 옵션형</option><option>이동전화형</option><option>태블릿형 + 이동전화 요금제형</option><option>Wearable형 + 이동전화 요금제형</option><option>이동전화 서비스 기반 옵션형</option><option>이동전화 기반 제휴서비스</option><option>플랫폼</option><option>로밍 요금제</option></select></div><select id="fCat" hidden aria-hidden="true" tabindex="-1"><option selected>선택</option><option>주문 대상 상품 유형</option><option>이동전화 요금제형</option><option>이동전화형 + 이동전화 요금제형</option><option>이동전화 요금제형 + 이동전화 서비스 기반 옵션형</option><option>이동전화형 + 이동전화 요금제형 + 이동전화 서비스 기반 옵션형</option><option>이동전화형</option><option>태블릿형 + 이동전화 요금제형</option><option>Wearable형 + 이동전화 요금제형</option><option>이동전화 서비스 기반 옵션형</option><option>이동전화 기반 제휴서비스</option><option>플랫폼</option><option>로밍 요금제</option></select></div>
+                  <div class="td" id="catTd"><div class="sel cat-pt" id="fPtWrap"><select id="fPt" aria-label="주문 유형"><option value="">선택하세요</option><option>이동전화 요금제형</option><option>이동전화형 + 이동전화 요금제형</option><option>이동전화 요금제형 + 이동전화 서비스 기반 옵션형</option><option>이동전화형 + 이동전화 요금제형 + 이동전화 서비스 기반 옵션형</option><option>이동전화형</option><option>태블릿형 + 이동전화 요금제형</option><option>Wearable형 + 이동전화 요금제형</option><option>이동전화 서비스 기반 옵션형</option><option>이동전화 기반 제휴서비스</option><option>플랫폼</option><option>로밍 요금제</option><option>태블릿형</option><option>Wearable형</option><option>IoT형</option><option>보험형</option><option>클럽형</option><option>앱 서비스</option><option>SKT기업솔루션</option></select></div><select id="fCat" hidden aria-hidden="true" tabindex="-1"><option selected>선택</option><option>주문 대상 상품 유형</option><option>이동전화 요금제형</option><option>이동전화형 + 이동전화 요금제형</option><option>이동전화 요금제형 + 이동전화 서비스 기반 옵션형</option><option>이동전화형 + 이동전화 요금제형 + 이동전화 서비스 기반 옵션형</option><option>이동전화형</option><option>태블릿형 + 이동전화 요금제형</option><option>Wearable형 + 이동전화 요금제형</option><option>이동전화 서비스 기반 옵션형</option><option>이동전화 기반 제휴서비스</option><option>플랫폼</option><option>로밍 요금제</option><option>태블릿형</option><option>Wearable형</option><option>IoT형</option><option>보험형</option><option>클럽형</option><option>앱 서비스</option><option>SKT기업솔루션</option></select></div>
                   <!-- 프로세스 ID는 등록 · 수정 화면에서 숨기고 상세(조회) 화면의 기본 정보에서만 보인다 -->
                   <div class="th fid-row"><span>프로세스 ID</span></div>
                   <div class="td wide fid-row"><div class="ro" id="fId">저장 시 자동 채번</div></div>
@@ -2355,7 +2356,8 @@ var mkSim=function(){return [
 // CAT_P(상품 대상 주문 유형)는 요구사항에서 빠져 삭제했다. 예전 데이터를 걸러 내는 데만 쓴다
 var CAT_P='상품 대상 주문 유형', CAT_O='주문 대상 상품 유형', CAT_T=['이동전화 요금제형','이동전화형 + 이동전화 요금제형','이동전화 요금제형 + 이동전화 서비스 기반 옵션형','이동전화형 + 이동전화 요금제형 + 이동전화 서비스 기반 옵션형','이동전화형',
   // 상품 유형 추가 (상품 전시의 LV3 조합 기준)
-  '태블릿형 + 이동전화 요금제형','Wearable형 + 이동전화 요금제형','이동전화 서비스 기반 옵션형','이동전화 기반 제휴서비스','플랫폼','로밍 요금제'];
+  '태블릿형 + 이동전화 요금제형','Wearable형 + 이동전화 요금제형','이동전화 서비스 기반 옵션형','이동전화 기반 제휴서비스','플랫폼','로밍 요금제','태블릿형','Wearable형','IoT형','보험형','클럽형','앱 서비스','SKT기업솔루션'];
+// 12-09 EPC 상품분류체계 정책(epc-category-policy.html)의 LV1 상품 LV3 중 주문 유형이 없던 7개를 단독 유형으로 추가했다. [전제] 이 유형의 샘플 프로세스는 아직 없다
 /* 프로세스 목록 (2026-11-08 전수 정리) : 주문 유형(CAT_T)마다 1개, 이름 · 코너 구성은 상품 정책(LV3 조합)에 맞춘다.
    예전 목록은 같은 이름이 20여 번씩 반복되고 이름과 유형이 맞지 않아(예 : 단말 기기변경 → 이동전화형 + 요금제형) 모두 뺐다.
    그룹 전용 코너(바로 보상 신청 · 결제 증빙 수단)는 단독으로 넣지 않는다. 구성 불러오기(COPYLIST)도 같은 목록을 쓴다 */
@@ -3895,7 +3897,8 @@ function lShape(d){var mk=(d.det&&d.det.mk)||d.mk,st=[];try{st=mk?mk():[]}catch(
    - 적용 일시 : 승인된 버전이 서비스에 적용되는 일시 (d.ad). 승인 이력이 없으면 - */
 function lVer31(d){var x=d.det||d,m=String(x.ver||d.ver||(d.ap==='승인 완료'?'V.1':'')).match(/\d+/);return m?'V'+(+m[0]):'-'}
 var CAT31={};CAT31[CAT_T[0]]='요금제';CAT31[CAT_T[1]]='단말';CAT31[CAT_T[2]]='요금제';CAT31[CAT_T[3]]='단말';CAT31[CAT_T[4]]='단말';CAT31[CAT_T[5]]='단말';CAT31[CAT_T[6]]='단말';CAT31[CAT_T[7]]='부가서비스';CAT31[CAT_T[8]]='커머스';CAT31[CAT_T[9]]='구독';CAT31[CAT_T[10]]='로밍';
-function lCat31(c){return esc(CAT31[c]||c||'-')}
+/* 12-09 목록 주문 유형도 정책 명칭(검색 조건 · 등록과 같은 주문 유형명) 그대로 표기한다. 대표 유형 축약(CAT31)은 쓰지 않는다 */
+function lCat31(c){return esc(c||'-')}
 function apBadge31(a){var m={'승인 완료':['ok','승인완료'],'승인 대기':['wait31','승인대기'],'임시 저장':['tmp','임시저장'],'반려':['rej','승인반려'],'요청 취소':['tmp','요청취소']},x=m[a]||['tmp',a];return '<span class="stat '+x[0]+'">'+x[1]+'</span>'}
 function lBy31(b){return esc(String(b||'-').replace(/\(([A-Za-z]+)?(\d+)\)/,'($2)'))}
 DATA.forEach(function(d){if(!d.ad&&d.ap==='승인 완료') d.ad='2026.12.01 00:00'});
@@ -3904,7 +3907,7 @@ renderTpl=function(){
   var off=(LQ.page-1)*PS;
   $('lBody').innerHTML=list.slice(off,off+PS).map(function(d,i){
     // v0.3.1 SB 기준 : No. | 프로세스 ID | 버전 | 프로세스명 | 주문 유형 | 프로세스 구성(컨테이너 · 코너 수) | 매핑 전시 수 | 승인 상태 | 사용 여부 | 적용 일시 | 최종 수정자 | 최종 수정 일시 | 복사
-    return '<tr><td class="nw">'+(list.length-off-i)+'</td><td class="nw"><a data-id="'+d.id+'">'+d.id+'</a></td><td class="nw">'+lVer31(d)+'</td><td class="l">'+esc(d.n)+'</td><td class="nw">'+lCat31(d.cat)+'</td><td class="nw">'+lShape(d)+'</td><td>'+(d.cnt||0)+'</td><td>'+apBadge31(d.ap)+'</td><td>'+(d.u?'Y':'N')+'</td><td class="nw">'+(d.ad||'-')+'</td><td class="nw">'+lBy31(d.by)+'</td><td class="nw">'+(d.dt||'-')+'</td><td><button class="btn sm" type="button" data-cp="'+d.id+'">복사</button></td></tr>';
+    return '<tr><td class="nw">'+(list.length-off-i)+'</td><td class="nw"><a data-id="'+d.id+'">'+d.id+'</a></td><td class="nw">'+lVer31(d)+'</td><td class="l">'+esc(d.n)+'</td><td class="cat41">'+lCat31(d.cat)+'</td><td class="nw">'+lShape(d)+'</td><td>'+(d.cnt||0)+'</td><td>'+apBadge31(d.ap)+'</td><td>'+(d.u?'Y':'N')+'</td><td class="nw">'+(d.ad||'-')+'</td><td class="nw">'+lBy31(d.by)+'</td><td class="nw">'+(d.dt||'-')+'</td><td><button class="btn sm" type="button" data-cp="'+d.id+'">복사</button></td></tr>';
   }).join('');
   $('lCnt').textContent=list.length; $('lEmpty').hidden=!!list.length;
   $('lPager').innerHTML=pagerHTML(list.length,LQ.page);
