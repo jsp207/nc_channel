@@ -552,7 +552,8 @@ function pvChHidden(k,v){
 //  콘텐츠 정보 = MP 기본 항목 8개 · 구매 후기 · 전문가 리뷰 · 연관 상품 = 기본 N · 주문 프로세스 연동 = 필수, ON 잠금, MP용 프로세스만
 //  값: E.mp = MP ID(MP_DEMO), E.orderPlan = MP_PROCS 항목 + mpProc:true
 // 12-07 v0.4.1 : MP 상품 전시 안내 문구는 뺐다
-const KIND_NTC={ps:'전시 콘텐츠 등록용입니다. PS(SKU 단위) 1개만 불러오고, 전시 설정 · 전시 정보 · 이미지 · 콘텐츠 정보(상품 고시 등)만 입력해요. 고객 선택 방식 · 구매 후기 · 전문가 리뷰 · 연관 및 유사 상품 · 연결 주문 프로세스는 쓰지 않아요.'};
+// 12-10 PS 상품 전시 안내 문구도 뺐다
+const KIND_NTC={};
 // 시연 MP 목록(EPC 연동 전 예시값). bnf = EPC 상품 속성의 제공 혜택(상품을 연결하면 미리보기 '제공 혜택'에 자동 노출). desc는 [EPC 정보 불러오기]로 설명을 채울 때 쓴다(시연값)
 const MP_DEMO=[
  {id:'MP-0001',bnf:['가족 모두 휴대폰 요금 할인','인터넷 · IPTV 요금 추가 할인'],ver:'v1.0',name:'요금제 가족 결합',target:'이동전화 요금제 + 인터넷·IPTV 보유 고객',from:'2026-01-01',to:'2027-12-31',sale:'판매중',cat:'결합',desc:'가족과 결합하면 요금 할인'},
@@ -635,7 +636,7 @@ function rKind(){
  if(E.kind==='mp'&&!E.orderOn) E.ordType='order'; if(E.kind==='ps') E.ordType='display';
  syncOrdType(E);
  const dis=v=>E.kind==='ps'||(E.kind==='mp'&&v==='display');
- const ord=`<span class="srch-radio" role="radiogroup" aria-label="전시 유형">${ORD_TYPES.map(([v,l])=>`<label><input type="radio" name="dOrd" value="${v}" ${E.ordType===v?'checked':''} ${dis(v)?'disabled':''}>${l}</label>`).join('')}</span>${E.kind==='ps'?'<span class="ft-hint inl">PS 상품 전시는 주문을 받지 않아 전시형으로 고정돼요.</span>':''}`;
+ const ord=`<span class="srch-radio" role="radiogroup" aria-label="전시 유형">${ORD_TYPES.map(([v,l])=>`<label><input type="radio" name="dOrd" value="${v}" ${E.ordType===v?'checked':''} ${dis(v)?'disabled':''}>${l}</label>`).join('')}</span>`;   // 12-10 PS 고정 안내 문구('주문을 받지 않아 전시형으로 고정돼요')는 뺐다
  // v0.3.1(11-25 시안): 다른 섹션과 같은 표(왼쪽 항목명 · 오른쪽 입력)
  $('#sb-kind').innerHTML=`<div class="ftbl">${seoRow('전시 대상',null,`<span class="srch-radio" role="radiogroup" aria-label="전시 대상">${T.map(([k,l])=>`<label><input type="radio" name="dKind" value="${k}" ${E.kind===k?'checked':''}>${l}</label>`).join('')}</span>`)}${seoRow('전시 유형',null,ord)}
  ${seoRow('상품 전시 ID',null,E.id?esc(dispId(E.id)):'<span class="id-pend">저장하면 상품 전시 ID가 자동으로 체번됩니다</span>')}
@@ -650,7 +651,8 @@ function rKind(){
 // 12-09 상품 영문명 열(c-en)을 상품명 옆에 추가했다. 연결한 주문 프로세스 표 · PS 표처럼 영문명이 없는 표는 이름 칸을 2칸에 걸쳐(colspan) 아래위 열 위치를 맞춘다
 const cnCols=ded=>`<colgroup><col class="c-id"><col class="c-ver"><col class="c-nm"><col class="c-en"><col class="c-a"><col class="c-b"><col class="c-sp">${ded?'<col class="c-ded">':''}<col class="c-act"></colgroup>`;
 // 머리줄 : i번째(이름) 칸은 왼쪽 정렬, span이면 이름 칸이 영문명 열까지 2칸을 쓴다
-const cnHead=(head,span)=>head.map((h,i)=>`<th${i===2?` class="l"${span?' colspan="2"':''}`:i===3&&!span?' class="l"':''}>${h}</th>`).join('');
+//  12-10 ps : PS 표는 유효기간 열을 빼서 PS Spec 칸(i=3)도 2칸에 걸친다(열 위치 유지)
+const cnHead=(head,span,ps)=>head.map((h,i)=>`<th${i===2?` class="l"${span?' colspan="2"':''}`:i===3&&ps?' colspan="2"':i===3&&!span?' class="l"':''}>${h}</th>`).join('');
 // 12-04: 연결한 상품 표의 Product Spec 값은 끝의 ' Product Spec'을 빼고 보여 준다(예 : '휴대폰 Product Spec' → '휴대폰')
 const specTxt=v=>String(v||'').replace(/\s*Product Spec$/i,'')||'-';
 const connDed=()=>E.kind==='po'&&E.conn.some(dedOk);
@@ -663,10 +665,10 @@ function rConn(){
  //  12-06: 열 이름 EPC ID → 상품코드, EPC 상품명 → 상품명 (PO · PS · MP 표 공통)
  //  연결 해제는 상세 열에 둔다
  const rows=po?E.conn.map(id=>{ const p=poBy(id), x=epcOf(p); return `<tr><td>${p.epc}</td><td>${verTxt(p.ver)}</td><td class="l"><button type="button" class="lk" data-view="${id}">${esc(p.name)}</button>${hasSel(p)?' <span class="chip acc">선택 PS 있음</span>':''}</td><td class="l">${esc(enName(p))}</td><td>${x.lv2}</td><td>${x.lv3}</td><td>${esc(specTxt(x.spec))}</td>${ded?`<td>${dedCell(id)}</td>`:''}<td><span class="cn-acts"><button type="button" class="btn sm" data-view="${id}">보기</button><button type="button" class="btn sm" data-un="${id}">연결 해제</button></span></td></tr>`; }).join('')
-  :E.conn.map(k=>{ const s=psBy(k); return `<tr><td>${s.key.split('|').slice(1).join('-')}</td><td>${verTxt(s.po.ver)}</td><td class="l" colspan="2"><b>${esc(s.name)}</b></td><td>${esc(s.desc||'-')}</td><td>상시</td><td><span class="chip ok">${s.po.sale}</span></td><td><span class="cn-acts"><button type="button" class="btn sm" data-view="${s.po.id}">보기</button><button type="button" class="btn sm" data-un="${k}">연결 해제</button></span></td></tr>`; }).join('');
- const head=po?['상품코드','버전','상품명','상품 영문명','LV2','LV3','Product Spec',...(ded?['공제 항목 반영']:[]),'상세']:['상품코드','버전','상품명','PS Spec','유효기간','판매 상태','상세'];
+  :E.conn.map(k=>{ const s=psBy(k); return `<tr><td>${s.key.split('|').slice(1).join('-')}</td><td>${verTxt(s.po.ver)}</td><td class="l" colspan="2"><b>${esc(s.name)}</b></td><td colspan="2">${esc(s.desc||'-')}</td><td><span class="chip ok">${s.po.sale}</span></td><td><span class="cn-acts"><button type="button" class="btn sm" data-view="${s.po.id}">보기</button><button type="button" class="btn sm" data-un="${k}">연결 해제</button></span></td></tr>`; }).join('');
+ const head=po?['상품코드','버전','상품명','상품 영문명','LV2','LV3','Product Spec',...(ded?['공제 항목 반영']:[]),'상세']:['상품코드','버전','상품명','PS Spec','판매 상태','상세'];   // 12-10 PS 표 유효기간 열 삭제
  $('#sb-conn').innerHTML=`<div class="bh">연결한 상품</div>
- <div class="cn-tbl"><table>${cnCols(ded)}<thead><tr>${cnHead(head,!po)}</tr></thead><tbody>${rows||`<tr class="none"><td colspan="${head.length+(po?0:1)}">${po?'연결 상품을 추가하세요.':'EPC 상품 추가로 전시할 PS 상품 1개를 연결하세요'}</td></tr>`}</tbody></table></div>
+ <div class="cn-tbl"><table>${cnCols(ded)}<thead><tr>${cnHead(head,!po,!po)}</tr></thead><tbody>${rows||`<tr class="none"><td colspan="${head.length+(po?0:2)}">${po?'연결 상품을 추가하세요.':'EPC 상품 추가로 전시할 PS 상품 1개를 연결하세요'}</td></tr>`}</tbody></table></div>
  <div class="cn-foot"><button type="button" class="btn" id="connReset" ${E.conn.length?'':'disabled'}>초기화</button>${po?'<button type="button" class="btn primary" id="connAdd">EPC 상품 추가</button>':`<span title="${E.conn.length?PS_ONE:''}"><button type="button" class="btn primary" id="connAdd" ${E.conn.length?'disabled':''}>EPC 상품 추가</button></span>`}</div>`;
  $('#connAdd').addEventListener('click',po?openConnModal:openPsModal);
  // 초기화: 연결한 상품을 모두 해제하고 구성 영역 배정·옵션 매핑에서도 뺀다
@@ -818,6 +820,8 @@ const secState=d=>{ const S=sectionState(d); S.expert={st:d.expert?'on':'off',e:
  if(d.orderOn&&S.chset&&S.chset.st==='warn'&&S.chset.e.length&&S.order) S.order={st:S.order.st==='todo'?'todo':'warn',e:[...S.order.e,...S.chset.e]};
  S.chset={st:'na',e:[]};
  if(d.chSame===false) chvState(d,S);
+ // 12-10 PS 상품 전시 : 전시 상품명 입력 행이 없어 검사하지 않는다. 전시 정보는 상세 설정만 검사한다
+ if(d.kind==='ps'){ const e=S.ch.e.filter(t=>!/전시 상품명|^전시명/.test(t)); S.ch={st:S.ch.st==='todo'?'todo':e.length?'warn':'done',e}; S.basic={st:'na',e:[]}; S.search={st:'na',e:[]}; S.cvm={st:'na',e:[]}; S.info={st:S.desc.st,e:[...S.desc.e]}; }
  return S; };
 const CH_ERR=[/^전시명/,/^전시 시작일/,/^종료일/,/^전시 종료 일시/];
 // 이미지를 쓰지 않는 전시: 요금제형(공용 규칙) 또는 이미지 설정 N
@@ -1230,6 +1234,9 @@ function mpEpcLoad(){ const m=mpDemo(E.mp); if(!m) return;
  if((E.name.trim()||E.brief.trim())&&!confirm('입력한 전시 상품명 · 마케팅 문구를 연결한 MP의 이름 · 설명으로 바꿀까요?')) return;
  E.name=m.name.slice(0,NAME_MAX); E.brief=m.desc.slice(0,BRIEF_MAX); curI='basic'; rInfo(); rBasic(); refresh(); toast('MP 이름 · 설명으로 전시 상품명 · 마케팅 문구를 채웠어요'); }
 function rInfo(){
+ // 12-10 PS 상품 전시 : 탭 · [EPC 상품 정보 가져오기] 없이 상세 설정만 보인다
+ if(E.kind==='ps'){ curI='desc'; $('#infoList').innerHTML=''; $('#infoList').hidden=true; $('#infoFoot').innerHTML=''; $('#infoFoot').hidden=true; INFO.forEach(([k])=>{ $('#sb-'+k).hidden=k!=='desc'; }); return; }
+ $('#infoList').hidden=false; $('#infoFoot').hidden=false;
  $('#infoList').innerHTML=INFO.map(([k,l])=>`<button type="button" role="tab" data-ik="${k}" class="${k===curI?'on':''}" aria-selected="${k===curI}">${l}<small id="ist-${k}"></small></button>`).join('');
  // 섹션 오른쪽 아래: EPC 상품 정보 가져오기 (연결 상품이 있어야 쓸 수 있다)
  $('#infoFoot').innerHTML=`<button type="button" class="btn" id="epcLoad" ${canEpcLoad()?'':'disabled'}>EPC 상품 정보 가져오기</button>`;
@@ -1346,6 +1353,8 @@ function rChInfo(){
  const catChs=same?L:(chvTab?[chvTab]:[]);
  const cats=catChs.length?`<div class="catl">${catChs.map(c=>`<div><b>${esc(CH_LB[c]||c)}</b>${catHtml(c)}</div>`).join('')}</div>`:'<span class="cat-none">전시 채널을 선택하면 채널별 노출 카테고리가 표시돼요</span>';
  let h='';
+ // 12-10 PS 상품 전시 : 전시 여부 · 전시 기간만 둔다(문구 · 리스트/검색 노출 여부 · 노출 카테고리 · 배지 행과 [다른 채널에 모두 적용] 삭제)
+ const ps=E.kind==='ps';
  // 12-09 가입 / 전체 리스트 · 검색 노출 여부 · 노출 카테고리는 전시 채널 행 아래에서 채널별 전시 설정 표의 전시 기간 아래로 옮겼다
  //  [전제] 가입 / 전체 리스트 · 검색 노출 여부는 채널 공통(E.joinList · E.allList · E.search.expose). 모든 채널 동일 적용 N(채널 탭)에서도 같은 자리에 같은 값을 보여 준다
  //  12-09 노출 카테고리만 채널별 값(E.catSel)이다
@@ -1361,10 +1370,10 @@ function rChInfo(){
   h+=`<div class="ch-top"><div class="ch-pills" role="tablist" aria-label="채널별 전시 설정"><button type="button" role="tab" class="on" aria-selected="true">전체 적용</button></div>${eachBox}</div>
   <div class="ftbl binfo">
   ${seoRow('전시 여부',null,yn('dShow','전시 여부',E.show))}
-  ${CTX.map(([k,l])=>txRow(k,l)).join('')}
+  ${ps?'':CTX.map(([k,l])=>txRow(k,l)).join('')}
   ${seoRow('전시 기간',null,periodHtml({f:'id="fFrom"',t:'id="fTo"',n:'id="noEnd"'},E,false))}
-  ${common}
-  ${aw?badgeRowCh():''}
+  ${ps?'':common}
+  ${!ps&&aw?badgeRowCh():''}
   </div>`;
  } else {
   { const c=chvTab, v=chvOf(E,c), off=!v.show;
@@ -1373,19 +1382,20 @@ function rChInfo(){
    h+=`<div class="ch-top"><div class="ch-pills" role="tablist" aria-label="채널별 전시 설정">${tabs}</div>${eachBox}</div>
    <div class="ftbl binfo">
    ${seoRow('전시 여부',null,`${yn('cvShow',`${CH_LB[c]||c} 전시 여부`,v.show)}`)}
-   ${tx}
+   ${ps?'':tx}
    ${seoRow('전시 기간',null,periodHtml({f:'data-cvf',t:'data-cvt',n:'data-cvne'},v,off))}
-   ${common}
-   ${APP_CH.includes(c)?badgeRowCh():''}
+   ${ps?'':common}
+   ${!ps&&APP_CH.includes(c)?badgeRowCh():''}
    </div>`; }
  }
  // 12-07 v0.4.1 : [다른 채널에 모두 적용](전체 적용 N · 채널 탭일 때)을 [EPC 상품 정보 가져오기]와 한 줄로 둔다
- h+=`<div class="cn-foot">${!same&&L.length?`<button type="button" class="btn" id="chvCopy" ${L.length<2?'disabled':''}>다른 채널에 모두 적용</button>`:''}<button type="button" class="btn" id="epcLoadCh" ${canEpcLoad()?'':'disabled'}>EPC 상품 정보 가져오기</button></div>`;   // 12-09 #chsetBox(통합 App · Web 단말기 설정)는 연결 주문 프로세스 섹션(#oeWrap 아래)으로 옮겼다
+ // 12-10 PS 상품 전시는 버튼 줄(다른 채널에 모두 적용 · EPC 상품 정보 가져오기)을 두지 않는다
+ if(!ps) h+=`<div class="cn-foot">${!same&&L.length?`<button type="button" class="btn" id="chvCopy" ${L.length<2?'disabled':''}>다른 채널에 모두 적용</button>`:''}<button type="button" class="btn" id="epcLoadCh" ${canEpcLoad()?'':'disabled'}>EPC 상품 정보 가져오기</button></div>`;   // 12-09 #chsetBox(통합 App · Web 단말기 설정)는 연결 주문 프로세스 섹션(#oeWrap 아래)으로 옮겼다
  box.innerHTML=h;
  // 12-06 노출 설정(통합 App · Web 설정)은 이 섹션 아래쪽에 그린다
  rChset();
  // 12-06 EPC 상품 정보 가져오기 : 전시 채널 항목(상품명 · 영문명 · 마케팅 문구 · 마케팅 문구 영문명 · 기간 · 배지)을 항목별로 골라 불러온다(openChEpcLoad). 동일 적용 N이면 지금 탭 채널에 넣는다
- $('#epcLoadCh').addEventListener('click',openChEpcLoad);
+ $('#epcLoadCh')?.addEventListener('click',openChEpcLoad);
  // 12-08 [채널별 설정] 체크 박스 : 체크하면 채널 탭으로 나누고, 해제하면 전체 적용으로 합친다(채널마다 값이 다르면 확인 후 첫 번째 채널 값으로)
  { const ce=$('#chvEach'); if(ce) ce.addEventListener('change',()=>{
   if(!ce.checked){ E.chSame=false; E.chv={}; chList(E).forEach(c=>chvOf(E,c)); chvTab=chList(E)[0]||''; rChInfo(); refresh(); return; }

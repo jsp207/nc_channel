@@ -146,7 +146,6 @@ function vDet() {
    <tr><th>적용 전시 수</th><td colspan="3">${mapCell(g)}</td></tr>`))}
   ${HIDE_SCOPE ? '' : sec('적용 대상', ft(`<tr><th>적용 범위</th><td colspan="3">${modeTx(g)}</td></tr>${g.mode === 'com' ? '' : `<tr><th>상품 유형</th><td colspan="3">${esc(tyTx(g.tys) || '-')}</td></tr>`}`))}
   ${sec(setTitle(g.item), setHtml(g, false))}
-  <p class="p5-note">적용 전시에서 이 항목을 "상품 그룹 설정"으로 둔 전시에 반영됩니다. "운영자 설정"인 전시는 그대로 유지됩니다.</p>
   ${sec('관리 정보', ft(`<tr><th>등록 일시</th><td>${esc(dotAt(g.reg) || '-')}</td><th>등록자</th><td>${esc(g.regBy || '-')}</td></tr>
    <tr><th>최종 수정 일시</th><td>${esc(dotAt(g.upd) || '-')}</td><th>최종 수정자</th><td>${esc(g.by || '-')}</td></tr>`))}
   <div class="foot p6-foot"><span class="p6-l"><a class="btn lg" href="${URLS.list}">목록</a><button type="button" class="btn lg dng" data-a="del">삭제</button></span><a class="btn lg pri" href="${URLS.form}?id=${g.id}">수정</a></div>`;
