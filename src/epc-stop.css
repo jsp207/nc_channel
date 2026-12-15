@@ -3,7 +3,8 @@
    본문 #1A1A1A, 보조 #454F59. 가입불가 = 빨강, 예정 = 주황 */
 .es-bdg{display:inline-flex;align-items:center;height:20px;margin-left:6px;padding:0 6px;border-radius:4px;border:1px solid;font-size:11px;font-weight:600;line-height:1;vertical-align:1px;white-space:nowrap;cursor:default}
 .es-bdg.blk{background:#FEEFEE;border-color:#F5C2BE;color:#C0362C}
-.es-bdg.pln{background:#FFF4E2;border-color:#F3D3A3;color:#A95800}
+/* 12-15 배지는 가입 불가 · 예정 구분 없이 모두 빨강(예정 배지도 가입 불가와 같은 색). 띠배너(.es-bnr)는 가입 불가 빨강 · 예정 주황 그대로 */
+.es-bdg.pln{background:#FEEFEE;border-color:#F5C2BE;color:#C0362C}
 
 .es-bnr{display:flex;align-items:flex-start;gap:10px;margin:0 0 16px;padding:12px 16px;border:1px solid;border-radius:8px;font-size:13px;line-height:1.6;color:#1A1A1A;text-align:left}
 .es-bnr.blk{background:#FEF5F4;border-color:#F5C2BE}

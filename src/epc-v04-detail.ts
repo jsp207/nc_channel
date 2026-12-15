@@ -380,7 +380,6 @@ export function initDetail({ EPC_ID, PAGE_FILE }) {
   // ---------- 판매 중단 · 퇴출 예정 (12-15) ----------
   const BLOCK = () => !!p && joinBlocked(p);
   const LOCK_TIP = '가입 불가 상품은 콘텐츠를 수정할 수 없습니다';
-  const CONTENT = '콘텐츠(노출 상품명 · 공제항목 미노출 · 대표 전시)';
   function stopCell() {
     const s = stopOf(p), L = psStops(p);
     if (!s && !L.length) return '-';
@@ -394,8 +393,7 @@ export function initDetail({ EPC_ID, PAGE_FILE }) {
     const items = L.map(x => stopLine(`PS ${x.ps.name}(${x.ps.id})`, x.s));
     if (s) return stopBnr({ tone: s.block ? 'blk' : 'pln', cls: 'ev-stop',
       title: s.block ? `가입 불가 · ${s.at} ${s.type} 예정 (${dLabel(s)})` : `${s.type} 예정 · ${s.at} (${dLabel(s)})`,
-      text: s.block ? `${STOP_RULE} 이 상품은 ${s.from}부터 가입 불가 상태로, ${CONTENT}를 수정할 수 없고 새 상품 전시에 연결할 수 없습니다.`
-        : `${s.from}부터 신규가입이 불가하며, 그날부터 ${CONTENT} 수정과 상품 전시 연결이 제한됩니다.${EDIT ? ` 지금은 수정할 수 있습니다.` : ''}`,
+      text: `${s.from}부터 신규가입이 불가합니다.`,   // 12-15 문구 축약 : 가입 불가 · 예정 모두 같은 문장(정책 설명 · 콘텐츠 수정 · 상품 전시 연결 제한 안내 · 수정 중 안내 삭제). 제한 동작은 그대로
       items });
     const nb = L.filter(x => x.s.block).length;
     return stopBnr({ tone: nb ? 'blk' : 'pln', cls: 'ev-stop',

@@ -1,7 +1,7 @@
 // @ts-nocheck
 // 12-15 v0.4 판매 중단 · 퇴출 예정 상품 : 배지 · 띠배너 공용 (EPC 상품 관리 목록 · 상세, 상품 전시 관리 v0.4.1)
 //  - 판정은 src/data/epc.ts(stopOf · joinBlocked · psStops · psEntryStop). 예정일 30일 전부터 가입 불가
-//  - 배지 : 가입 불가 = 빨강(es-bdg blk), 예정(아직 가입 가능) = 주황(es-bdg pln)
+//  - 배지 : 가입 불가(es-bdg blk) · 예정(es-bdg pln) 모두 빨강(12-15). 클래스는 구분해 둔다
 //  - 띠배너 : 영역 위 한 줄 안내 + 대상 목록. 가입 불가가 하나라도 있으면 빨강, 아니면 주황
 import "./epc-stop.css";
 import { STOP_DAYS, stopOf, dLabel, joinBlocked, psStops, poBy, psBy, psEntryStop } from "./data/epc";
@@ -33,14 +33,14 @@ export function psBdgS(po) {
 }
 export const poStopBdgsS = po => `${stopBdgS(stopOf(po))}${joinBlocked(po) ? '' : psBdgS(po)}`;
 /**
- * 12-16 상품 전시 '연결한 상품' 표 전용 배지. '선택 PS' 칩(chip acc)과 같은 모양(chip)에 색만 다르게(가입 불가 = chip bad2, 예정 = chip warn)
+ * 12-16 상품 전시 '연결한 상품' 표 전용 배지. '선택 PS' 칩(chip acc)과 같은 모양(chip)에 색만 다르게(12-15 가입 불가 · 예정 모두 빨강 chip bad2)
  *  문구 : 가입 불가 → '가입 불가'(PO · PS 공통, D-n 없음), 하위 PS 예정 → '중단 예정', PO · PS 자신 예정 → '{가입중단|퇴출} 예정'. 건수 · 예정일은 마우스를 올리면 보인다
  */
-export const stopChip = s => !s ? '' : ` <span class="chip ${s.block ? 'bad2' : 'warn'}" title="${esc(stopTip(s))}">${s.block ? '가입 불가' : `${esc(s.type)} 예정`}</span>`;
+export const stopChip = s => !s ? '' : ` <span class="chip bad2" title="${esc(stopTip(s))}">${s.block ? '가입 불가' : `${esc(s.type)} 예정`}</span>`;
 export function psChip(po) {
   const L = psStops(po); if (!L.length) return '';
   const nb = L.filter(x => x.s.block).length, tip = L.map(x => `${x.ps.name}(${x.ps.id}) : ${stopTip(x.s)}`).join('\n');
-  return ` <span class="chip ${nb ? 'bad2' : 'warn'}" title="${esc(tip)}">${nb ? '가입 불가' : '중단 예정'}</span>`;
+  return ` <span class="chip bad2" title="${esc(tip)}">${nb ? '가입 불가' : '중단 예정'}</span>`;
 }
 export const poStopChips = po => `${stopChip(stopOf(po))}${joinBlocked(po) ? '' : psChip(po)}`;
 /**

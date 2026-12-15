@@ -680,7 +680,11 @@
       #bAppr.pending{background:#a99be8;border-color:#a99be8}
       .dock-acts .btn.danger{color:var(--bad);border-color:var(--bad)}
       /* 상세: 입력 영역은 읽기 전용(섹션 접기 · 미리보기는 그대로) */
-      #form.ro .step>.body{opacity:.85}
+      /* 12-15 상세는 입력 요소를 글자(.ro-v)로 바꿔 보여 주므로 흐리게 하지 않는다(src/display-create-v041.ts roView) */
+      #form.ro .step>.body{opacity:1}
+      #form.ro .ro-v{display:inline-block;font-size:14px;line-height:1.6;color:#1A1A1A;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+      #form.ro .ro-v+.ro-v{margin-left:8px}
+      #form.ro :is(.cs-hint,.ft-hint,.img-guide,.er:empty,.cn-foot:empty){display:none}
       .lnk{border:0;background:none;padding:0;color:var(--accent);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
       /* 가입 유형 · 할부 · 배송: 사용 · 순서 · 항목 · 문구(배송은 운영 조건 포함) */
       .olist{border:1px solid var(--line);border-radius:8px;overflow:hidden}
@@ -1421,7 +1425,7 @@
         <div class="body" id="sb-kind"></div>
       </div>
       <div class="step" id="sec-conn">
-        <header><b>연결 상품</b><span class="st"><span class="chip" id="st-conn"></span></span><span class="req">필수</span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
+        <header><b>연결 상품</b><span class="req">필수</span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
         <div class="body">
         <div id="sb-conn"></div>
         </div>
@@ -1430,7 +1434,7 @@
       <!-- 12-07 v0.4-B (ref/product-admin-prototype-v4-B.html) 주문 프로세스 연동 : 기본 정보의 전시 유형(옛 가입 가능 여부)이 주문형 · 가입형일 때만 연결 상품 바로 아래에 보인다(12-07 v0.4.1, 전시형이면 숨김).
            연결한 주문 프로세스 카드(구성 요약 · [주문 구성 보기] 팝업) + 이 전시에서 수정할 수 있는 항목(요금제 · T기프트 · 사은품 · 티다팩 코너 카드). src/display-create-v04b.ts rOrder -->
       <div class="step" id="sec-order">
-        <header><b>연결 주문 프로세스</b><span class="st"><span class="chip" id="st-order"></span></span><span class="req">필수</span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
+        <header><b>연결 주문 프로세스</b><span class="req">필수</span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
         <div class="body">
           <div id="sb-order"></div>
           <div class="oe-wrap" id="oeWrap" hidden>
@@ -1447,24 +1451,24 @@
         </div>
       </div>
       <div class="step" id="sec-method">
-        <header><b>고객 선택 방식</b><span class="st"><span class="chip" id="st-method"></span></span><span class="req">필수</span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
+        <header><b>고객 선택 방식</b><span class="req">필수</span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
         <div class="body" id="sb-method"></div>
       </div>
       <!-- v0.3.1 노출 채널: 전시 정보 위. 통합 APP · WEB을 고를 때만 맨 아래 통합 앱 전용 영역이 나타난다 -->
       <div class="step ch-step" id="sec-ch">
-        <header><b>전시 채널</b><span class="st"><span class="chip" id="st-ch"></span></span><span class="req">필수</span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
+        <header><b>전시 채널</b><span class="req">필수</span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
         <div class="body" id="sb-ch"></div>
       </div>
       <!-- 기본 정보 · 상세 설명: 콘텐츠 정보와 같은 목록 + 상세 구성. 처음에는 기본 정보 -->
       <div class="step" id="sec-info">
-        <header><b>전시 정보</b><span class="st"><span class="chip" id="st-info"></span></span><span class="req">필수</span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
+        <header><b>전시 정보</b><span class="req">필수</span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
         <div class="body" id="sb-info"><div class="itabs" id="infoList" role="tablist" aria-label="전시 정보"></div><div id="sb-basic"></div><div id="sb-desc" hidden></div><div id="sb-search" hidden></div><div id="sb-cvm" hidden></div><div class="cn-foot" id="infoFoot"></div></div>
         <input type="file" id="descFile" accept="image/*" multiple hidden>
         <input type="file" id="ogFile" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>
       </div>
       <!-- v0.3.2 채널별 노출 제어(12-04 '노출 설정'): 전시 정보 아래. 통합 APP · WEB을 고를 때만 보인다 -->
       <div class="step" id="sec-chset">
-        <header><b>노출 설정</b><span class="st"><span class="chip" id="st-chset"></span></span><span class="req">필수</span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
+        <header><b>노출 설정</b><span class="req">필수</span><button type="button" class="fold" aria-expanded="true" aria-label="접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
         <div class="body" id="sb-chset"><!-- 12-06 전시 채널 섹션(#sb-ch)으로 옮겼다 --></div>
       </div>
       <div class="step" id="sec-extra">
