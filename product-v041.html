@@ -1505,6 +1505,120 @@
 </section>
 
 
+<!-- ===== 목록 화면 (12-15 v0.4.1 목록 추가 : v0.4 product-v040.html 목록 템플릿 복사). 목록 모드일 때만 꺼내 붙인다 ===== -->
+<template data-list="main" data-body-class="ul">
+<!-- ===== 1. 메인 목록 ===== -->
+<section class="view on" id="v-list">
+  <div class="breadcrumb" aria-label="현재 위치">홈 <span aria-hidden="true">›</span> 상품 관리 <span aria-hidden="true">›</span> <strong>상품 전시 목록</strong></div>
+  <h1 class="lst-title">상품 전시 목록</h1>
+
+  <!-- 12-01 SB: 조회 조건 2줄. 1줄 = 검색어 · 조회 기간 · 전시 채널, 2줄 = 고객 선택 방식 · 운영 상태 · 승인 상태 · 전시 여부 · 담당자 + 버튼. 전시 유형 · 담당팀 조건은 뺐다. [조회]를 눌러야 결과에 반영된다 -->
+  <form class="lst-filter" id="lFilter" autocomplete="off">
+    <div class="lf-row">
+      <span class="lf-g">
+        <label class="lf-l" for="fKey">검색어</label>
+        <select id="fKey"><option value="name">전시명</option><option value="id">전시 ID</option></select>
+        <input type="text" id="fQ" placeholder="검색 항목을 선택 후 검색하세요" aria-label="검색어">
+      </span>
+      <span class="lf-g">
+        <label class="lf-l" for="fDate">조회 기간</label>
+        <select id="fDate"><option value="upd">수정일</option><option value="run">전시 기간</option></select>
+        <span class="lf-range"><input type="date" id="fFrom" aria-label="시작일"><span aria-hidden="true">-</span><input type="date" id="fTo" aria-label="종료일"></span>
+      </span>
+      <span class="lf-g"><label class="lf-l" for="fCh">전시 채널</label><select id="fCh"></select></span>
+    </div>
+    <div class="lf-row">
+      <span class="lf-g"><label class="lf-l" for="fMethod">고객 선택 방식</label><select id="fMethod"></select></span>
+      <span class="lf-g"><label class="lf-l" for="fSt">운영 상태</label><select id="fSt"></select></span>
+      <span class="lf-g"><label class="lf-l" for="fAppr">승인 상태</label><select id="fAppr"></select></span>
+      <span class="lf-g"><label class="lf-l" for="fDisp">전시 여부</label><select id="fDisp"></select></span>
+      <span class="lf-g"><label class="lf-l" for="fOwner">담당자</label><select id="fOwner"></select></span>
+      <span class="lf-acts"><button type="reset" class="btn dark">초기화</button><button type="submit" class="btn primary">조회</button></span>
+    </div>
+  </form>
+
+  <!-- 12-02 SB: 조회 결과 제목 오른쪽 = 일괄 변경 항목 선택 상자 + [일괄 변경]. 행을 고르고 항목을 정한 뒤 누르면 일괄 변경 레이어 팝업(#dlgBulk)이 열린다.
+       고른 항목은 팝업에서 [변경]이 체크된 채로 열리고, 전체 항목은 체크 없이 연다 -->
+  <!-- 12-15 판매 중단 · 퇴출 예정 상품이 연결된 전시 띠배너(src/display-list-v041.ts · src/epc-stop.ts). 대상이 없으면 비어 있다 -->
+  <div id="stopBnr"></div>
+  <div class="dl-rhead">
+    <h2 class="lst-count">조회 결과 <span><b id="lCount">0</b>건</span></h2>
+    <div class="dl-bulk" aria-label="일괄 변경">
+      <select id="bulkField" aria-label="일괄 변경 항목">
+        <option value="">일괄 변경 항목 선택</option>
+        <option value="all">전체 항목</option>
+        <optgroup label="전시 채널">
+          <option value="ch">전시 채널</option>
+          <option value="stock">채널별 재고</option><option value="join">가입 유형</option><option value="months">할부 개월 수</option>
+          <option value="ship">배송 방식</option><option value="svc">노출 서비스</option>
+        </optgroup>
+        <optgroup label="전시 정보">
+          <option value="disp">전시 여부</option><option value="period">전시 기간</option>
+        </optgroup>
+      </select>
+      <button class="btn" type="button" id="bulkGo">일괄 변경</button>
+    </div>
+  </div>
+  <p class="pb-selall" id="selAllBar" hidden></p>
+
+  <!-- 전시 ID를 누르면 같은 파일의 상세 화면(product-v041.html?id=N). 행은 읽기 전용. 12-01 SB: EPC 상태 열 제외, 관리 → 복사. 열 폭은 src/display-list2.css + src/display-list3.css · 목록 스크립트 src/display-list-v041.ts -->
+  <div class="lst-tw"><table class="lst-table" id="listTable">
+    <colgroup><col class="w-chk"><col class="w-id"><col class="w-ver"><col class="w-nm"><col class="w-ch"><col class="w-mt"><col class="w-st"><col class="w-appr"><col class="w-disp"><col class="w-pd"><col class="w-ow"><col class="w-at"><col class="w-mng"></colgroup>
+    <thead><tr>
+      <th class="c"><input type="checkbox" id="chkAll" aria-label="현재 페이지 전체 선택"></th>
+      <th>전시 ID</th>
+      <th>버전</th>
+      <th>전시명</th>
+      <th>전시 채널</th>
+      <th>고객 선택 방식</th>
+      <th class="c">운영 상태</th>
+      <th class="c">승인 상태</th>
+      <th class="c">전시 여부</th>
+      <th class="c">전시 기간</th>
+      <th class="c">담당자</th>
+      <th class="c">최종 등록(수정) 일시</th>
+      <th class="c">복사</th>
+    </tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <!-- 12-01 SB: 하단 한 줄 = 다건 승인 요청 · 엑셀 다운로드(왼쪽) · 페이지 번호(가운데) · 등록(오른쪽) -->
+  <div class="lst-bottom">
+  <div class="lst-foot dl-foot-l">
+    <button class="btn lg" type="button" id="btnApprReq">다건 승인 요청</button>
+    <button class="btn lg" type="button" id="btnExport">엑셀 다운로드</button>
+  </div>
+  <nav class="lst-pager" id="pager" aria-label="페이지"></nav>
+  <div class="lst-foot">
+    <button class="btn primary lg" type="button" id="lNew">등록</button>
+  </div>
+  </div>
+</section>
+
+<!-- ===== 4. 업로드 결과 화면 ===== -->
+<section class="view" id="v-result">
+  <div class="breadcrumb" aria-label="현재 위치">홈 <span aria-hidden="true">›</span> 상품 관리 <span aria-hidden="true">›</span> 상품 전시 목록 <span aria-hidden="true">›</span> <strong>업로드 결과</strong></div>
+  <div class="toolbar">
+    <h1>엑셀 업로드 결과</h1>
+    <div class="pb-head-actions">
+      <button class="btn" type="button" id="rRetry">다시 업로드</button>
+      <button class="btn primary" type="button" id="rBack">목록에서 확인</button>
+    </div>
+  </div>
+  <p class="sub" id="rSub"></p>
+  <div class="pb-result-cards" id="rCards"></div>
+  <div class="pb-rtabs" role="tablist" aria-label="결과 구분" id="rTabs">
+    <button type="button" role="tab" data-r="all" aria-selected="true">전체 <span class="h-cnt" id="rcAll">0</span></button>
+    <button type="button" role="tab" data-r="ok">성공 <span class="h-cnt" id="rcOk">0</span></button>
+    <button type="button" role="tab" data-r="fail">실패 <span class="h-cnt" id="rcFail">0</span></button>
+    <button class="btn sm" type="button" id="rFailDown">실패 항목 다운로드</button>
+  </div>
+  <div class="tw"><table id="rGrid">
+    <thead><tr><th style="width:72px">엑셀 행</th><th style="width:90px">처리</th><th>전시ID</th><th>전시명</th><th style="width:90px">결과</th><th>오류 사유</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+</section>
+</template>
+
 </main>
 </div>
 <!-- 등록 화면 전용(목록 모드에서는 지운다) -->
@@ -1516,6 +1630,54 @@
 </div></div>
 <div class="toast" id="toast"></div>
 </div>
+<!-- 목록 화면 팝업 · 안내(목록 모드일 때만 꺼내 붙인다) -->
+<template data-list="body">
+<!-- ===== 2. 일괄 변경 레이어 팝업 (12-02 SB) =====
+     대상 상품 · 전시 채널(+ 채널별 설정: 통합 App · Web) · 전시 정보(기본 설정). 항목마다 [변경]을 체크한 것만 적용. 내용은 src/display-list-v041.ts bkRender()가 그린다 -->
+<dialog class="pb-dlg bk-dlg" id="dlgBulk" aria-labelledby="bkTitle">
+  <div class="pb-dlg-in">
+    <header class="pb-dlg-h bk-head"><h2 id="bkTitle">일괄 변경</h2><button class="pb-x bk-x" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+    <div class="pb-dlg-b bk-body" id="bkBody"></div>
+    <footer class="bk-foot">
+      <p class="bk-info" id="bkMsgWrap"><span class="bk-ic" aria-hidden="true">!</span><span id="bkMsg" aria-live="polite">변경할 항목을 체크하세요.</span></p>
+      <div class="bk-btns">
+        <button class="btn lg" type="button" data-close>취소</button>
+        <button class="btn primary lg" type="button" id="bkApply" disabled>적용</button>
+      </div>
+    </footer>
+  </div>
+</dialog>
+
+<!-- ===== 3. 엑셀 업로드 팝업 ===== -->
+<dialog class="pb-dlg" id="dlgUpload" aria-labelledby="uTitle">
+  <div class="pb-dlg-in">
+    <header class="pb-dlg-h"><h2 id="uTitle">엑셀 일괄 등록·수정</h2><button class="pb-x" type="button" data-close aria-label="닫기">×</button></header>
+    <div class="pb-dlg-b">
+      <ol class="pb-steps">
+        <li><b>1</b><span>양식 내려받기</span><button class="btn sm" type="button" id="uTemplate">엑셀 양식 다운로드</button></li>
+        <li><b>2</b><span>양식 작성 · 전시ID가 비어 있으면 <em>신규 등록</em>, 있으면 <em>수정</em>으로 처리</span></li>
+        <li><b>3</b><span>파일 업로드 후 검증 결과 확인</span></li>
+      </ol>
+      <label class="pb-drop" id="uDrop">
+        <input type="file" id="uFile" accept=".csv,text/csv">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        <span id="uDropText"><b>파일을 끌어다 놓거나 눌러서 선택</b><small>CSV(.csv) · 최대 1,000행 · Excel에서 ‘CSV UTF-8’ 또는 ‘CSV’로 저장</small></span>
+      </label>
+      <div id="uCheck" hidden>
+        <h3 class="pb-h3">검증 결과</h3>
+        <div class="pb-check" id="uCheckSum"></div>
+      </div>
+    </div>
+    <footer class="pb-dlg-f">
+      <button class="btn" type="button" data-close>취소</button>
+      <button class="btn primary" type="button" id="uApply" disabled>업로드</button>
+    </footer>
+  </div>
+</dialog>
+
+
+<div class="toast pb-toast" id="toast" role="status"><span id="toastMsg"></span><button type="button" id="toastUndo" hidden>되돌리기</button></div>
+</template>
     <script type="module" src="/src/page-product-v041.ts"></script>
   </body>
 </html>

@@ -13,6 +13,9 @@ import { poTpls, tplBy, nowStamp } from "./display-data";
 import { ST_LIST, epcRow, epcExport, epcCsv } from "./epc-export";
 import { initDetail as initDetailV04 } from "./epc-v04-detail";
 import { dispCountHtml, openDispModal, boChkCount } from "./epc-v04-shared";
+// 12-15 판매 중단 · 퇴출 예정 : EPC 상품명 옆 배지 + 조회 결과 위 띠배너
+import { stopOf, joinBlocked, psStops } from "./data/epc";
+import { poStopBdgsS, stopBnr, stopLine } from "./epc-stop";
 
 requireAuthentication();
 
@@ -85,7 +88,7 @@ function initList() {
   const rowHtml = r => `<tr>
   <td><a class="lid" href="${detailHref(r.epc)}">${esc(r.epc)}</a></td>
   <td class="c">${esc(String(r.ver).replace(/^v/i, ''))}</td>
-  <td title="${esc(r.name)}">${esc(r.name)}${(n => n ? ` <span class="ev-chk" title="EPC 새 버전 반영으로 BO 수정값 ${n}건 확인 필요(EPC 버전 정책 §6)">확인 필요</span>` : '')(boChkCount(r.p))}</td>
+  <td title="${esc(r.name)}"><span class="ev-nmc"><span class="ev-nmt">${esc(r.name)}</span>${(n => n ? ` <span class="ev-chk" title="EPC 새 버전 반영으로 BO 수정값 ${n}건 확인 필요(EPC 버전 정책 §6)">확인 필요</span>` : '')(boChkCount(r.p))}${poStopBdgsS(r.p)}</span></td>
   <td>${esc(r.lv1)}</td>
   <td>${esc(r.lv2)}</td>
   <td title="${esc(r.lv3 || '해당 없음')}">${r.lv3 ? esc(r.lv3) : '<span class="ev-na">해당 없음</span>'}</td>
@@ -114,6 +117,20 @@ function initList() {
     $('#lCount').textContent = list.length.toLocaleString();
     $('#pager').innerHTML = pagerHtml(st.page, pages);
   }
+  // 12-15 판매 중단 · 퇴출 예정 띠배너 : 조회 조건과 상관없이 전체 EPC 상품 기준. 가입 불가(예정일 30일 전 이후)가 하나라도 있으면 빨강
+  //  대상 : PO 자신의 예정 + 하위 PS의 예정. 상품명을 누르면 상세로 이동
+  //  12-16 상품 전시 목록 · 상세 띠배너와 맞춤 : 안내 문구 단락 없음(제목 + 대상 목록만), 대상 1건당 1줄
+  //   줄 형식 = [EPC ID 상품명(링크)] · (하위 PS면 'PS 이름') · {가입중단|퇴출} 예정일 YYYY-MM-DD (D-n)
+  function rStop() {
+    const L = EPC_ALL.flatMap(p => { const s = stopOf(p);
+      return [...(s ? [{ p, s, nm: '' }] : []), ...(joinBlocked(p) ? [] : psStops(p).map(x => ({ p, s: x.s, nm: `PS ${x.ps.name}` })))]; })
+      .sort((a, b) => (b.s.block - a.s.block) || a.s.at.localeCompare(b.s.at));
+    const nb = L.filter(x => x.s.block).length, box = $('#stopBnr');
+    box.innerHTML = !L.length ? '' : stopBnr({ tone: nb ? 'blk' : 'pln',
+      title: `판매 중단 · 퇴출 예정 상품 ${L.length}건${nb ? ` (가입 불가 포함 ${nb}건)` : ''}`,
+      items: L.map(x => `<b><a href="${detailHref(x.p.epc)}">${esc(x.p.epc)} ${esc(x.p.name)}</a></b> · ${x.nm ? `${esc(x.nm)} · ` : ''}${stopLine('', x.s).replace(/^<b><\/b> · /, '')}`) });
+  }
+  rStop();
   // 12-05 전시정보 N건을 누르면 이 상품을 연결한 전시 목록 팝업
   $('#listTable').addEventListener('click', e => { const b = e.target.closest('[data-a="disp"]'); if (b) openDispModal(poBy(b.dataset.po)); });
   $('#pager').addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (!b || b.disabled) return; st.page = +b.dataset.p; render(); });

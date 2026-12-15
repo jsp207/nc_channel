@@ -8,8 +8,8 @@ import { status } from "./display-rules";
 
 export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// 상품 전시 관리 v0.4(product-v040.html) 상세로 연결한다
-const DISP_URL = id => `product-v040.html?id=${id}`;
+// 상품 전시 관리 상세로 연결한다. 12-15 메뉴 버전 v0.4.1(product-v041.html, 목록 추가)로 바꿨다(예전 v0.4 product-v040.html)
+const DISP_URL = id => `product-v041.html?id=${id}`;
 const KIND = { po: 'PO 상품 전시', ps: 'PS 상품 전시', mp: 'MP 상품 전시' };
 
 /** 이 PO를 연결 상품으로 쓰는 전시. MP 상품 전시는 EPC PO가 아닌 MP 기준이라 세지 않는다 */

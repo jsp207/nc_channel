@@ -5,7 +5,7 @@
 //  - 레이아웃 · 표는 결제관리 v0.4 상세(payment-pg6-detail.html 등)와 같은 마크업을 쓴다: .ph · .tabs · .sec/.sec-h · .ft(항목 표) · .tbl(목록 표) · .foot
 //  - 연결된 전시 상품: 이 EPC 상품을 연결한 전시 목록 + 대표 전시 상품 지정(EPC 상품별 1개). 첨부 시안('연결된 전시 상품') 기준
 //  - 상품 상세정보 탭: 관리정보 / Product spec / 가입 Policy / 계약 Policy / 관계 Policy / 가격 Policy (하위 영역 · 다단 표, 12-05 아코디언 제거)
-//  - 상단 오른쪽 [상품 전시 만들기]: 상품 전시 관리 v0.4 등록(product-v040.html?view=new&po=PO ID)으로 이동하고, 이 EPC 상품을 연결 상품으로 넣어 연다
+//  - 상단 오른쪽 [상품 전시 만들기]: 상품 전시 관리 등록(12-15부터 v0.4.1 product-v041.html?view=new&po=PO ID)으로 이동하고, 이 EPC 상품을 연결 상품으로 넣어 연다
 //  - EPC 상품 데이터(src/data/epc-products.json · epc-codes.json)에 없는 값(Line up · 마케팅 키워드 · 담당자 · 영문명 · 정책 표 대부분)은 SB 구성을 보여 주기 위한 샘플이거나 '-'다
 //  - 구매하기 버튼(SB 1-2)은 FO 가입 화면 이동이라 BO에서는 뺐다. 페이지 제목은 11-23 결정대로 'EPC 상품 상세'
 // 12-07 레퍼런스(ref/product-admin-prototype-v4-B.html, EPC 상품 상세 BO-SHP-ETC-PG011) 기능 반영. 스타일은 v0.4 그대로 둔다:
@@ -24,6 +24,9 @@ import { poTpls, tplBy, nowStamp, ONCE } from "./display-data";
 import { methodLabel, status } from "./display-rules";
 import { epcRow } from "./epc-export";
 import { esc, dispsOf, dispCountHtml, openDispModal, openModal, chsOf, CH_ID, boLoad, boSave, boState, NM_CHS, enName } from "./epc-v04-shared";
+// 12-15 판매 중단 · 퇴출 예정 : 상단 띠배너 · 기본정보 '판매 중단 예정' 행 · ITEM 배지. 가입 불가면 [수정] · [상품 전시 만들기] · [EPC 상품명 사용으로 복원]을 막는다
+import { stopOf, joinBlocked, psStops, dLabel } from "./data/epc";
+import { stopBdg, stopBnr, stopLine, STOP_RULE } from "./epc-stop";
 
 export function initDetail({ EPC_ID, PAGE_FILE }) {
   const $ = s => document.querySelector(s);
@@ -186,6 +189,8 @@ export function initDetail({ EPC_ID, PAGE_FILE }) {
       ['b.rep', '대표 유형', x.rep || '-'],
       ['b.st', 'EPC 상태', p.st, { html: badge(p.st) }],
       ['b.sale', '판매 상태', p.sale],
+      // 12-15 판매 중단 · 퇴출 예정(EPC 원천값, 읽기 전용). PO 예정 + 하위 PS 예정을 한 행에
+      ['b.stop', '판매 중단 예정', '', { full: true, html: stopCell() }],
       ['b.luId', 'Line up ID', I.lineupId],
       ['b.luName', 'Line up 명', I.family],
       ['b.saleWay', '판매방식', I.once ? '판매' : '계약'],
@@ -247,7 +252,7 @@ export function initDetail({ EPC_ID, PAGE_FILE }) {
     const L0 = dispsOf(p), rep = EDIT ? DRAFT.rep : REP[p.epc], repD = rep && L0.find(d => d.id === rep.id), nChk = Object.keys(stOf(p.ver).chk || {}).length;
     const method = d => methodLabel(d).replace(/<[^>]+>/g, '');
     const rows = L0.map(d => { const [t, c] = status(d), on = repD && repD.id === d.id;
-      return `<tr class="${on ? 'is-rep' : ''}"><td class="l"><a class="ev-dn" href="product-v040.html?id=${d.id}" target="_blank" rel="noopener">${esc(String(d.name || '').replace(/<br\s*\/?>/gi, ' ')) || '-'}</a><div class="dim-t">${String(d.id).padStart(6, '0')}</div></td>
+      return `<tr class="${on ? 'is-rep' : ''}"><td class="l"><a class="ev-dn" href="product-v041.html?id=${d.id}" target="_blank" rel="noopener">${esc(String(d.name || '').replace(/<br\s*\/?>/gi, ' ')) || '-'}</a><div class="dim-t">${String(d.id).padStart(6, '0')}</div></td>
         <td class="l">${(d.channels || []).map(esc).join('<br>') || '-'}</td><td>${esc(method(d))}</td><td><span class="ev-st ${c}">${t}</span></td>
         <td>${d.from ? `${esc(d.from)} ${esc(d.fromTime || '')}${d.noEnd || !d.to ? ' ~ 상시' : `<br>~ ${esc(d.to)} ${esc(d.toTime || '')}`}` : '상시'}</td>
         <td>${nChk ? `<span class="ev-st warn" title="EPC ${esc(fv(p.ver))} 반영으로 BO 수정값 ${nChk}건이 확인 필요">EPC 변경 확인 필요</span>` : `<span class="dim-t">${esc(fv(p.ver))} 기준</span>`}</td>
@@ -280,7 +285,7 @@ export function initDetail({ EPC_ID, PAGE_FILE }) {
     return `${sub('Product spec', ft([['s.name', 'Product spec 명', I.x.spec], ['s.id', 'Product spec ID', I.r.specId],
       ['s.st', '상태', p.st, { html: badge(p.st) }], ['s.plan', '기획가능기간', `${I.rel} ~`], ['s.desc', '설명', `${I.x.spec} (${I.x.lv3 || I.x.lv2})`, { full: true }]]))}
     ${sub('기획자정보', mtbl({ head: '구분', depth: 1, cols: ['내용'], rows: [R('s.plr', L('기획자'), '홍길동/기획팀'), R('s.mgr', L('상품관리자'), '김관리/기획팀'), R('s.note', L('비고'), '')] }))}
-    ${p.dt.map(ps => acc(ps.id, `ITEM · ${ps.name} (${ps.id} · ${ps.req ? '필수' : '선택'})`, mtbl({ head: ['속성1', '속성2', '속성3'], depth: 3, cols, rows: itemRows(ps) }))).join('')}`;
+    ${p.dt.map(ps => sub(`${esc(`ITEM · ${ps.name} (${ps.id} · ${ps.req ? '필수' : '선택'})`)}${stopBdg(stopOf(ps))}`, mtbl({ head: ['속성1', '속성2', '속성3'], depth: 3, cols, rows: itemRows(ps) }))).join('')}`;   // 12-15 PS 예정 배지
   }
   function joinTab(I) {
     const x = I.x, C = ['가능', '불가능'], H = ['Level 1', 'Level 2', 'Level 3'];
@@ -365,12 +370,37 @@ export function initDetail({ EPC_ID, PAGE_FILE }) {
     const d = DEDH[p.epc] || {}, st = stOf(p.ver), r = REP[p.epc] || {};
     const nMod = Object.keys(st.ov || {}).filter(k => k.startsWith('nm.')).length, nChk = Object.keys(st.chk || {}).length;
     const log = (st.log || []).slice().reverse().slice(0, 8);
-    const nm = `노출 상품명 ${esc(modeLabel(modeOf(st)))}${nChk ? ` · 확인 필요 ${nChk}건` : ''}${nMod + nChk ? ' <button type="button" class="btn sm ev-inl" data-a="nmResetAll">EPC 상품명 사용으로 복원</button>' : ''}`;
+    const nm = `노출 상품명 ${esc(modeLabel(modeOf(st)))}${nChk ? ` · 확인 필요 ${nChk}건` : ''}${nMod + nChk && !BLOCK() ? ' <button type="button" class="btn sm ev-inl" data-a="nmResetAll">EPC 상품명 사용으로 복원</button>' : ''}`;   // 12-15 가입 불가면 복원(수정)도 막는다
     return sec('처리 정보', `<table class="ft"><colgroup><col class="k"><col><col class="k"><col></colgroup><tbody>
       <tr><th>BO 설정 (${esc(fv(p.ver))})</th><td>${nm}</td><th>BO 설정 변경</th><td>${st.at ? `${esc(st.at)} · ${esc(st.by)}` : '-'}</td></tr>
       <tr><th>공제항목 미노출 변경</th><td>${isPlan() ? (d.at ? `${esc(d.at)} · ${esc(d.by)}` : '-') : '해당 없음(이동전화 요금제형만)'}</td><th>대표 전시 지정</th><td>${r.at ? `${esc(r.at)} · ${esc(r.by)}` : '-'}</td></tr></tbody></table>
       ${log.length ? `<div class="ev-sub"><div class="ev-sub-h"><h4>BO 설정 변경 기록</h4><span class="sec-r"><span class="hint">최근 8건 · EPC 버전 정책 §9</span></span></div><div class="tw"><table class="tbl ev-log"><thead><tr><th>일시</th><th>처리자</th><th>버전</th><th class="l">항목</th><th class="l">처리</th><th class="l">변경 전</th><th class="l">변경 후</th></tr></thead><tbody>
         ${log.map(l => `<tr><td class="mid">${esc(l.at)}</td><td>${esc(l.by)}</td><td>${esc(fv(l.ver))}</td><td class="l">${esc(l.label || l.k || '-')}</td><td class="l">${esc(l.act)}</td><td class="l">${val(l.from)}</td><td class="l">${val(l.to)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}`);
+  }
+  // ---------- 판매 중단 · 퇴출 예정 (12-15) ----------
+  const BLOCK = () => !!p && joinBlocked(p);
+  const LOCK_TIP = '가입 불가 상품은 콘텐츠를 수정할 수 없습니다';
+  const CONTENT = '콘텐츠(노출 상품명 · 공제항목 미노출 · 대표 전시)';
+  function stopCell() {
+    const s = stopOf(p), L = psStops(p);
+    if (!s && !L.length) return '-';
+    const line = (nm, x) => `${nm ? `${esc(nm)} · ` : ''}${esc(x.type)} 예정일 ${x.at}${stopBdg(x)} <span class="dim-t">${x.block ? `${x.from}부터 가입 불가` : `${x.from}부터 가입 불가 예정`}</span>`;
+    return [s ? line('', s) : '', ...L.map(x => line(`PS ${x.ps.name}(${x.ps.id})`, x.s))].filter(Boolean).join('<br>');
+  }
+  /** 상단 띠배너 : 조회 · 수정 모두 노출. PO 예정이 있으면 PO 기준, PS만 있으면 PS 기준 */
+  function stopNotice() {
+    const s = stopOf(p), L = psStops(p).filter(() => !BLOCK());
+    if (!s && !L.length) return '';
+    const items = L.map(x => stopLine(`PS ${x.ps.name}(${x.ps.id})`, x.s));
+    if (s) return stopBnr({ tone: s.block ? 'blk' : 'pln', cls: 'ev-stop',
+      title: s.block ? `가입 불가 · ${s.at} ${s.type} 예정 (${dLabel(s)})` : `${s.type} 예정 · ${s.at} (${dLabel(s)})`,
+      text: s.block ? `${STOP_RULE} 이 상품은 ${s.from}부터 가입 불가 상태로, ${CONTENT}를 수정할 수 없고 새 상품 전시에 연결할 수 없습니다.`
+        : `${s.from}부터 신규가입이 불가하며, 그날부터 ${CONTENT} 수정과 상품 전시 연결이 제한됩니다.${EDIT ? ` 지금은 수정할 수 있습니다.` : ''}`,
+      items });
+    const nb = L.filter(x => x.s.block).length;
+    return stopBnr({ tone: nb ? 'blk' : 'pln', cls: 'ev-stop',
+      title: nb ? `하위 PS 가입 불가 ${nb}건` : `하위 PS 중단 예정 ${L.length}건`,
+      text: `${STOP_RULE} 가입 불가 PS는 신규가입이 되지 않습니다. 이 상품은 상품 전시에 연결할 수 있으며, 연결 상품 목록과 상품 조회 목록에 PS 배지로 표시됩니다.`, items });
   }
   /** 상품상세 위 안내: 이전 버전 조회 중(읽기 전용) · 버전 승계 · EPC 변경 확인 필요 */
   function verNotice() {
@@ -411,15 +441,19 @@ export function initDetail({ EPC_ID, PAGE_FILE }) {
   function view() {
     if (!p) return `${crumb(['EPC 상품 관리', '상세'])}<div class="emptybox">EPC 상품을 찾을 수 없습니다.</div><div class="foot">${listBtn}</div>`;
     // 12-08: 마케팅 프로그램(LV3 없음)은 연결 상품(LV1 상품 고정)으로 쓸 수 없어 [상품 전시 만들기]를 두지 않는다
-    const ph = `<div class="ph"><h1 class="h1">EPC 상품 상세</h1>${p.lv3 ? `<div class="ph-r"><a class="btn pri" href="product-v040.html?view=new&po=${encodeURIComponent(p.id)}" title="이 EPC 상품을 연결 상품으로 넣은 새 전시를 만듭니다">상품 전시 만들기</a></div>` : ''}</div>`;
+    // 12-15 가입 불가 상품은 상품 전시에 새로 연결할 수 없어 [상품 전시 만들기]를 비활성으로 둔다
+    const mk = BLOCK() ? '<button type="button" class="btn pri" disabled title="가입 불가 상품은 상품 전시에 연결할 수 없습니다">상품 전시 만들기</button>'
+      : `<a class="btn pri" href="product-v041.html?view=new&po=${encodeURIComponent(p.id)}" title="이 EPC 상품을 연결 상품으로 넣은 새 전시를 만듭니다">상품 전시 만들기</a>`;
+    const ph = `<div class="ph"><h1 class="h1">EPC 상품 상세</h1>${p.lv3 ? `<div class="ph-r">${mk}</div>` : ''}</div>`;
     const tabs = `<div class="tabs" role="tablist" aria-label="EPC 상품 상세 탭">${TABS.map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" class="${TAB === k ? 'on' : ''}" aria-selected="${TAB === k}">${l}</button>`).join('')}</div>`;
     const head = `${crumb(['EPC 상품 관리', '상세'])}${ph}${tabs}`;
     if (TAB === 'hist') return `${head}${histView()}<div class="foot pm3h-foot">${listBtn}</div>`;
     const I = info();
     // 12-08 하단: 왼쪽 [목록], 오른쪽 [수정] (결제관리 v0.4 상세 .p6-foot와 같은 배치). 수정 중에는 [취소] [저장]
     const right = EDIT ? '<span class="ev-foot-r"><button type="button" class="btn lg" data-a="edCancel">취소</button><button type="button" class="btn lg pri" data-a="edSave">저장</button></span>'
-      : isCurVer() ? '<button type="button" class="btn lg pri" data-a="edOpen" title="상품 기본정보 · 가격 정책 · 연결된 전시 상품을 수정합니다">수정</button>' : '';
-    return `${head}${verNotice()}${basicSec(I)}${dispSec()}${priceSec(I)}${detailSec(I)}${procSec()}<div class="foot pm3h-foot ev-foot">${EDIT ? '<span></span>' : listBtn}${right}</div>`;
+      : isCurVer() ? (BLOCK() ? `<button type="button" class="btn lg pri" disabled title="${LOCK_TIP}">수정</button>` : '<button type="button" class="btn lg pri" data-a="edOpen" title="상품 기본정보 · 가격 정책 · 연결된 전시 상품을 수정합니다">수정</button>') : '';
+    // 12-15 판매 중단 · 퇴출 예정 띠배너는 탭 바로 아래, 버전 안내보다 위
+    return `${head}${stopNotice()}${verNotice()}${basicSec(I)}${dispSec()}${priceSec(I)}${detailSec(I)}${procSec()}<div class="foot pm3h-foot ev-foot">${EDIT ? '<span></span>' : listBtn}${right}</div>`;
   }
   function toast(msg) {
     const root = $('#toast-root'); root.innerHTML = `<div class="toast" role="status"><span>${esc(msg)}</span></div>`;
@@ -478,7 +512,7 @@ export function initDetail({ EPC_ID, PAGE_FILE }) {
     if (t.dataset.dtab) { if (t.dataset.dtab === DTAB) return; DTAB = t.dataset.dtab; render(); return; }
     if (t.dataset.pg) { PAGE = Number(t.dataset.pg); render(); return; }
     const a = t.dataset.a, k = t.dataset.k;
-    if (a === 'edOpen') { if (!isCurVer()) return; EDIT = 'page'; const s = stOf(p.ver);
+    if (a === 'edOpen') { if (!isCurVer() || BLOCK()) return; EDIT = 'page'; const s = stOf(p.ver);
       DRAFT = { mode: modeOf(s), ov: JSON.parse(JSON.stringify(s.ov || {})), chk: { ...(s.chk || {}) }, touched: {}, ded: !!(DEDH[p.epc] || {}).on, rep: REP[p.epc] ? { ...REP[p.epc] } : null };
       render('[data-a="nmMode"]:checked'); $('#view .sec')?.scrollIntoView({ block: 'start' }); }
     else if (a === 'edCancel') { EDIT = null; DRAFT = null; render(); toast('수정을 취소했습니다.'); }
@@ -492,7 +526,7 @@ export function initDetail({ EPC_ID, PAGE_FILE }) {
         NM_CHS.forEach(c => { const kk = nmKey(c, f); DRAFT.touched[kk] = true; if (v && v !== base) DRAFT.ov[kk] = { v, base }; else delete DRAFT.ov[kk]; }); });
       render(); toast(`${NM_CHS[0]} 값을 모든 채널에 복사했습니다.`); }
     else if (a === 'dedTgl') { if (!EDIT) return; DRAFT.ded = !DRAFT.ded; render('[data-a="dedTgl"]'); }
-    else if (a === 'nmResetAll') { if (!confirm(`이 상품 ${fv(p.ver)}의 노출 상품명(BO 수정값 · 확인 필요)을 모두 지우고 EPC 상품명 사용으로 되돌릴까요?`)) return;
+    else if (a === 'nmResetAll') { if (BLOCK()) return; if (!confirm(`이 상품 ${fv(p.ver)}의 노출 상품명(BO 수정값 · 확인 필요)을 모두 지우고 EPC 상품명 사용으로 되돌릴까요?`)) return;
       const s0 = stCur(), at = nowStamp(), n = Object.keys(s0.ov || {}).length + Object.keys(s0.chk || {}).length;
       s0.log = [...(s0.log || []), { at, by: USER, ver: p.ver, k: '', label: '노출 상품명 설정', act: 'EPC 상품명 사용으로 복원', from: `${modeLabel(modeOf(s0))} · ${n}건`, to: 'EPC 상품명 사용' }];
       s0.ov = {}; s0.chk = {}; s0.nmMode = 'as'; s0.at = at; s0.by = USER; boSave(BO); render(); toast('노출 상품명을 EPC 상품명 사용으로 되돌렸습니다.'); }

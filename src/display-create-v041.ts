@@ -73,6 +73,9 @@ import { dispId, CONTENT } from "./display-data";
 // 코너 원본 = 주문 코너 관리(order-corner-v22) 데이터. 주문 프로세스 관리 v0.2.4(order-v024.html)도 같은 원본을 쓰고, 코너 관리에서 바꾼 값(브라우저 저장소)이 열 때 반영된다
 import { CORNERS } from "./order-corner-v22-data";
 import { CH_GROUPS, chItemsOf, lv2sOf, lv3sOf, lv3Tbd, isTbd, EPC_ALL, lv1Of } from "./data/epc";
+// 12-15 판매 중단 · 퇴출 예정 상품 : 연결 상품 표 · 상품 조회 팝업 배지와 띠배너(등록 · 수정 · 상세 공통). 가입 불가 상품은 새로 연결할 수 없다
+import { stopOf, joinBlocked, psStops, psEntryStop } from "./data/epc";
+import { stopBdgS, poStopBdgsS, stopChip, poStopChips, stopBnr, stopLine, dispStops } from "./epc-stop";
 import { enName } from "./epc-v04-shared";   // 12-09 연결한 상품 표 '상품 영문명' : EPC 상품 상세와 같은 값(영문명 필드 미확정, 샘플 값)
 import { planCorners, meta as dispMeta } from "./display-rules";
 // 12-08 상품 그룹 관리 v0.1(product-group.html) 연동 : 이 전시에 적용되는 상품 그룹 판정 · 그룹 저장소
@@ -137,9 +140,10 @@ const LIST_URL='product-v041.html';
 let E=null, cur=null, PV={}, curX=null, PVTAB='order';
 function showView(){ setDock(false); window.scrollTo(0,0); fitPv(); }
 // 저장 안내는 목록 화면에서 띄운다(display-list2.ts가 읽고 지운다)
-// 12-07 시연용: 목록 화면이 없으므로 '목록으로 가기'는 빈 새 등록 화면을 다시 연다. 안내 문구는 새 화면에서 띄운다
+// 12-15 목록 추가 : '목록으로 가기'는 같은 파일의 목록(파라미터 없음)으로 간다. 안내 문구는 목록(src/display-list-v041.ts)이 읽어 띄운다
+//  (12-07 시연용으로는 목록이 없어 빈 새 등록 화면을 다시 열었다)
 const TOAST_KEY='product-v041.toast';
-function goList(msg){ if(msg) try { sessionStorage.setItem(TOAST_KEY,msg); } catch {} location.href=LIST_URL+'?view=new'; }
+function goList(msg){ if(msg) try { sessionStorage.setItem(TOAST_KEY,msg); } catch {} location.href=LIST_URL; }
 // 12-05: 오른쪽 위 [전시 목록 보기]를 [미리보기 숨기기 / 미리보기 보기]로 바꿨다. 목록 이동은 하단 · 취소 버튼으로 한다
 //  고른 상태는 이 브라우저에만 기억한다(저장소를 못 쓰면 매번 보이는 상태로 시작)
 { const KEY='nova.display.pvOff', b=$('#pvToggle'), bd=$('#v-edit .builder');
@@ -222,12 +226,12 @@ function openEdit(id,mode){
  history.replaceState(null,'',location.pathname+(E.id?`?id=${E.id}${VIEW==='edit'?'&mode=edit':''}`:'?view=new'));
 }
 function renderEditing(){
- const on=VIEW==='edit'; $('#editingBar').classList.toggle('on',on);
+ // 12-16 수정 중 안내 바("… 수정 중. 저장하면 목록의 같은 행이 바뀝니다")는 뺐다
+ $('#editingBar').classList.remove('on');
  const T={new:'전시 등록',view:'전시 상세',edit:'전시 수정'}[VIEW];
  $('#editTitle').textContent=T; $('#crCur').textContent=T;
  // 11-30: 탭(상세 정보 · 변경/승인 이력)은 상세에서만 보인다. 화면을 열 때마다 상세 정보 탭으로 돌아간다
  $('#pgTabs').hidden=VIEW!=='view'; setPgTab('info');
- if(on) $('#editingTxt').textContent=`"${nameText(E.name)||'이름 없음'}" 수정 중. 저장하면 목록의 같은 행이 바뀝니다`;
  // 상세: 입력 영역만 막는다(섹션 접기 · 미리보기는 그대로)
  const ro=VIEW==='view'; $('#form').classList.toggle('ro',ro); $$('#form .step>.body').forEach(b=>b.inert=ro); const od=$('#odOn'); if(od) od.disabled=ro;
  rDock();
@@ -664,10 +668,10 @@ function rConn(){
  //  PO 열(11-29): 상품코드 · 버전 · 상품명(누르면 상세 팝업) · LV2 · LV3 · Product Spec · (공제 항목 반영) · 상세
  //  12-06: 열 이름 EPC ID → 상품코드, EPC 상품명 → 상품명 (PO · PS · MP 표 공통)
  //  연결 해제는 상세 열에 둔다
- const rows=po?E.conn.map(id=>{ const p=poBy(id), x=epcOf(p); return `<tr><td>${p.epc}</td><td>${verTxt(p.ver)}</td><td class="l"><button type="button" class="lk" data-view="${id}">${esc(p.name)}</button>${hasSel(p)?' <span class="chip acc">선택 PS 있음</span>':''}</td><td class="l">${esc(enName(p))}</td><td>${x.lv2}</td><td>${x.lv3}</td><td>${esc(specTxt(x.spec))}</td>${ded?`<td>${dedCell(id)}</td>`:''}<td><span class="cn-acts"><button type="button" class="btn sm" data-view="${id}">보기</button><button type="button" class="btn sm" data-un="${id}">연결 해제</button></span></td></tr>`; }).join('')
-  :E.conn.map(k=>{ const s=psBy(k); return `<tr><td>${s.key.split('|').slice(1).join('-')}</td><td>${verTxt(s.po.ver)}</td><td class="l" colspan="2"><b>${esc(s.name)}</b></td><td colspan="2">${esc(s.desc||'-')}</td><td><span class="chip ok">${s.po.sale}</span></td><td><span class="cn-acts"><button type="button" class="btn sm" data-view="${s.po.id}">보기</button><button type="button" class="btn sm" data-un="${k}">연결 해제</button></span></td></tr>`; }).join('');
+ const rows=po?E.conn.map(id=>{ const p=poBy(id), x=epcOf(p); return `<tr><td>${p.epc}</td><td>${verTxt(p.ver)}</td><td class="l"><button type="button" class="lk" data-view="${id}">${esc(p.name)}</button>${hasSel(p)?' <span class="chip acc">선택 PS</span>':''}${poStopChips(p)}</td><td class="l">${esc(enName(p))}</td><td>${x.lv2}</td><td>${x.lv3}</td><td>${esc(specTxt(x.spec))}</td>${ded?`<td>${dedCell(id)}</td>`:''}<td><span class="cn-acts"><button type="button" class="btn sm" data-view="${id}">보기</button><button type="button" class="btn sm" data-un="${id}">연결 해제</button></span></td></tr>`; }).join('')
+  :E.conn.map(k=>{ const s=psBy(k); return `<tr><td>${s.key.split('|').slice(1).join('-')}</td><td>${verTxt(s.po.ver)}</td><td class="l" colspan="2"><b>${esc(s.name)}</b>${stopChip(psEntryStop(s))}</td><td colspan="2">${esc(s.desc||'-')}</td><td><span class="chip ok">${s.po.sale}</span></td><td><span class="cn-acts"><button type="button" class="btn sm" data-view="${s.po.id}">보기</button><button type="button" class="btn sm" data-un="${k}">연결 해제</button></span></td></tr>`; }).join('');
  const head=po?['상품코드','버전','상품명','상품 영문명','LV2','LV3','Product Spec',...(ded?['공제 항목 반영']:[]),'상세']:['상품코드','버전','상품명','PS Spec','판매 상태','상세'];   // 12-10 PS 표 유효기간 열 삭제
- $('#sb-conn').innerHTML=`<div class="bh">연결한 상품</div>
+ $('#sb-conn').innerHTML=`<div class="bh">연결한 상품</div>${connStopBnr(po)}
  <div class="cn-tbl"><table>${cnCols(ded)}<thead><tr>${cnHead(head,!po,!po)}</tr></thead><tbody>${rows||`<tr class="none"><td colspan="${head.length+(po?0:2)}">${po?'연결 상품을 추가하세요.':'EPC 상품 추가로 전시할 PS 상품 1개를 연결하세요'}</td></tr>`}</tbody></table></div>
  <div class="cn-foot"><button type="button" class="btn" id="connReset" ${E.conn.length?'':'disabled'}>초기화</button>${po?'<button type="button" class="btn primary" id="connAdd">EPC 상품 추가</button>':`<span title="${E.conn.length?PS_ONE:''}"><button type="button" class="btn primary" id="connAdd" ${E.conn.length?'disabled':''}>EPC 상품 추가</button></span>`}</div>`;
  $('#connAdd').addEventListener('click',po?openConnModal:openPsModal);
@@ -679,6 +683,18 @@ function rConn(){
  bindDed();
  $$('#sb-conn [data-un]').forEach(b=>b.addEventListener('click',()=>{ const id=b.dataset.un; E.conn=E.conn.filter(x=>x!==id); if(po) E.areas.forEach(a=>{ a.pos=a.pos.filter(x=>x!==id); Object.keys(a.map).forEach(k=>{ if(a.map[k]===id) delete a.map[k]; }); }); onConnChange(); toast('연결을 해제했어요'); }));
 }
+// 12-15 연결 상품 띠배너 : 연결한 상품(PO) 또는 그 하위 PS, PS 상품 전시의 PS에 판매 중단 · 퇴출 예정이 있으면 표 위에 띄운다
+//  등록 · 수정 · 상세(읽기 전용) 모두 같은 rConn을 그리므로 세 화면에 같은 띠배너 · 배지가 나온다
+//  가입 불가 상품이 이미 연결된 전시(예정일 30일 전이 지나 가입 불가가 된 경우)는 안내만 하고 승인 요청 · 저장은 막지 않는다(12-15 결정 : 상품 전시는 안내만)
+function connStopBnr(po){
+ // 12-15 대상 계산은 목록(display-list-v041.ts)과 같은 dispStops(epc-stop.ts)를 쓴다. 가입 불가 먼저, 그다음 예정일 순
+ const L=dispStops(E);
+ if(!L.length) return '';
+ const nbPo=L.filter(x=>x.lv==='conn'&&x.s.block).length, nb=L.filter(x=>x.s.block).length;
+ // 12-16 안내 문구 단락은 뺐다(제목 + 대상 목록만)
+ return stopBnr({tone:nb?'blk':'pln',cls:'cn-stop',title:nbPo?`가입 불가 상품 ${nbPo}건이 연결되어 있습니다`:nb?'가입 불가 PS가 있는 상품이 연결되어 있습니다':'판매 중단 · 퇴출 예정 상품이 연결되어 있습니다',items:L.map(x=>stopLine(x.nm,x.s))});
+}
+// 12-16 EPC 상품 조회 팝업은 띠배너 · 사유 문구 없이 배지만 보이고, 가입 불가 상품도 고를 수 있다
 // 12-01: 연결 상품 표의 버전은 앞의 v를 빼고 숫자만 보인다(v1.1 → 1.1)
 const verTxt=v=>String(v||'').replace(/^v/i,'');
 const PS_ONE='PS 상품 전시는 PS 1개만 연결합니다';
@@ -2295,7 +2311,7 @@ function drawConn(){
  $('#cmReset').addEventListener('click',()=>{ CM.f={g:'전체',k:'전체',q:''}; CM.a={...CM.f}; drawConn(); $('#cq').focus(); });
  $('#mFoot').innerHTML=`<button type="button" class="btn dark-out" id="mc">취소</button><button type="button" class="btn primary" id="mo" disabled>추가</button>`;
  $('#mc').addEventListener('click',closeModal);
- $('#mo').addEventListener('click',()=>{ const add=[...CM.sel]; if(E.kind==='mp') E.conn=add.slice(0,1); else E.conn.push(...add); closeModal(); const n=onConnChange(); toast(`${add.length}개 상품을 연결했어요${n?` · 상품 템플릿 ${n}개를 콘텐츠 정보에 넣었어요`:''}`); });
+ $('#mo').addEventListener('click',()=>{ const add=[...CM.sel]; if(!add.length) return; if(E.kind==='mp') E.conn=add.slice(0,1); else E.conn.push(...add); closeModal(); const n=onConnChange(); toast(`${add.length}개 상품을 연결했어요${n?` · 상품 템플릿 ${n}개를 콘텐츠 정보에 넣었어요`:''}`); });
  drawConnRows();
 }
 // 표만 다시 그린다. 체크는 행 상태만 바꿔 스크롤 위치를 지킨다
@@ -2303,8 +2319,9 @@ function drawConnRows(){
  const a=CM.a, q=a.q.toLowerCase();
  const L=PO.filter(p=>{ const x=epcOf(p); return (a.g==='전체'||x.lv2===a.g)&&(a.k==='전체'||x.lv3===a.k)&&(!q||[p.name,p.id,p.epc,x.spec].some(v=>v.toLowerCase().includes(q))); });
  $('#cmCnt').textContent=`${L.length}건`;
+ // 12-16 가입 불가 · 예정 PO도 고를 수 있다. 배지(가입 불가 D-n · PS 가입 불가 N 등)만 붙인다
  $('#cmRows').innerHTML=L.map(p=>{ const done=E.conn.includes(p.id), on=CM.sel.has(p.id), x=epcOf(p);
-  return `<tr class="${done?'done':''} ${on?'on':''}" data-row="${p.id}"><td class="c"><input type="checkbox" data-p="${p.id}" ${on||done?'checked':''} ${done?'disabled':''} aria-label="${esc(p.name)} 선택"></td><td>${p.epc}</td><td>${p.ver}</td><td class="nm">${esc(p.name)}${done?' <span class="chip">연결됨</span>':''}</td><td>${x.lv1}</td><td>${x.lv2}</td><td>${x.lv3}</td><td>${esc(x.spec)}</td><td><span class="sale-chip">${p.sale}</span></td></tr>`; }).join('')
+  return `<tr class="${done?'done':''} ${on?'on':''}" data-row="${p.id}"><td class="c"><input type="checkbox" data-p="${p.id}" ${on||done?'checked':''} ${done?'disabled':''} aria-label="${esc(p.name)} 선택"></td><td>${p.epc}</td><td>${p.ver}</td><td class="nm">${esc(p.name)}${done?' <span class="chip">연결됨</span>':''}${poStopBdgsS(p)}</td><td>${x.lv1}</td><td>${x.lv2}</td><td>${x.lv3}</td><td>${esc(x.spec)}</td><td><span class="sale-chip">${p.sale}</span></td></tr>`; }).join('')
   ||'<tr class="empty-row"><td colspan="9">검색 결과가 없어요</td></tr>';
  // 전체 선택: 지금 검색결과 중 이미 연결된 상품을 뺀 나머지를 한 번에 고르거나 푼다
  const pick=L.filter(p=>!E.conn.includes(p.id)).map(p=>p.id), all=$('#cmAll');
@@ -2314,7 +2331,7 @@ function drawConnRows(){
  // MP 상품 전시는 원천 PO 1개만: 새로 고르면 앞에서 고른 것을 푼다
  const toggle=(id,on)=>{ if(on&&E.kind==='mp') [...CM.sel].forEach(x=>{ CM.sel.delete(x); const t=$(`#cmRows [data-row="${x}"]`); if(t){ t.classList.remove('on'); t.querySelector('input').checked=false; } }); on?CM.sel.add(id):CM.sel.delete(id); const tr=$(`#cmRows [data-row="${id}"]`); tr.classList.toggle('on',on); tr.querySelector('input').checked=on; sync(); };
  $$('#cmRows [data-p]').forEach(c=>c.addEventListener('change',()=>toggle(c.dataset.p,c.checked)));
- $$('#cmRows tr[data-row]:not(.done)').forEach(tr=>tr.addEventListener('click',e=>{ if(e.target.closest('input')) return; const id=tr.dataset.row; toggle(id,!CM.sel.has(id)); }));
+ $$('#cmRows tr[data-row]:not(.done):not(.dis)').forEach(tr=>tr.addEventListener('click',e=>{ if(e.target.closest('input')) return; const id=tr.dataset.row; toggle(id,!CM.sel.has(id)); }));
  sync();
 }
 // 주문 구성안 선택: 주문 프로세스 관리 v0.2.4(order-v024.html) 목록. 검색 조건 → 검색 결과(라디오 1개 선택, 10개씩 페이지) → 고른 프로세스의 컨테이너 · 코너 → 닫기/적용
@@ -2407,13 +2424,14 @@ function drawPsRows(){
  const a=CM.a, q=a.q.toLowerCase(), psId=s=>s.key.split('|').slice(1).join('-');
  const L=psPool().filter(s=>(a.k==='전체'||s.kind===a.k)&&(a.po==='전체'||s.po.id===a.po)&&(!q||[s.name,psId(s),s.po.name,s.po.id].some(v=>String(v).toLowerCase().includes(q))));
  $('#cmCnt').textContent=`${L.length}건`;
+ // 12-16 가입 불가 PS도 고를 수 있다. 배지만 붙인다
  $('#cmRows').innerHTML=L.map(s=>{ const on=CM.sel===s.key, done=E.conn.includes(s.key);
-  return `<tr class="${on?'on':''}" data-row="${esc(s.key)}"><td class="c"><input type="radio" name="psPick" data-p="${esc(s.key)}" ${on?'checked':''} aria-label="${esc(s.name)} 선택"></td><td>${psId(s)}</td><td>${s.po.ver}</td><td class="nm">${esc(s.name)}${done?' <span class="chip">연결됨</span>':''}</td><td>${esc(s.desc||'-')}</td><td>상시</td><td><span class="sale-chip">${s.po.sale}</span></td></tr>`; }).join('')
+  return `<tr class="${on?'on':''}" data-row="${esc(s.key)}"><td class="c"><input type="radio" name="psPick" data-p="${esc(s.key)}" ${on?'checked':''} aria-label="${esc(s.name)} 선택"></td><td>${psId(s)}</td><td>${s.po.ver}</td><td class="nm">${esc(s.name)}${done?' <span class="chip">연결됨</span>':''}${stopBdgS(psEntryStop(s))}</td><td>${esc(s.desc||'-')}</td><td>상시</td><td><span class="sale-chip">${s.po.sale}</span></td></tr>`; }).join('')
   ||'<tr class="empty-row"><td colspan="7">검색 결과가 없어요</td></tr>';
  const sync=()=>{ const b=$('#mo'), x=CM.sel&&psBy(CM.sel); b.disabled=!x||E.conn[0]===CM.sel; };
  const pick=key=>{ CM.sel=key; $$('#cmRows tr[data-row]').forEach(tr=>{ const on=tr.dataset.row===key; tr.classList.toggle('on',on); tr.querySelector('input').checked=on; }); sync(); };
  $$('#cmRows [data-p]').forEach(c=>c.addEventListener('change',()=>{ if(c.checked) pick(c.dataset.p); }));
- $$('#cmRows tr[data-row]').forEach(tr=>tr.addEventListener('click',e=>{ if(e.target.closest('input')) return; pick(tr.dataset.row); }));
+ $$('#cmRows tr[data-row]:not(.dis)').forEach(tr=>tr.addEventListener('click',e=>{ if(e.target.closest('input')) return; pick(tr.dataset.row); }));
  sync();
 }
 // v0.3.2 MP 추가 팝업: 상품 추가 팝업 구조(검색 폼 · 결과 표 · 라디오) 재사용. 판매중이 아닌 MP는 고를 수 없다
@@ -3059,7 +3077,7 @@ function remove(){
 function rDock(){
  const a=apprOf(E), req=a==='req';
  const B=VIEW==='view'
-  ?[['bList','','신규 등록',()=>goList()],
+  ?[['bList','','목록',()=>goList()],   // 12-15 목록 추가 : 신규 등록 → 목록
     ['bEdit','','수정',()=>openEdit(E.id,'edit'),req&&'승인요청 중에는 수정할 수 없어요. 승인요청을 취소한 뒤 수정하세요'],
     req?['bApprCancel','primary','승인요청 취소',cancelAppr]:['bAppr','primary','승인요청',requestAppr,a==='done'&&'이미 승인완료된 전시예요'],
     ['bDel','danger','삭제',remove]]
@@ -3072,6 +3090,7 @@ function rDock(){
 const qs=new URLSearchParams(location.search);
 { const id=+qs.get('id'); openEdit(id&&DISPLAYS.some(d=>d.id===id)?id:null,qs.get('mode'));
  // 12-05: EPC 상품 관리 상세의 [상품 전시 생성](?view=new&po=PO ID)으로 오면 그 EPC 상품을 연결 상품으로 넣은 채 새 전시를 연다
- const po=qs.get('po'); if(VIEW==='new'&&po&&poBy(po)&&E.kind==='po'&&!E.conn.includes(po)){ E.conn.push(po); onConnChange(); toast(`${poBy(po).name}을(를) 연결 상품으로 넣었어요`); } }
+ const po=qs.get('po'); if(VIEW==='new'&&po&&poBy(po)&&joinBlocked(poBy(po))) toast(`${poBy(po).name}은(는) 가입 불가 상품이라 연결하지 않았어요`);   // 12-15 EPC 상세 [상품 전시 만들기]는 막혀 있지만 주소로 들어온 경우도 막는다
+ else if(VIEW==='new'&&po&&poBy(po)&&E.kind==='po'&&!E.conn.includes(po)){ E.conn.push(po); onConnChange(); toast(`${poBy(po).name}을(를) 연결 상품으로 넣었어요`); } }
 // 12-07 시연용: goList()로 넘어온 안내 문구 표시
 try { const m=sessionStorage.getItem(TOAST_KEY); if(m){ sessionStorage.removeItem(TOAST_KEY); toast(m); } } catch {}
