@@ -1,0 +1,23 @@
+/* 12-15 v0.4 판매 중단 · 퇴출 예정 상품 배지 · 띠배너 (src/epc-stop.ts)
+   EPC 상품 관리(epc-v04.html) 목록 · 상세, 상품 전시 관리 v0.4.1(product-v041.html)에서 같이 쓴다. 화면별 토큰에 기대지 않게 값을 직접 둔다
+   본문 #1A1A1A, 보조 #454F59. 가입불가 = 빨강, 예정 = 주황 */
+.es-bdg{display:inline-flex;align-items:center;height:20px;margin-left:6px;padding:0 6px;border-radius:4px;border:1px solid;font-size:11px;font-weight:600;line-height:1;vertical-align:1px;white-space:nowrap;cursor:default}
+.es-bdg.blk{background:#FEEFEE;border-color:#F5C2BE;color:#C0362C}
+.es-bdg.pln{background:#FFF4E2;border-color:#F3D3A3;color:#A95800}
+
+.es-bnr{display:flex;align-items:flex-start;gap:10px;margin:0 0 16px;padding:12px 16px;border:1px solid;border-radius:8px;font-size:13px;line-height:1.6;color:#1A1A1A;text-align:left}
+.es-bnr.blk{background:#FEF5F4;border-color:#F5C2BE}
+.es-bnr.pln{background:#FFF9EF;border-color:#F3D3A3}
+.es-bnr .es-ic{flex:none;width:18px;height:18px;margin-top:2px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.es-bnr.blk .es-ic,.es-bnr.blk .es-t{color:#C0362C}
+.es-bnr.pln .es-ic,.es-bnr.pln .es-t{color:#A95800}
+.es-bd{min-width:0}
+.es-bnr .es-t{display:block;font-weight:700}
+.es-bnr p{margin:2px 0 0;color:#454F59}
+.es-bnr ul{margin:6px 0 0;padding:0 0 0 16px;color:#454F59}
+.es-bnr li{margin:2px 0}
+.es-bnr li b{color:#1A1A1A;font-weight:600}
+.es-bnr a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+
+/* 상품 조회 팝업 : 가입불가 행 사유 */
+.es-why{display:block;margin-top:2px;font-size:11px;font-weight:400;color:#C0362C}

@@ -19,6 +19,12 @@
 //  specTypes 하위 Spec 유형 목록(선택. 복합 상품만)   rep  복합 상품의 대표 유형(LV3)
 //  lv1 · lv2 · mktSpec  마케팅 프로그램(LV3 없음)만 적는다. lv3는 ''
 // 판매상태(sale)는 st로 정해지므로 적지 않는다.
+//  stopAt · stopType  판매 중단 · 퇴출 예정일(YYYY-MM-DD)과 구분(가입중단 · 퇴출). 선택. PO와 PS(dt 항목) 모두에 둘 수 있다(12-15)
+//
+// 12-15 v0.4 판매 중단 · 퇴출 예정 상품 처리. 예정일 30일 전부터 신규가입 불가(가입 불가)
+//  - 전제(미확정): EPC가 예정일 · 구분을 PO · PS 단위로 내려 준다고 보고 필드명을 stopAt · stopType으로 둔다. EPC 인터페이스가 정해지면 이 두 필드만 바꾼다
+//  - 샘플은 2026-12-15 기준 D-day로 골랐다(DEV-003 · ADD-001 · SUB-002 가입 불가, PLN-022 예정, PLN-005 PS2 가입 불가, PLN-004 PS2 예정)
+//  - 화면 처리: EPC 상품 관리 목록 · 상세(배지 · 띠배너 · 상세 [수정] · [상품 전시 만들기] 막음), 상품 전시 v0.4.1(연결 상품 · 조회 팝업 배지 · 띠배너, 가입 불가 상품 선택 막음)
 //
 // 12-08 상품분류체계 반영. 출처: Confluence NOVA_통합기획 > (1) 상품분류체계 (2026-08-10 작성, 2026-12-08 조회)
 //  LV1 상품 > LV2 6개 > LV3, LV1 마케팅 프로그램 > LV2 6개(LV3 없음)
@@ -45,10 +51,32 @@ export const selPS = po => po.dt.filter(p => !p.req);
 export const hasSel = po => selPS(po).length > 0;
 
 // PS 개별 전시용: PO의 PS를 펼친 목록
+// 12-15: ps = 원본 PS(dt 항목). 판매 중단 · 퇴출 예정(stopAt)을 PS 단위로 읽는다
 export const PSLIST = PO.flatMap(po => po.dt.flatMap(ps => ps.req
-  ? [{ key: po.id + '|' + ps.id, name: ps.name, desc: ps.desc, po, kind: '필수 PS' }]
-  : ps.cands.map((c, ci) => ({ key: po.id + '|' + ps.id + '|' + ci, name: c.n, desc: `${ps.name} 후보 · ${c.add ? '+' + c.add.toLocaleString() + '원' : '추가금 없음'}`, po, kind: '선택 PS 후보' }))));
+  ? [{ key: po.id + '|' + ps.id, name: ps.name, desc: ps.desc, po, ps, kind: '필수 PS' }]
+  : ps.cands.map((c, ci) => ({ key: po.id + '|' + ps.id + '|' + ci, name: c.n, desc: `${ps.name} 후보 · ${c.add ? '+' + c.add.toLocaleString() + '원' : '추가금 없음'}`, po, ps, kind: '선택 PS 후보' }))));
 export const psBy = k => PSLIST.find(x => x.key === k);
+
+// ---------- 판매 중단 · 퇴출 예정 (12-15) ----------
+//  stopOf(x) : PO 또는 PS(dt 항목)의 예정 정보. 없으면 null
+//    { at:예정일, type:가입중단|퇴출, from:가입 불가 시작일(예정일-30일), d:예정일까지 남은 일수, block:오늘이 from 이후(가입 불가) }
+//  PS의 가입 불가 여부는 PS 자신 또는 소속 PO 중 하나라도 가입 불가면 가입 불가(psEntryStop)
+export const STOP_DAYS = 30;
+const ymd = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+export const STOP_TODAY = ymd(new Date());
+const addDays = (s, n) => { const d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + n); return ymd(d); };
+export const stopOf = x => {
+  if (!x || !x.stopAt) return null;
+  const from = addDays(x.stopAt, -STOP_DAYS), d = Math.round((new Date(x.stopAt + 'T00:00:00') - new Date(STOP_TODAY + 'T00:00:00')) / 864e5);
+  return { at: x.stopAt, type: x.stopType || '가입중단', from, d, block: STOP_TODAY >= from };
+};
+export const dLabel = s => s.d > 0 ? `D-${s.d}` : s.d === 0 ? 'D-Day' : `D+${-s.d}`;
+/** PO가 가입 불가(예정일 30일 전 이후)인지 */
+export const joinBlocked = p => !!(stopOf(p) || {}).block;
+/** PO 하위 PS 중 예정 정보가 있는 것 [{ ps, s }] */
+export const psStops = po => ((po && po.dt) || []).map(ps => ({ ps, s: stopOf(ps) })).filter(x => x.s);
+/** PSLIST 항목(PS 상품 전시 단위)의 예정 정보: PS 자신 → 소속 PO 순. PO가 가입 불가면 PO 값을 쓴다 */
+export const psEntryStop = e => { const a = stopOf(e && e.ps), b = stopOf(e && e.po); return b && b.block && !(a && a.block) ? b : a || b; };
 
 // MP 고정 전시용: PO의 요금프로그램그룹(mpg) 안 MP를 펼친 목록. key = 'PO id|MP id'
 export const MPLIST = PO.flatMap(po => (po.mpg || []).flatMap(g => g.mps.map(m => ({ ...m, key: po.id + '|' + m.id, po, group: g }))));
@@ -109,6 +137,8 @@ export const chItemsOf = p => CODES.chItems.lv3[p.lv3] || {};
     ...EPC_ALL.filter(p => !TYPES.includes(p.type)).map(p => `${p.id}: 상품 구분 '${p.type}'가 epc-codes.json에 없어요`),
     ...MPLIST.map(m => m.key).filter((v, i, a) => a.indexOf(v) !== i).map(v => `MP ${v}가 겹쳐요`),
     ...MPLIST.filter(m => !m.from || !m.to || m.from > m.to).map(m => `${m.key}: MP 유효기간(from · to)을 확인하세요`),
+    ...EPC_ALL.flatMap(p => [p, ...p.dt.map(ps => ({ ...ps, id: `${p.id} ${ps.id}` }))]).filter(x => x.stopAt && (!/^\d{4}-\d{2}-\d{2}$/.test(x.stopAt) || !['가입중단', '퇴출'].includes(x.stopType)))
+      .map(x => `${x.id}: 판매 중단 예정(stopAt '${x.stopAt}' · stopType '${x.stopType}')을 확인하세요. stopAt = YYYY-MM-DD, stopType = 가입중단 · 퇴출`),
     ...Object.entries(CODES.chItems.lv3).flatMap(([lv3, g]) => [
       ...(LV3S[lv3] ? [] : [`chItems: LV3 '${lv3}'가 lv3 코드표에 없어요`]),
       ...Object.entries(g).flatMap(([k, vals]) => { const G = CH_GROUPS.find(x => x.k === k); return !G ? [`chItems ${lv3}: 항목 '${k}'가 groups에 없어요`] : vals.filter(v => !G.vals.includes(v)).map(v => `chItems ${lv3}: ${G.n} 값 '${v}'가 groups에 없어요`); }),

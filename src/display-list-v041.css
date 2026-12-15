@@ -1,0 +1,7 @@
+/* 상품 전시 목록 v0.4.1(src/display-list-v041.ts) 전용. 12-15 판매 중단 · 퇴출 예정 배지 · 띠배너 위치 */
+/* 띠배너 : 조회 조건 아래, 조회 결과 제목 위 */
+body.ul #stopBnr .es-bnr{margin:0 0 24px}
+/* 전시명이 길어 말줄임될 때도 배지는 보이게 이름만 줄인다 */
+#listTable .dl-nmc{display:flex;align-items:center;min-width:0}
+#listTable .dl-nmt{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#listTable .dl-nmc>.es-bdg{flex:none}
