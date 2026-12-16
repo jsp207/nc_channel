@@ -3,21 +3,20 @@
 // 12-15 판매 중단 · 퇴출 예정 정책(src/data/epc.ts · src/epc-stop.ts, EPC 상품 관리 v0.4와 같은 규칙. 예정일 30일 전부터 가입 불가)
 // - 전시명 옆 배지 : 연결 상품 가입 불가 = '가입 불가 상품 N'(빨강), 하위 PS만 가입 불가 = 'PS 가입 불가'(빨강), 예정만 = '중단 예정 N'(빨강, 12-15 배지는 모두 빨강). 배지 title에 대상 목록
 // - 조회 결과 위 띠배너 : 조회 조건과 상관없이 전체 전시 기준으로 대상 전시 목록. 전시명을 누르면 그 전시 상세
-// - 대상 전시도 다건 승인 요청 · 일괄 변경은 막지 않는다(12-15 결정 : 상품 전시는 안내만)
+// - 대상 전시도 승인 요청은 막지 않는다(12-15 결정 : 상품 전시는 안내만)
 // - 복사 : 새 전시를 만드는 것이라 가입 불가 상품(PO 상품 전시의 PO, PS 상품 전시의 PS)은 연결에서 빼고 복사한다(가입 불가 상품은 새로 연결할 수 없음)
 // 이전 설명 : 상품 전시 목록 v0.4 (product-v040.html 목록 화면 전용, 12-02 v0.3.1에서 버전 변경). display-list2.ts(v0.2.1~v0.3 공용)를 복사해 11-29 개선을 반영했다.
 // 11-29 변경
 // - 목록 행은 읽기 전용: 상태(승인) · 전시여부는 라벨로만 보이고, 전시 ON/OFF 스위치 · 노출순위 열 · 관리의 수정 · 미리보기는 뺐다(관리 = 복사만)
-// - 일괄 변경 = 전시여부 · 전시기간 · 구매 후기 · 전문가 리뷰. 상태 · 전시 채널 · 노출순위 일괄 변경과 선택 삭제는 뺐다
+// - 12-16 일괄 변경(조회 결과 오른쪽 위 항목 선택 상자 · [일괄 변경] · 일괄 변경 팝업)은 모두 뺐다
 // - 열 머리 정렬은 뺐다. 목록은 최종등록(수정)일시 최신순으로 고정한다
 //   · 전시여부: '전시'로 바꿀 때 승인완료가 아닌 전시는 제외한다. '미전시'는 모두 바꾼다
 //   · 구매 후기 · 전문가 리뷰: PO 상품 전시만 바꾼다(MP · PS 상품 전시는 쓰지 않는 항목이라 제외)
 // - 엑셀(CSV) 일괄 등록 · 수정 · 내려받기는 v0.3과 같다(11-29 결정: 그대로 둠)
 // 12-01 SB(상품 전시 목록) 반영
 // - 제목 · 브레드크럼 = 상품 전시 목록. 조회 조건 2줄, 전시 유형 · 담당팀 조건 제외
-// - 일괄 변경: 선택 툴바 대신 조회 결과 오른쪽 위 [일괄 변경] 버튼 → 일괄 변경 레이어 팝업(12-02 SB: 항목마다 [변경] 체크 후 한 번에 적용)
 // - 열: EPC 상태 제외, 상태 → 승인 상태(배지), 전시 여부 Y/N, 담당자 이름(사번), 최종 등록(수정) 일시, 관리 → 복사
-// - 하단: 다건 승인 요청 · 엑셀 다운로드(왼쪽), 페이지 번호(가운데), 등록(오른쪽). 엑셀 양식 다운로드 · 엑셀 일괄 등록 · 수정 버튼은 SB에 없어 뺐다
+// - 12-16 조회 결과 오른쪽 위: [승인 요청] · [엑셀 다운로드]. 하단: 페이지 번호(가운데), 등록(오른쪽). 엑셀 양식 다운로드 · 엑셀 일괄 등록 · 수정 버튼은 SB에 없어 뺐다
 // 데이터는 같은 저장소(display-data.ts), 운영 상태 규칙은 display-rules.ts를 함께 쓴다.
 import { isUnified, SELF } from "./unify";
 import "./style.css";
@@ -59,6 +58,8 @@ const METHODS = ['고정형', '선택형', '복합형'];
 // 12-01 SB: 선택형은 목록 · 옵션 구분 없이 '선택형'
 const methodName = d => d.kind === 'ps' ? '-' : d.method === 'complex' ? '복합형' : d.method === 'fixed' ? '고정형' : '선택형';
 // 전시 채널: 모든 채널이면 '전체', 아니면 첫 채널 외 N
+// 12-16 목록 열 '전시 채널' → '전시 대상'(등록 화면 기본 정보의 전시 대상과 같은 이름). kind 값이 없던 예전 데이터는 PO로 본다(등록 화면 기본값과 같음)
+const KIND_LABEL = { po: 'PO 상품 전시', mp: 'MP 상품 전시', ps: 'PS 상품 전시' };
 const chLabel = x => x.channels.length && CHS.every(c => x.channels.includes(c)) ? '전체' : chText(x);
 // 담당자는 이름만 보인다 (김담당(P123458) → 김담당)
 const personName = s => String(s || '').replace(/\s*\(.*\)$/, '');
@@ -98,7 +99,10 @@ function view(d) {
   views.set(d, v);
   return v;
 }
-const rowsAll = () => DISPLAYS.map(view);
+// 12-16 연결 상품이 없는 전시는 목록에 보이지 않는다(등록 화면에서 연결 상품 없이는 저장되지 않음). 규칙 이전에 저장소에 남은 전시도 같은 기준으로 숨긴다
+//  저장소의 데이터는 지우지 않고 목록 · 건수 · 띠배너 · 엑셀 다운로드에서만 뺀다. 주소(?id=N)로 직접 열면 상세는 열린다
+const hasConn = x => (x.conn || []).length > 0;
+const rowsAll = () => DISPLAYS.filter(hasConn).map(view);
 const byId = id => rowsAll().find(d => d.id === id);
 // 되돌리기용 사본은 전시 전체를 남긴다(연결 상품 · 콘텐츠 등 목록에 안 보이는 값까지).
 const snap = r => clone(r._d);
@@ -195,15 +199,18 @@ function stopBdgOf(x) {
 /** 조회 결과 위 띠배너 : 전체 전시 기준(조회 조건과 상관없음) */
 function renderStop() {
   const box = $('#stopBnr'); if (!box) return;
-  const T = DISPLAYS.map(x => ({ x, L: dispStops(x) })).filter(t => t.L.length);
+  const T = DISPLAYS.filter(hasConn).map(x => ({ x, L: dispStops(x) })).filter(t => t.L.length);
   if (!T.length) { box.innerHTML = ''; return; }
   const blk = t => t.L.some(i => i.s.block), nb = T.filter(blk).length;
   T.sort((a, b) => (blk(b) - blk(a)) || a.L[0].s.at.localeCompare(b.L[0].s.at));
-  box.innerHTML = stopBnr({ tone: nb ? 'blk' : 'pln',
+  const items = T.flatMap(t => t.L.map(i => `<b><a href="${EDIT_URL(t.x.id)}">${esc(dispId(t.x.id))} ${esc(nameText(t.x.name) || '이름 없음')}</a></b> · ${stopLine(i.nm, i.s).replace(/^<b>(.*?)<\/b>/, '$1')}`));
+  box.innerHTML = stopBnr({ tone: nb ? 'blk' : 'pln', fold: 'disp-list', open: true,   // 12-16 접기 · 펼치기는 두고 기본은 펼침
     title: `판매 중단 · 퇴출 예정 상품이 연결된 전시 ${T.length}건${nb ? ` (가입 불가 포함 ${nb}건)` : ''}`,
     // 12-16 상품 1개당 1줄. 같은 전시의 상품이 여러 개면 전시 ID · 전시명을 줄마다 다시 적는다
-    items: T.flatMap(t => t.L.map(i => `<b><a href="${EDIT_URL(t.x.id)}">${esc(dispId(t.x.id))} ${esc(nameText(t.x.name) || '이름 없음')}</a></b> · ${stopLine(i.nm, i.s).replace(/^<b>(.*?)<\/b>/, '$1')}`)) });
+    // 12-16 최대 5줄까지만 보이고, 넘으면 목록 아래 [더보기] → EPC 상품 관리 목록(epc-v04.html, 같은 판매 중단 띠배너에 전체 대상이 있다)
+    items: items.slice(0, STOP_MAX), more: items.length > STOP_MAX ? { href: EPC_LIST_URL, label: '더보기' } : null });
 }
+const STOP_MAX = 5, EPC_LIST_URL = 'epc-v04.html';
 /** 복사본에서 가입 불가 상품을 뺀다. 뺀 상품 이름 목록을 돌려준다 */
 function dropBlocked(c) {
   if (c.kind === 'mp') return [];
@@ -221,7 +228,7 @@ function rowHtml(d) {
     <td><a class="lid" href="${EDIT_URL(x.id)}" title="등록/수정 화면에서 열기">${d.id}</a></td>
     <td>${m.ver}</td>
     <td class="dl-name" title="${esc(d.name)}"><span class="dl-nmc"><span class="dl-nmt">${esc(d.name) || '이름 없음'}</span>${stopBdgOf(x)}</span></td>
-    <td title="${esc(d.ch.join(', '))}">${esc(chLabel(x))}</td>
+    <td>${KIND_LABEL[x.kind || 'po'] || '-'}</td>
     <td>${esc(d.method)}</td>
     <td class="c"><span class="lb ${oc}">${opLabel(os)}</span></td>
     <td class="c"><span class="lb ${APPR_CLS[d.appr]}">${APPR[d.appr]}</span></td>
@@ -321,6 +328,8 @@ tbody.addEventListener('click', e => {
     const c = clone(d._d);
     Object.assign(c, { id: nextDisplayId(), name: d.name + ' (복사)', show: false, rep: [], ver: 1, appr: 'draft', updatedAt: nowStamp(), editor: EDITOR }); delete c.hist; // 변경/승인 이력은 복사하지 않는다
     const drop = dropBlocked(c);   // 12-15 가입 불가 상품은 연결에서 빼고 복사
+    // 12-16 연결 상품이 없는 전시는 저장하지 않는다(등록 화면 save와 같은 규칙). 원본에 연결 상품이 없거나 가입 불가 상품을 빼고 나니 하나도 안 남으면 복사하지 않는다
+    if (!(c.conn || []).length) { toast(drop.length ? `연결 상품이 모두 가입 불가 상품이라 복사할 수 없습니다 (${drop.join(', ')})` : '연결 상품이 없는 전시는 복사할 수 없습니다'); return; }
     DISPLAYS.splice(DISPLAYS.indexOf(d._d) + 1, 0, c); commit();
     const cid = dispId(c.id);
     flashIds.add(cid); render();
@@ -344,185 +353,14 @@ function restore(snaps) {
   commit(); render(); toast('변경 전으로 되돌렸습니다');
 }
 
-// ---------- 일괄 변경 팝업 (12-02 SB) ----------
-// 조회 결과 오른쪽 위 [일괄 변경] → 레이어 팝업. 항목마다 [변경] 체크 박스를 켠 항목만 선택한 전시에 적용한다(켜지 않은 항목은 입력이 잠긴다)
-// - 전시 채널: 전체 · 통합 App · 통합 Web · T-Gate · 스마트플래너 · BSS (저장값은 CHS 그대로)
-// - 채널별 설정(통합 App · Web): 채널별 재고 · 가입 유형 · 할부 개월 수(가입 유형별) · 배송 방식 · 노출 서비스(바로주문)
-//   [채널별 따로 설정]을 켜면 통합 App · 통합 Web 탭이 나뉘고 탭마다 따로 정한다. 끄면 두 채널에 같은 값
-//   값은 등록 화면의 채널별 노출 제어와 같은 곳(전시.chset[채널].ov)에 쓴다. PO 상품 전시이면서 통합 App · Web 채널이 있는 전시에만 적용
-// - 전시 정보 > 기본 설정: 전시 여부(N · Y, Y는 승인 완료만) · 전시 기간(종료일을 비우면 상시)
-const BK_CH = [['통합 APP', '통합 App'], ['통합 WEB', '통합 Web'], ['T-gate', 'T-Gate'], ['스마트플래너', '스마트플래너'], ['BSS(TBD)', 'BSS']];
-const BK_APP = ['통합 APP', '통합 WEB'];
-const BK_JOINS = ['번호이동', '기기변경', '신규가입'];
-const BK_MONTHS = ['일시불', '6개월', '12개월', '18개월', '24개월', '30개월', '36개월', '48개월'];
-const BK_SHIPS = ['바로도착', '행복배송', '일반배송', '바로픽업'];
-// 등록 화면(display-create-v31.ts epcCh)의 EPC 기본값: 할부 개월 수를 바꾸지 않은 가입 유형은 이 값을 그대로 둔다
-const BK_EPC_MONTHS = () => ({ 번호이동: ['일시불', '12개월', '24개월', '30개월', '36개월'], 기기변경: ['일시불', '12개월', '24개월', '30개월', '36개월'], 신규가입: ['일시불', '12개월', '24개월', '30개월', '36개월'] });
-const BK_CH_ITEMS = [['stock', '채널별 재고'], ['join', '가입 유형'], ['months', '할부 개월 수'], ['ship', '배송 방식'], ['svc', '노출 서비스']];
-const bkChNew = () => ({ on: {}, stock: { t: '', qty: '' }, join: [], months: { 번호이동: [], 기기변경: [], 신규가입: [] }, ship: [], order: false });
-let bk;
-const bkNew = () => ({ on: {}, ch: [], each: false, tab: '통합 APP', cs: { all: bkChNew(), '통합 APP': bkChNew(), '통합 WEB': bkChNew() }, disp: '', from: '', to: '' });
-const bkCur = () => bk.each ? bk.cs[bk.tab] : bk.cs.all;
-const bkSets = () => bk.each ? BK_APP.map(c => [c, bk.cs[c]]) : [['all', bk.cs.all]];
-// 할부 개월 수 행: 같은 탭에서 가입 유형도 바꾸면 고른 가입 유형만, 아니면 세 가입 유형 모두
-const bkMonthRows = s => s.on.join ? BK_JOINS.filter(j => s.join.includes(j)) : BK_JOINS;
-const bkTabName = k => k === 'all' ? '통합 App · Web' : BK_CH.find(x => x[0] === k)[1];
-
-// 켠 항목 수와 입력 오류(첫 번째)를 돌려준다
-function bkCheck() {
-  let n = 0; const err = [];
-  if (bk.on.ch) { n++; if (!bk.ch.length) err.push('전시 채널을 1개 이상 선택하세요'); }
-  bkSets().forEach(([k, s]) => {
-    const pre = bk.each ? `${bkTabName(k)}: ` : '';
-    if (s.on.stock) { n++; if (!s.stock.t) err.push(`${pre}채널별 재고를 선택하세요`); else if (s.stock.t === 'own' && !(+s.stock.qty > 0)) err.push(`${pre}채널 전용 재고 수량을 입력하세요`); }
-    if (s.on.join) { n++; if (!s.join.length) err.push(`${pre}가입 유형을 1개 이상 선택하세요`); }
-    if (s.on.months) { n++; const miss = bkMonthRows(s).filter(j => !s.months[j].length); if (!bkMonthRows(s).length) err.push(`${pre}가입 유형을 먼저 선택하세요`); else if (miss.length) err.push(`${pre}${miss.join(' · ')} 할부 개월 수를 1개 이상 선택하세요`); }
-    if (s.on.ship) { n++; if (!s.ship.length) err.push(`${pre}배송 방식을 1개 이상 선택하세요`); }
-    if (s.on.svc) n++;
-  });
-  if (bk.on.disp) { n++; if (!bk.disp) err.push('전시 여부를 선택하세요'); }
-  if (bk.on.period) { n++; if (!bk.from) err.push('전시 시작일을 입력하세요'); else if (bk.to && bk.to < bk.from) err.push('전시 종료일은 시작일 이후여야 합니다'); }
-  return { n, err: err[0] || '' };
-}
-function bkFoot() {
-  const { n, err } = bkCheck();
-  $('#bkMsg').textContent = err || (n ? `${n}개 항목을 선택한 상품 ${selected.size}건에 적용합니다.` : '변경할 항목을 체크하세요.');
-  $('#bkMsg').classList.toggle('bad', !!err);
-  $('#bkApply').disabled = !n || !!err;
-}
-
-// 표 한 줄: [변경 ☐] 항목명 | 값. 변경을 켜지 않은 줄은 입력이 잠긴다
-const bkRow = (key, label, on, body, cls = '') => `<div class="bk-row ${on ? 'on' : ''} ${cls}" data-bkrow="${key}">
-  <label class="bk-on"><span>변경</span><input type="checkbox" data-bon="${key}" ${on ? 'checked' : ''} aria-label="${label} 변경"></label>
-  <div class="bk-k">${label}</div><div class="bk-v"><fieldset ${on ? '' : 'disabled'}>${body}</fieldset></div></div>`;
-const bkCb = (attr, v, on, label) => `<label class="bk-cb"><input type="checkbox" data-${attr}="${esc(v)}" ${on ? 'checked' : ''}><span>${esc(label ?? v)}</span></label>`;
-const bkRd = (name, v, cur, label) => `<label class="bk-cb"><input type="radio" name="${name}" value="${esc(v)}" ${v === cur ? 'checked' : ''}><span>${esc(label)}</span></label>`;
-
-function bkRender() {
-  const s = bkCur(), allCh = bk.ch.length === BK_CH.length;
-  const tabs = bk.each
-    ? BK_APP.map(c => `<button type="button" role="tab" data-btab="${c}" class="${bk.tab === c ? 'on' : ''}" aria-selected="${bk.tab === c}">${bkTabName(c)}</button>`).join('')
-    : '<button type="button" role="tab" class="on" aria-selected="true">통합 App · Web</button>';
-  const rows = bkMonthRows(s);
-  $('#bkBody').innerHTML = `
-  <section class="bk-sec"><h3 class="bk-h">대상 상품</h3>
-    <p class="bk-cnt">선택한 상품 <b>${selected.size}</b>건</p>
-    <p class="bk-info"><span class="bk-ic" aria-hidden="true">!</span>변경할 항목을 체크하세요. 체크한 항목만 선택한 상품에 적용됩니다.</p></section>
-  <section class="bk-sec"><h3 class="bk-h">전시 채널</h3>
-    <div class="bk-tbl">${bkRow('ch', '전시 채널', bk.on.ch, `<div class="bk-line">${bkCb('bchall', 'all', allCh, '전체')}${BK_CH.map(([v, l]) => bkCb('bch', v, bk.ch.includes(v), l)).join('')}</div>`)}</div>
-    <h4 class="bk-sub">채널별 설정</h4>
-    <div class="bk-tabs"><div class="bk-tablist" role="tablist" aria-label="채널별 설정">${tabs}</div>
-      <label class="bk-cb bk-each"><input type="checkbox" id="bkEach" ${bk.each ? 'checked' : ''}><span>채널별 따로 설정</span></label></div>
-    <div class="bk-tbl">
-      ${bkRow('stock', '채널별 재고', s.on.stock, `<div class="bk-line">${bkRd('bkStock', 'common', s.stock.t, '공통 재고')}${bkRd('bkStock', 'own', s.stock.t, '채널 전용 재고')}
-        <span class="bk-qty"><input type="number" id="bkQty" min="1" value="${esc(s.stock.qty)}" placeholder="수량을 입력하세요" aria-label="채널 전용 재고 수량" ${s.stock.t === 'own' ? '' : 'disabled'}><button type="button" class="bk-clr" data-bclr aria-label="수량 지우기">×</button></span><span class="bk-unit">개</span></div>`)}
-      ${bkRow('join', '가입 유형', s.on.join, `<div class="bk-line">${BK_JOINS.map(j => bkCb('bjoin', j, s.join.includes(j))).join('')}</div>`)}
-      ${bkRow('months', '할부 개월 수', s.on.months, rows.length ? rows.map(j => `<div class="bk-mrow"><span class="bk-ml">${j}</span><div class="bk-pills" role="group" aria-label="${j} 할부 개월 수">${BK_MONTHS.map(m => `<label class="bk-pill"><input type="checkbox" data-bmon="${m}" data-bmj="${j}" ${s.months[j].includes(m) ? 'checked' : ''}><span>${m}</span></label>`).join('')}</div></div>`).join('') : '<p class="bk-none">가입 유형을 먼저 선택하세요.</p>')}
-      ${bkRow('ship', '배송 방식', s.on.ship, `<div class="bk-line">${BK_SHIPS.map(v => bkCb('bship', v, s.ship.includes(v))).join('')}</div>`)}
-      ${bkRow('svc', '노출 서비스', s.on.svc, `<div class="bk-line">${bkCb('border', 'order', s.order, '바로주문')}</div>`)}
-    </div></section>
-  <section class="bk-sec"><h3 class="bk-h">전시 정보</h3>
-    <h4 class="bk-sub">기본 설정</h4>
-    <div class="bk-tbl">
-      ${bkRow('disp', '전시 여부', bk.on.disp, `<div class="bk-line">${bkRd('bkDisp', 'N', bk.disp, 'N')}${bkRd('bkDisp', 'Y', bk.disp, 'Y')}<small class="bk-hint">Y는 승인 완료 전시에만 적용</small></div>`)}
-      ${bkRow('period', '전시 기간', bk.on.period, `<div class="bk-line"><input type="date" id="bkFrom" value="${bk.from}" aria-label="전시 시작일"><span class="bk-dash">-</span><input type="date" id="bkTo" value="${bk.to}" aria-label="전시 종료일"><small class="bk-hint">종료일을 비우면 상시</small></div>`)}
-    </div></section>`;
-  bkFoot();
-}
-const BK_TOP = { ch: 1, disp: 1, period: 1 };
-$('#dlgBulk').addEventListener('change', e => {
-  const t = e.target, s = bkCur(), d = t.dataset;
-  if (d.bon) { (BK_TOP[d.bon] ? bk.on : s.on)[d.bon] = t.checked; }
-  else if (t.id === 'bkEach') {
-    // 켜면 지금 값을 두 채널 탭에 복사해 따로 고치고, 끄면 지금 탭 값을 두 채널 공통 값으로 쓴다
-    if (t.checked) { BK_APP.forEach(c => { bk.cs[c] = clone(bk.cs.all); }); bk.tab = BK_APP[0]; }
-    else bk.cs.all = clone(bk.cs[bk.tab]);
-    bk.each = t.checked;
-  }
-  else if (d.bchall) bk.ch = t.checked ? BK_CH.map(x => x[0]) : [];
-  else if (d.bch) bk.ch = BK_CH.map(x => x[0]).filter(v => v === d.bch ? t.checked : bk.ch.includes(v));
-  else if (t.name === 'bkStock') { s.stock.t = t.value; if (t.value !== 'own') s.stock.qty = ''; }
-  else if (d.bjoin) s.join = BK_JOINS.filter(v => v === d.bjoin ? t.checked : s.join.includes(v));
-  else if (d.bmon) s.months[d.bmj] = BK_MONTHS.filter(v => v === d.bmon ? t.checked : s.months[d.bmj].includes(v));
-  else if (d.bship) s.ship = BK_SHIPS.filter(v => v === d.bship ? t.checked : s.ship.includes(v));
-  else if (d.border) s.order = t.checked;
-  else if (t.name === 'bkDisp') bk.disp = t.value;
-  else if (t.id === 'bkQty' || t.id === 'bkFrom' || t.id === 'bkTo') return; // 입력 중 값은 input에서 반영
-  else return;
-  bkRender();
-  if (t.name === 'bkStock' && t.value === 'own') $('#bkQty')?.focus();
-});
-// 글자 입력은 다시 그리지 않고 값과 하단 안내만 바꾼다(입력 중 커서 유지)
-$('#dlgBulk').addEventListener('input', e => {
-  const t = e.target;
-  if (t.id === 'bkQty') bkCur().stock.qty = t.value;
-  else if (t.id === 'bkFrom') bk.from = t.value;
-  else if (t.id === 'bkTo') bk.to = t.value;
-  else return;
-  bkFoot();
-});
-$('#dlgBulk').addEventListener('click', e => {
-  const tab = e.target.closest('[data-btab]');
-  if (tab) { bk.tab = tab.dataset.btab; bkRender(); return; }
-  if (e.target.closest('[data-bclr]')) { const q = $('#bkQty'); if (q && !q.disabled) { q.value = ''; bkCur().stock.qty = ''; bkFoot(); q.focus(); } }
-});
-
+// ---------- 선택한 전시 ----------
+// 12-16 일괄 변경(항목 선택 상자 · [일괄 변경] · 일괄 변경 팝업)은 목록에서 뺐다. 선택한 전시는 [승인 요청]이 쓴다
 function targets() {
-  // 목록에 보이는 순서(정렬 반영)대로 변경한다.
+  // 목록에 보이는 순서(정렬 반영)대로 처리한다.
   return sorted(rowsAll().filter(d => selected.has(d.id)));
 }
-const chOvOf = (x, ch) => { const s = x.chset = x.chset || {}; if (!s[ch] || !s[ch].ov) s[ch] = { ov: {} }; return s[ch].ov; };
-// 전시 한 건에 켠 항목을 적용한다. 적용한 항목이 있으면 true, 뺀 항목은 사유를 skip에 남긴다
-function bkApplyTo(d, skip) {
-  const x = d._d; let hit = false;
-  if (bk.on.ch) { x.channels = CHS.filter(c => bk.ch.includes(c)); hit = true; }
-  const chOn = bkSets().some(([, s]) => Object.values(s.on).some(Boolean));
-  if (chOn) {
-    const chs = BK_APP.filter(c => x.channels.includes(c));
-    if (x.kind !== 'po') skip.push('채널별 설정: PO 상품 전시만');
-    else if (!chs.length) skip.push('채널별 설정: 통합 App · Web 채널 없음');
-    else chs.forEach(c => {
-      const s = bk.each ? bk.cs[c] : bk.cs.all, ov = chOvOf(x, c);
-      if (s.on.stock) ov.stock = { t: s.stock.t, qty: s.stock.t === 'own' ? s.stock.qty : '' };
-      if (s.on.join) ov.join = s.join.slice();
-      if (s.on.months) { const mo = clone(ov.months || BK_EPC_MONTHS()); bkMonthRows(s).forEach(j => { mo[j] = s.months[j].slice(); }); ov.months = mo; }
-      if (s.on.ship) ov.ship = s.ship.slice();
-      if (s.on.svc) ov.svc = { ...(ov.svc || { order: 'Y', gift: 'Y', td: 'Y' }), order: s.order ? 'Y' : 'N' };
-      if (Object.values(s.on).some(Boolean)) hit = true;
-    });
-    if (bk.each && x.kind === 'po' && chs.length > 1) x.chMode = 'each';
-  }
-  if (bk.on.disp) { if (bk.disp === 'Y' && d.appr !== 'done') skip.push(`전시 여부: ${APPR[d.appr]} · 승인 완료만 전시`); else { x.show = bk.disp === 'Y'; hit = true; } }
-  if (bk.on.period) { x.from = bk.from; x.to = bk.to; x.noEnd = !bk.to; hit = true; }
-  return hit;
-}
-// 12-02 SB: 조회 결과 오른쪽 위 [항목 선택 상자 + 일괄 변경]. 선택한 전시가 없거나 항목을 고르지 않으면 안내만 한다
-// 고른 항목은 [변경]을 켠 채로 팝업을 열고 그 줄로 스크롤한다. '전체 항목'은 아무것도 켜지 않고 연다
-$('#bulkGo').addEventListener('click', () => {
-  const f = $('#bulkField').value;
-  if (!selected.size) { toast('일괄 변경할 전시를 목록에서 선택하세요'); return; }
-  if (!f) { toast('일괄 변경 항목을 선택하세요'); $('#bulkField').focus(); return; }
-  bk = bkNew();
-  if (f !== 'all') (BK_TOP[f] ? bk.on : bk.cs.all.on)[f] = true;
-  bkRender(); $('#dlgBulk').showModal(); $('#dlgBulk .pb-dlg-b').scrollTop = 0;
-  if (f !== 'all') { const row = $(`#dlgBulk [data-bkrow="${f}"]`); row?.scrollIntoView({ block: 'center' }); row?.querySelector('.bk-v input:not([disabled])')?.focus({ preventScroll: true }); }
-});
-$('#bkApply').addEventListener('click', () => {
-  if (bkCheck().err) return;
-  const list = targets(), before = [], changed = []; let part = 0;
-  list.forEach(d => {
-    const s = snap(d), skip = [];
-    if (bkApplyTo(d, skip)) { before.push(s); changed.push(d); }
-    if (skip.length) part++;
-  });
-  $('#dlgBulk').close();
-  if (!changed.length) { toast(`선택한 ${list.length}건 모두 적용할 수 있는 항목이 없습니다`); return; }
-  selected.clear();
-  update(changed, () => {});
-  toast(`${changed.length}건에 일괄 변경을 적용했습니다${part ? ` · ${part}건은 일부 항목 제외` : ''}${list.length - changed.length ? ` · ${list.length - changed.length}건 변경 없음` : ''}`, () => restore(before));
-});
 
-// ---------- 다건 승인 요청 (12-01 SB) ----------
+// ---------- 승인 요청 (12-01 SB, 12-16 버튼 이름 '다건 승인 요청' → '승인 요청', 조회 결과 오른쪽 위로 이동) ----------
 // 선택한 전시 중 임시저장 · 승인 반려 상태만 승인 요청으로 바꾼다. 승인 요청 · 승인 완료는 제외(건수 안내)
 // 상세 화면의 [승인요청]과 같이 변경/승인 이력(d.hist)에 1줄을 남긴다. 승인 담당자 · 요청 사유 문구는 시연값
 const APPROVER = '정지솔(SSP12344)';

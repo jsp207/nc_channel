@@ -703,7 +703,7 @@ const specTxt=v=>String(v||'').replace(/\s*Product Spec$/i,'')||'-';
 const connDed=()=>E.kind==='po'&&E.conn.some(dedOk);
 function rConn(){
  syncDed();
- if(E.kind==='mp') return rConnMp();
+ if(E.kind==='mp'){ const sb=$('#dispStop'); if(sb) sb.innerHTML=''; return rConnMp(); }   // 12-16 MP 상품 전시는 판매 중단 띠배너 없음
  const po=E.kind!=='ps', ded=po&&E.conn.some(dedOk);
  // v0.3.1(11-25 시안): '• 연결한 상품 총 N건' 소제목 → 표(비어 있어도 머리줄 노출) → 오른쪽 아래 [초기화] [상품 추가]
  //  PO 열(11-29): 상품코드 · 버전 · 상품명(누르면 상세 팝업) · LV2 · LV3 · Product Spec · (공제 항목 반영) · 상세
@@ -712,7 +712,8 @@ function rConn(){
  const rows=po?E.conn.map(id=>{ const p=poBy(id), x=epcOf(p); return `<tr><td>${p.epc}</td><td>${verTxt(p.ver)}</td><td class="l"><button type="button" class="lk" data-view="${id}">${esc(p.name)}</button>${hasSel(p)?' <span class="chip acc">선택 PS</span>':''}${poStopChips(p)}</td><td class="l">${esc(enName(p))}</td><td>${x.lv2}</td><td>${x.lv3}</td><td>${esc(specTxt(x.spec))}</td>${ded?`<td>${dedCell(id)}</td>`:''}<td><span class="cn-acts"><button type="button" class="btn sm" data-view="${id}">보기</button><button type="button" class="btn sm" data-un="${id}">연결 해제</button></span></td></tr>`; }).join('')
   :E.conn.map(k=>{ const s=psBy(k); return `<tr><td>${s.key.split('|').slice(1).join('-')}</td><td>${verTxt(s.po.ver)}</td><td class="l" colspan="2"><b>${esc(s.name)}</b>${stopChip(psEntryStop(s))}</td><td colspan="2">${esc(s.desc||'-')}</td><td><span class="chip ok">${s.po.sale}</span></td><td><span class="cn-acts"><button type="button" class="btn sm" data-view="${s.po.id}">보기</button><button type="button" class="btn sm" data-un="${k}">연결 해제</button></span></td></tr>`; }).join('');
  const head=po?['상품코드','버전','상품명','상품 영문명','LV2','LV3','Product Spec',...(ded?['공제 항목 반영']:[]),'상세']:['상품코드','버전','상품명','PS Spec','판매 상태','상세'];   // 12-10 PS 표 유효기간 열 삭제
- $('#sb-conn').innerHTML=`<div class="bh">연결한 상품</div>${connStopBnr(po)}
+ { const sb=$('#dispStop'); if(sb) sb.innerHTML=connStopBnr(po); }   // 12-16 띠배너는 상세 정보 탭 메뉴 아래(#dispStop)로 옮겼다
+ $('#sb-conn').innerHTML=`<div class="bh">연결한 상품</div>
  <div class="cn-tbl"><table>${cnCols(ded)}<thead><tr>${cnHead(head,!po,!po)}</tr></thead><tbody>${rows||`<tr class="none"><td colspan="${head.length+(po?0:2)}">${po?'연결 상품을 추가하세요.':'EPC 상품 추가로 전시할 PS 상품 1개를 연결하세요'}</td></tr>`}</tbody></table></div>
  <div class="cn-foot"><button type="button" class="btn" id="connReset" ${E.conn.length?'':'disabled'}>초기화</button>${po?'<button type="button" class="btn primary" id="connAdd">EPC 상품 추가</button>':`<span title="${E.conn.length?PS_ONE:''}"><button type="button" class="btn primary" id="connAdd" ${E.conn.length?'disabled':''}>EPC 상품 추가</button></span>`}</div>`;
  $('#connAdd').addEventListener('click',po?openConnModal:openPsModal);
@@ -733,7 +734,7 @@ function connStopBnr(po){
  if(!L.length) return '';
  const nbPo=L.filter(x=>x.lv==='conn'&&x.s.block).length, nb=L.filter(x=>x.s.block).length;
  // 12-16 안내 문구 단락은 뺐다(제목 + 대상 목록만)
- return stopBnr({tone:nb?'blk':'pln',cls:'cn-stop',title:nbPo?`가입 불가 상품 ${nbPo}건이 연결되어 있습니다`:nb?'가입 불가 PS가 있는 상품이 연결되어 있습니다':'판매 중단 · 퇴출 예정 상품이 연결되어 있습니다',items:L.map(x=>stopLine(x.nm,x.s))});
+ return stopBnr({tone:nb?'blk':'pln',cls:'cn-stop',fold:'conn',open:true,title:nbPo?`가입 불가 상품 ${nbPo}건이 연결되어 있습니다`:nb?'가입 불가 PS가 있는 상품이 연결되어 있습니다':'판매 중단 · 퇴출 예정 상품이 연결되어 있습니다',items:L.map(x=>stopLine(x.nm,x.s))});
 }
 // 12-16 EPC 상품 조회 팝업은 띠배너 · 사유 문구 없이 배지만 보이고, 가입 불가 상품도 고를 수 있다
 // 12-01: 연결 상품 표의 버전은 앞의 v를 빼고 숫자만 보인다(v1.1 → 1.1)
@@ -2305,6 +2306,7 @@ function openTree(){
 // [저장하고 주문 프로세스 만들기] : 지금까지 입력한 내용을 임시저장하고 주문 프로세스 관리 등록 화면(order-v040.html?view=new)을 새 탭으로 연다
 function makeProc(){
  if(!confirm('지금까지 입력한 내용을 임시저장하고 주문 프로세스 등록 화면을 새 창으로 열까요?')) return;
+ if(!(E.conn||[]).length){ save(); return; }   // 12-16 연결 상품이 없으면 새 창을 열지 않고 저장 안내만
  window.open('/order-v040.html?view=new','_blank');
  save();
 }
@@ -3076,7 +3078,7 @@ $('#dockDim').addEventListener('click',()=>setDock(false));
 // ---------- 저장 ----------
 // ---------- 하단 고정 버튼 ----------
 // 등록: 저장 / 취소 · 상세: 목록 / 수정 / 승인요청(승인요청 취소) / 삭제 · 수정: 저장 / 취소
-// 저장은 필수 항목이 비어도 된다(목록에 '임시저장'). 승인요청은 상세에서 필수 섹션을 모두 채웠을 때만 보낸다
+// 저장은 필수 항목이 비어도 된다(목록에 '임시저장'). 단 12-16부터 연결 상품이 없으면 저장하지 않는다(save). 승인요청은 상세에서 필수 섹션을 모두 채웠을 때만 보낸다
 // appr = 목록의 상태(draft 임시저장 · req 승인요청 · done 승인완료 · reject 반려). 값이 없는 예전 전시는 목록과 같은 규칙으로 정한다
 const apprOf=d=>d.appr||(blockingV(d).length?'draft':'done');
 const STORE_FAIL=' (브라우저 저장소를 쓸 수 없어 새로고침하면 사라져요)';
@@ -3088,7 +3090,11 @@ function persist(d,bump){
  return saveList();
 }
 // 저장(등록 · 수정): 저장하면 상세로 간다. 승인완료 · 반려 전시를 고치면 다시 임시저장 상태가 된다(승인요청을 새로 해야 한다)
+// 12-16 연결 상품이 하나도 없으면 저장(임시저장 포함)하지 않는다 : 목록에는 연결 상품이 있는 전시만 남긴다. 연결 상품 섹션으로 이동하고 안내만 한다
+//  PO = 연결 PO, PS = 연결 PS, MP = 연결 MP(E.conn) 기준. [저장하고 주문 프로세스 만들기](makeProc)도 이 save를 거친다
+const NO_CONN_MSG='연결 상품이 없으면 저장할 수 없어요. 상품을 1개 이상 연결한 뒤 저장하세요';
 function save(){
+ if(!(E.conn||[]).length){ goSec('conn'); toast(NO_CONN_MSG); return false; }
  const d=clone(E); d.appr='draft'; const isNew=!d.id;
  const drop=0;   // 12-04: 요금제형이라고 이미지를 지우지 않는다(이미지 설정 Y/N 기준)
  const stored=persist(d,true), n=blockingV(d).length;

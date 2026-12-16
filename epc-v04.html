@@ -44,6 +44,8 @@
         <input type="text" id="fQ" placeholder="EPC 상품명, EPC ID 또는 Product Spec 입력" aria-label="검색어">
       </span>
       <span class="lf-g"><label class="lf-l" for="fSt">EPC 상태</label><select id="fSt"></select></span>
+      <!-- 12-16 판매 중단 체크 박스 : 켜고 [조회]하면 판매 중단 · 퇴출 예정이 있는 상품(PO 자신 또는 하위 PS, 가입 불가 포함)만 보인다 -->
+      <span class="lf-g lf-stop"><span class="lf-l">판매 중단</span><label class="lf-cb"><input type="checkbox" id="fStop">판매 중단 · 퇴출 예정 상품만</label></span>
     </div>
     <!-- 12-08: 상품분류체계(LV1 > LV2 > LV3) 종속 셀렉트 박스. 상위를 바꾸면 하위를 초기화하고 목록을 다시 채운다 -->
     <div class="lf-row">
@@ -54,8 +56,6 @@
     </div>
   </form>
   <!-- 12-04: 조회 결과 타이틀은 PG 기준정보관리 v0.4(payment-pg6.html)와 같게 .pm3-bar로 감싸 표 위 16px 여백을 두고, 건수 문구를 '조회 N건'으로 맞춘다 -->
-  <!-- 12-15: 판매 중단 · 퇴출 예정 상품 띠배너(src/epc-stop.ts). 대상이 없으면 비어 있다 -->
-  <div id="stopBnr"></div>
   <div class="pm3-bar"><h2 class="lst-count">조회 결과 <span>조회 <b id="lCount">0</b>건</span></h2></div>
 
   <div class="lst-tw"><table class="lst-table" id="listTable">
