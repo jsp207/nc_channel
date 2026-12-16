@@ -200,3 +200,7 @@ body.ul #listTable .ev-nmt{min-width:0;overflow:hidden;text-overflow:ellipsis}
 body.ul #listTable .ev-nmc>:is(.ev-chk,.es-bdg){flex:none}
 body.p4d .es-bnr.ev-stop{margin:24px 0 0}
 body.p4d .btn.pri:disabled{opacity:.45;cursor:not-allowed}
+
+/* 12-16 조회 조건 판매 중단 체크 박스 */
+body.ul #lFilter .lf-cb{display:inline-flex;align-items:center;gap:8px;height:40px;font-size:14px;color:#1A1A1A;cursor:pointer;white-space:nowrap}
+body.ul #lFilter .lf-cb input{width:18px;height:18px;margin:0;accent-color:#3617CE;cursor:pointer}

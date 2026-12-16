@@ -6,7 +6,8 @@
 /* 12-15 배지는 가입 불가 · 예정 구분 없이 모두 빨강(예정 배지도 가입 불가와 같은 색). 띠배너(.es-bnr)는 가입 불가 빨강 · 예정 주황 그대로 */
 .es-bdg.pln{background:#FEEFEE;border-color:#F5C2BE;color:#C0362C}
 
-.es-bnr{display:flex;align-items:flex-start;gap:10px;margin:0 0 16px;padding:12px 16px;border:1px solid;border-radius:8px;font-size:13px;line-height:1.6;color:#1A1A1A;text-align:left}
+/* 12-16 글꼴을 직접 둔다 : 상품 전시 화면(product-v041.html) 본문 글꼴(IBM Plex Sans KR)을 따르지 않고 EPC 화면과 같은 Pretendard */
+.es-bnr{display:flex;align-items:flex-start;gap:10px;margin:0 0 16px;padding:12px 16px;border:1px solid;border-radius:8px;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:13px;line-height:1.6;color:#1A1A1A;text-align:left}
 .es-bnr.blk{background:#FEF5F4;border-color:#F5C2BE}
 .es-bnr.pln{background:#FFF9EF;border-color:#F3D3A3}
 .es-bnr .es-ic{flex:none;width:18px;height:18px;margin-top:2px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
@@ -19,6 +20,23 @@
 .es-bnr li{margin:2px 0}
 .es-bnr li b{color:#1A1A1A;font-weight:600}
 .es-bnr a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+
+/* 12-16 접히는 띠배너(stopBnr fold) : 기본 접힘, 제목 줄을 누르면 대상 목록을 펼친다 */
+.es-bnr.es-fold{display:block;padding:0}
+.es-fold>summary{display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer;list-style:none;user-select:none}
+.es-fold>summary::-webkit-details-marker{display:none}
+.es-fold>summary:focus-visible{outline:2px solid #3617CE;outline-offset:-2px;border-radius:8px}
+.es-fold>summary .es-ic{margin-top:0}
+.es-fold .es-tg{display:inline-flex;align-items:center;margin-left:auto;flex:none;color:#454F59}
+.es-fold .es-tg svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.es-fold[open] .es-tg svg{transform:rotate(180deg)}
+.es-fold>.es-bd{padding:0 16px 12px 44px}
+.es-fold>.es-bd ul{margin-top:0}
+
+/* 12-16 대상 목록 아래 [더보기] 링크. 왼쪽을 목록 글자(ul padding 16px)와 같은 선에 맞춘다 */
+.es-bnr a.es-more{display:inline-flex;align-items:center;gap:2px;margin:6px 0 0 16px;font-size:13px;font-weight:600;color:#454F59;text-decoration:none}
+.es-bnr a.es-more:hover{color:#1A1A1A;text-decoration:underline}
+.es-bnr a.es-more svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 
 /* 상품 조회 팝업 : 가입불가 행 사유 */
 .es-why{display:block;margin-top:2px;font-size:11px;font-weight:400;color:#C0362C}

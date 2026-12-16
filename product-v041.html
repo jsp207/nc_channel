@@ -22,6 +22,11 @@
     <style data-mode="edit">
       /* 상품 전시 관리 v0.4 (12-02: v0.3.1 최종을 v0.4로 변경, 파일 product-v031.html → product-v040.html) · 이전: 상품 전시 관리 v0.3.1 최종 (11-25: v0.3.1 · v0.3.2를 합쳐 v0.3.1로 관리 · 목록 · 등록 한 파일 · 11-25 시안 반영) · 이전 v0.3.2 작업분 (product-v031.html v0.3.1 복사본 · 공통 속성(BSS Override) · 노출 채널 안에 채널별 노출 제어(가입유형 · 할부 · 바로픽업/도착 · 기프트/티다팩) 추가) · 이전: 상품 전시 관리 v0.3.1 (product-v030.html v0.3 복사본 · 공통 / 통합 앱 전용 영역 구분, 노출 채널 위치 변경, 주문 프로세스 연동 단순화 + 채널 관리 항목 노출 체크) · 이전: 상품 전시 관리 v0.3 (product-v024.html v0.2.4 복사본 · ref/product-admin-prototype-v30.html 검토 → 연관 및 유사 상품: 사용 여부 · 수급 라디오) · 이전: 상품 전시 관리 v0.2.4 (product-v023.html v0.2.3 복사본 · ref/product-admin-prototype-v024.html 주문 구성 방식 · 주문 추가 코너 반영, 주문 구성안 = 주문 프로세스 관리 v0.2.3(order-v023.html) 목록) · 화면 스타일은 product-v013.html과 맞춘다 */
       [hidden]{display:none!important}
+      /* 12-16 등록 · 수정 · 상세 글꼴을 목록(list-unified.css body.ul) · EPC 상품 관리와 같은 Pretendard로 맞춘다.
+         공통 style.css(body) · order5-container.css(#ctnSecs)의 IBM Plex Sans KR을 이 화면에서만 덮는다. 크기 14px · 본문색 #20293b는 목록과 같아 그대로 */
+      /* style.css · order5-container.css가 이 style 뒤에 들어오므로 선택자를 한 단계 높인다(html body · #v-edit #ctnSecs) */
+      html body,#v-edit #ctnSecs{font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;letter-spacing:-.2px}
+      textarea{font-family:inherit}
       #v-edit .builder{grid-template-columns:340px minmax(0,1fr);border-top:0;padding-top:0}
       /* 11-30 상단(주문 프로세스 관리 order-v040.html과 같은 모양) */
       .pg-crumb{display:flex;align-items:center;gap:9px;font-size:11px;color:var(--muted);margin:0 0 10px}
@@ -35,7 +40,8 @@
       .pg-tab{position:relative;border:0;background:none;padding:12px 14px;font:inherit;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
       .pg-tab.on{color:var(--accent);font-weight:600;border-color:var(--accent)}
       .pg-tab .nb{position:absolute;top:2px;right:-2px;width:14px;height:14px;border-radius:50%;background:#ef3b3b;color:#fff;font-size:9px;font-style:normal;font-weight:700;display:grid;place-items:center;line-height:1}
-      #v-edit.hist-on .builder,#v-edit.hist-on #editingBar{display:none}
+      #v-edit.hist-on .builder,#v-edit.hist-on #editingBar,#v-edit.hist-on #dispStop{display:none}
+      #dispStop .es-bnr{margin:0 0 24px}  /* 12-16 띠배너와 아래 미리보기 · 섹션 사이 */
       .pg-hist{margin:0 0 96px}
       .pg-hist td.l{text-align:left}
       .pg-hist .btn.sm{height:24px;padding:0 12px;border-radius:9999px;font-size:11px}
@@ -1385,6 +1391,29 @@
       #chsetBox .grp-info{margin:0 0 14px}  /* 12-08 탭 메뉴 아래 */
       .grp-none{display:inline-block;margin-left:12px;font-size:12px;color:var(--muted)}
       #sb-sim .srch-radio label.dis{color:#A3A9B5;cursor:not-allowed}
+      /* 12-16 글자 크기를 목록(list-unified.css body.ul) 기준으로 맞춘다 : 항목명 · 값 · 표 머리 · 표 칸 14px, 표 안 버튼 12.5px, 표 안 배지(칩) 12px.
+         style.css 등이 이 style 뒤에 들어오고 섹션별 규칙(#sb-ch .ft-v 등)이 많아 #v-edit를 앞에 붙여 이 블록이 이기게 한다. 보조 설명(small · 힌트)은 그대로 둔다 */
+      #v-edit .ft-l,#v-edit #ctnSecs .o5det .ft-l{font-size:14px}
+      #v-edit .ft-v,#v-edit #sb-ch .ft-v,#v-edit #chsetBox .ft-v,#v-edit .ro-tbl .ft-v{font-size:14px}
+      #v-edit .cn-tbl table,#v-edit .cn-tbl th,#v-edit .cn-tbl td,#v-edit .cl th,#v-edit .cl td{font-size:14px}
+      #v-edit .cn-tbl .btn.sm,#v-edit .cl .btn.sm{font-size:12.5px}
+      #v-edit .cn-tbl .chip,#v-edit .cn-tbl .gtag,#v-edit .cl .chip,#v-edit .cl .pill{font-size:12px}
+      /* 12-16 연결 상품 · 주문 프로세스 표 열 폭 : 글자 14px에 맞춰 다시 나눈다. 표가 본문 폭(862px 안팎)을 넘지 않게 min-width 900px을 풀고,
+         짧은 값 열(코드 · 버전 · LV2 · LV3 · Spec · 공제 · 상세)은 고정 폭, 나머지(상품명 · 상품 영문명 / 프로세스명)가 남는 폭을 나눠 갖는다.
+         상세 열 : 수정 · 등록은 [보기][연결 해제] 두 버튼(148px), 상세(읽기 전용 #form.ro)는 [보기] 하나(68px) */
+      #v-edit :is(#sb-conn,#sb-order) .cn-tbl table{min-width:0}
+      #v-edit :is(#sb-conn,#sb-order) .cn-tbl :is(th,td){padding-left:8px;padding-right:8px}
+      #v-edit :is(#sb-conn,#sb-order) .cn-tbl col.c-id{width:92px}
+      #v-edit :is(#sb-conn,#sb-order) .cn-tbl col.c-ver{width:48px}
+      #v-edit :is(#sb-conn,#sb-order) .cn-tbl col.c-a{width:88px}
+      #v-edit :is(#sb-conn,#sb-order) .cn-tbl col.c-b{width:104px}
+      #v-edit :is(#sb-conn,#sb-order) .cn-tbl col.c-sp{width:104px}
+      #v-edit :is(#sb-conn,#sb-order) .cn-tbl col.c-ded{width:80px}
+      #v-edit :is(#sb-conn,#sb-order) .cn-tbl col.c-act{width:148px}
+      #v-edit #form.ro :is(#sb-conn,#sb-order) .cn-tbl col.c-act{width:68px}
+      #v-edit :is(#sb-conn,#sb-order) .cn-tbl th{white-space:normal;word-break:keep-all}  /* '공제 항목 반영' 등 긴 머리글은 2줄 */
+      #v-edit :is(#sb-conn,#sb-order) .cn-tbl td{word-break:keep-all}  /* 상품명은 단어 단위로 줄바꿈(256GB / 실버가 글자 중간에서 끊기지 않게) */
+      #v-edit :is(#sb-conn,#sb-order) .cn-acts{display:inline-flex;gap:4px;flex-wrap:nowrap}
 </style>
   </head>
   <body>
@@ -1403,6 +1432,8 @@
   <div class="pg-hr"></div>
   <div class="pg-tabs" id="pgTabs" role="tablist" aria-label="전시 상세" hidden><button type="button" class="pg-tab on" role="tab" data-t="info" aria-selected="true">상세 정보</button><button type="button" class="pg-tab" role="tab" data-t="hist" aria-selected="false">변경/승인 이력<i class="nb" id="histNew" hidden>N</i></button></div>
   <div class="editing" id="editingBar"><span id="editingTxt"></span></div>
+  <!-- 12-16 판매 중단 · 퇴출 예정 띠배너 : 연결 상품 섹션 안에서 상세 정보 탭 메뉴 아래(등록 · 수정은 제목 구분선 아래)로 옮겼다. 기본 펼침. 변경/승인 이력 탭에서는 숨긴다 -->
+  <div id="dispStop"></div>
   <!-- 변경/승인 이력 탭: 상세 정보(.builder)를 숨기고 이 표를 보인다 -->
   <section class="pg-hist" id="paneHist" aria-label="변경/승인 이력" hidden>
     <div class="cn-tbl"><table>
@@ -1541,26 +1572,14 @@
     </div>
   </form>
 
-  <!-- 12-02 SB: 조회 결과 제목 오른쪽 = 일괄 변경 항목 선택 상자 + [일괄 변경]. 행을 고르고 항목을 정한 뒤 누르면 일괄 변경 레이어 팝업(#dlgBulk)이 열린다.
-       고른 항목은 팝업에서 [변경]이 체크된 채로 열리고, 전체 항목은 체크 없이 연다 -->
   <!-- 12-15 판매 중단 · 퇴출 예정 상품이 연결된 전시 띠배너(src/display-list-v041.ts · src/epc-stop.ts). 대상이 없으면 비어 있다 -->
   <div id="stopBnr"></div>
   <div class="dl-rhead">
     <h2 class="lst-count">조회 결과 <span><b id="lCount">0</b>건</span></h2>
-    <div class="dl-bulk" aria-label="일괄 변경">
-      <select id="bulkField" aria-label="일괄 변경 항목">
-        <option value="">일괄 변경 항목 선택</option>
-        <option value="all">전체 항목</option>
-        <optgroup label="전시 채널">
-          <option value="ch">전시 채널</option>
-          <option value="stock">채널별 재고</option><option value="join">가입 유형</option><option value="months">할부 개월 수</option>
-          <option value="ship">배송 방식</option><option value="svc">노출 서비스</option>
-        </optgroup>
-        <optgroup label="전시 정보">
-          <option value="disp">전시 여부</option><option value="period">전시 기간</option>
-        </optgroup>
-      </select>
-      <button class="btn" type="button" id="bulkGo">일괄 변경</button>
+    <!-- 12-16 일괄 변경(항목 선택 상자 · [일괄 변경])은 뺐다. 하단 왼쪽에 있던 [승인 요청](구 다건 승인 요청) · [엑셀 다운로드]를 이 자리로 옮겼다 -->
+    <div class="dl-bulk dl-acts">
+      <button class="btn" type="button" id="btnApprReq">승인 요청</button>
+      <button class="btn" type="button" id="btnExport">엑셀 다운로드</button>
     </div>
   </div>
   <p class="pb-selall" id="selAllBar" hidden></p>
@@ -1573,7 +1592,7 @@
       <th>전시 ID</th>
       <th>버전</th>
       <th>전시명</th>
-      <th>전시 채널</th>
+      <th>전시 대상</th>  <!-- 12-16 전시 채널 → 전시 대상 -->
       <th>고객 선택 방식</th>
       <th class="c">운영 상태</th>
       <th class="c">승인 상태</th>
@@ -1585,12 +1604,9 @@
     </tr></thead>
     <tbody></tbody>
   </table></div>
-  <!-- 12-01 SB: 하단 한 줄 = 다건 승인 요청 · 엑셀 다운로드(왼쪽) · 페이지 번호(가운데) · 등록(오른쪽) -->
+  <!-- 12-16 하단 한 줄 = 페이지 번호(가운데) · 등록(오른쪽). [승인 요청] · [엑셀 다운로드]는 조회 결과 오른쪽 위로 옮겼다. 왼쪽 빈 칸은 가운데 정렬을 지키려고 둔다 -->
   <div class="lst-bottom">
-  <div class="lst-foot dl-foot-l">
-    <button class="btn lg" type="button" id="btnApprReq">다건 승인 요청</button>
-    <button class="btn lg" type="button" id="btnExport">엑셀 다운로드</button>
-  </div>
+  <div class="lst-foot dl-foot-l"></div>
   <nav class="lst-pager" id="pager" aria-label="페이지"></nav>
   <div class="lst-foot">
     <button class="btn primary lg" type="button" id="lNew">등록</button>
@@ -1636,22 +1652,6 @@
 </div>
 <!-- 목록 화면 팝업 · 안내(목록 모드일 때만 꺼내 붙인다) -->
 <template data-list="body">
-<!-- ===== 2. 일괄 변경 레이어 팝업 (12-02 SB) =====
-     대상 상품 · 전시 채널(+ 채널별 설정: 통합 App · Web) · 전시 정보(기본 설정). 항목마다 [변경]을 체크한 것만 적용. 내용은 src/display-list-v041.ts bkRender()가 그린다 -->
-<dialog class="pb-dlg bk-dlg" id="dlgBulk" aria-labelledby="bkTitle">
-  <div class="pb-dlg-in">
-    <header class="pb-dlg-h bk-head"><h2 id="bkTitle">일괄 변경</h2><button class="pb-x bk-x" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
-    <div class="pb-dlg-b bk-body" id="bkBody"></div>
-    <footer class="bk-foot">
-      <p class="bk-info" id="bkMsgWrap"><span class="bk-ic" aria-hidden="true">!</span><span id="bkMsg" aria-live="polite">변경할 항목을 체크하세요.</span></p>
-      <div class="bk-btns">
-        <button class="btn lg" type="button" data-close>취소</button>
-        <button class="btn primary lg" type="button" id="bkApply" disabled>적용</button>
-      </div>
-    </footer>
-  </div>
-</dialog>
-
 <!-- ===== 3. 엑셀 업로드 팝업 ===== -->
 <dialog class="pb-dlg" id="dlgUpload" aria-labelledby="uTitle">
   <div class="pb-dlg-in">

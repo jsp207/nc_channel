@@ -391,7 +391,7 @@ export function initDetail({ EPC_ID, PAGE_FILE }) {
     const s = stopOf(p), L = psStops(p).filter(() => !BLOCK());
     if (!s && !L.length) return '';
     const items = L.map(x => stopLine(`PS ${x.ps.name}(${x.ps.id})`, x.s));
-    if (s) return stopBnr({ tone: s.block ? 'blk' : 'pln', cls: 'ev-stop',
+    if (s) return stopBnr({ tone: s.block ? 'blk' : 'pln', cls: 'ev-stop',   // 12-16 접기 · 펼치기 없이 항상 펼친다
       title: s.block ? `가입 불가 · ${s.at} ${s.type} 예정 (${dLabel(s)})` : `${s.type} 예정 · ${s.at} (${dLabel(s)})`,
       text: `${s.from}부터 신규가입이 불가합니다.`,   // 12-15 문구 축약 : 가입 불가 · 예정 모두 같은 문장(정책 설명 · 콘텐츠 수정 · 상품 전시 연결 제한 안내 · 수정 중 안내 삭제). 제한 동작은 그대로
       items });

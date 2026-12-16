@@ -64,7 +64,19 @@ export const stopLine = (name, s) => `<b>${esc(name)}</b> · ${esc(s.type)} 예�
  */
 export function stopBnr(o) {
   const items = (o.items || []).filter(Boolean);
+  const ic = '<svg class="es-ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25"/><path d="M10 5.8v5.2M10 13.6v.6"/></svg>';
+  // 12-16 o.more = { href, label } : 대상 목록 아래 [더보기] 링크(상품 전시 목록 → EPC 상품 관리)
+  const more = o.more ? `<a class="es-more" href="${esc(o.more.href)}">${esc(o.more.label || '더보기')}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg></a>` : '';
+  const body = `${o.text ? `<p>${o.text}</p>` : ''}${items.length ? `<ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>` : ''}${more}`;
+  // 12-16 o.fold = 접기 상태를 기억할 키. 주면 제목 줄만 보이는 접힌 띠배너(기본 접힘). 제목 줄을 누르면 대상 목록을 펼치고 접는다(12-16 오른쪽은 화살표만, '펼치기 · 접기' 글자 없음)
+  //  화면을 다시 그려도(조회 · 연결 변경) 사용자가 펼친 상태는 FOLD_OPEN에 남아 그대로 유지된다(새로고침하면 다시 접힘)
+  //  12-16 o.open = true면 처음에 펼친 상태(사용자가 접으면 접힌 상태를 기억)
+  if (o.fold && body) return `<details class="es-bnr es-fold ${o.tone === 'blk' ? 'blk' : 'pln'} ${o.cls || ''}" data-fold="${esc(o.fold)}" role="status"${(FOLD_OPEN.has(o.fold) ? FOLD_OPEN.get(o.fold) : !!o.open) ? ' open' : ''}>
+    <summary>${ic}<b class="es-t">${esc(o.title)}</b><span class="es-tg" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></span></summary>
+    <div class="es-bd">${body}</div></details>`;
   return `<div class="es-bnr ${o.tone === 'blk' ? 'blk' : 'pln'} ${o.cls || ''}" role="status">
-    <svg class="es-ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25"/><path d="M10 5.8v5.2M10 13.6v.6"/></svg>
-    <div class="es-bd"><b class="es-t">${esc(o.title)}</b>${o.text ? `<p>${o.text}</p>` : ''}${items.length ? `<ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>` : ''}</div></div>`;
+    ${ic}
+    <div class="es-bd"><b class="es-t">${esc(o.title)}</b>${body}</div></div>`;
 }
+const FOLD_OPEN = new Map();   // 키 → 사용자가 마지막으로 둔 상태(true 펼침 · false 접힘). 없으면 o.open 기본값
+document.addEventListener('toggle', e => { const d = e.target; if (!(d instanceof HTMLElement) || !d.matches('details.es-fold')) return; FOLD_OPEN.set(d.dataset.fold, d.open); }, true);

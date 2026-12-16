@@ -13,9 +13,10 @@ import { poTpls, tplBy, nowStamp } from "./display-data";
 import { ST_LIST, epcRow, epcExport, epcCsv } from "./epc-export";
 import { initDetail as initDetailV04 } from "./epc-v04-detail";
 import { dispCountHtml, openDispModal, boChkCount } from "./epc-v04-shared";
-// 12-15 판매 중단 · 퇴출 예정 : EPC 상품명 옆 배지 + 조회 결과 위 띠배너
-import { stopOf, joinBlocked, psStops } from "./data/epc";
-import { poStopBdgsS, stopBnr, stopLine } from "./epc-stop";
+// 12-15 판매 중단 · 퇴출 예정 : EPC 상품명 옆 배지 (12-16 조회 결과 위 띠배너는 뺐다)
+// 12-16 판매 중단 띠배너를 빼면서 stopOf · joinBlocked · psStops import도 뺐다(배지는 epc-stop.ts가 판정)
+import { poStopBdgsS } from "./epc-stop";
+import { stopOf, psStops } from "./data/epc";
 
 requireAuthentication();
 
@@ -54,7 +55,9 @@ function initList() {
   // 12-08 상품분류체계: LV1 > LV2 > LV3 종속 셀렉트 박스. 상위를 바꾸면 하위를 '전체'로 초기화하고 하위 옵션을 다시 채운다
   //  LV3가 없는 LV2(마케팅 프로그램)는 LV3를 '해당 없음'으로 비활성화. 미확정 LV3(SKB기업솔루션 · 기술서비스)는 '(미확정)'을 붙여 고를 수 없게 둔다
   const FILTERS = { fKey: 'key', fQ: 'q', fLv1: 'lv1', fLv2: 'lv2', fLv3: 'lv3', fSt: 'st' };
-  const ST_DEF = () => ({ key: 'all', q: '', lv1: '', lv2: '', lv3: '', st: '' });
+  const ST_DEF = () => ({ key: 'all', q: '', lv1: '', lv2: '', lv3: '', st: '', stop: false });
+  // 12-16 판매 중단 체크 박스 : PO 자신 또는 하위 PS에 판매 중단 · 퇴출 예정일이 있는 상품(가입 불가 포함)
+  const hasStop = p => !!p && (!!stopOf(p) || psStops(p).length > 0);
   const st = { ...ST_DEF(), page: 1 };
   const fill = (id, list) => { $(`#${id}`).innerHTML = ['', ...list].map(v => `<option value="${esc(v)}">${esc(v || '전체')}</option>`).join(''); };
   const fillLv3 = () => { const l2 = $('#fLv2').value, s = $('#fLv3'); s.innerHTML = lv3Opts(l2, $('#fLv1').value, ''); s.disabled = noLv3(l2); };
@@ -67,10 +70,11 @@ function initList() {
     const q = st.q.toLowerCase();
     const has = v => v.toLowerCase().includes(q);
     const hitQ = r => !q || (st.key === 'name' ? has(r.name) : st.key === 'epc' ? has(r.epc) : st.key === 'spec' ? has(r.spec) || has(r.specId) : has(r.name) || has(r.epc) || has(r.spec) || has(r.specId) || has(r.po));
-    return ROWS.filter(r => hitQ(r) && (!st.lv1 || r.lv1 === st.lv1) && (!st.lv2 || r.lv2 === st.lv2) && (!st.lv3 || r.lv3 === st.lv3) && (!st.st || r.st === st.st));
+    return ROWS.filter(r => hitQ(r) && (!st.lv1 || r.lv1 === st.lv1) && (!st.lv2 || r.lv2 === st.lv2) && (!st.lv3 || r.lv3 === st.lv3) && (!st.st || r.st === st.st) && (!st.stop || hasStop(r.p)));
   }
   function applyFilter() {
     Object.entries(FILTERS).forEach(([id, k]) => st[k] = $('#' + id).value.trim());
+    st.stop = $('#fStop').checked;
     st.page = 1;
     render();
   }
@@ -80,6 +84,7 @@ function initList() {
     const def = ST_DEF();
     $('#fLv1').value = ''; fillLv2();
     Object.entries(FILTERS).forEach(([id, k]) => $('#' + id).value = def[k]);
+    $('#fStop').checked = def.stop;
     applyFilter();
   });
 
@@ -117,20 +122,7 @@ function initList() {
     $('#lCount').textContent = list.length.toLocaleString();
     $('#pager').innerHTML = pagerHtml(st.page, pages);
   }
-  // 12-15 판매 중단 · 퇴출 예정 띠배너 : 조회 조건과 상관없이 전체 EPC 상품 기준. 가입 불가(예정일 30일 전 이후)가 하나라도 있으면 빨강
-  //  대상 : PO 자신의 예정 + 하위 PS의 예정. 상품명을 누르면 상세로 이동
-  //  12-16 상품 전시 목록 · 상세 띠배너와 맞춤 : 안내 문구 단락 없음(제목 + 대상 목록만), 대상 1건당 1줄
-  //   줄 형식 = [EPC ID 상품명(링크)] · (하위 PS면 'PS 이름') · {가입중단|퇴출} 예정일 YYYY-MM-DD (D-n)
-  function rStop() {
-    const L = EPC_ALL.flatMap(p => { const s = stopOf(p);
-      return [...(s ? [{ p, s, nm: '' }] : []), ...(joinBlocked(p) ? [] : psStops(p).map(x => ({ p, s: x.s, nm: `PS ${x.ps.name}` })))]; })
-      .sort((a, b) => (b.s.block - a.s.block) || a.s.at.localeCompare(b.s.at));
-    const nb = L.filter(x => x.s.block).length, box = $('#stopBnr');
-    box.innerHTML = !L.length ? '' : stopBnr({ tone: nb ? 'blk' : 'pln',
-      title: `판매 중단 · 퇴출 예정 상품 ${L.length}건${nb ? ` (가입 불가 포함 ${nb}건)` : ''}`,
-      items: L.map(x => `<b><a href="${detailHref(x.p.epc)}">${esc(x.p.epc)} ${esc(x.p.name)}</a></b> · ${x.nm ? `${esc(x.nm)} · ` : ''}${stopLine('', x.s).replace(/^<b><\/b> · /, '')}`) });
-  }
-  rStop();
+  // 12-16 판매 중단 · 퇴출 예정 띠배너는 EPC 상품 관리 목록에서 뺐다. 대상 상품은 상품명 옆 배지(가입 불가 · 중단 예정 등)로만 보인다
   // 12-05 전시정보 N건을 누르면 이 상품을 연결한 전시 목록 팝업
   $('#listTable').addEventListener('click', e => { const b = e.target.closest('[data-a="disp"]'); if (b) openDispModal(poBy(b.dataset.po)); });
   $('#pager').addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (!b || b.disabled) return; st.page = +b.dataset.p; render(); });
