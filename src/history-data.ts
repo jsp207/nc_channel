@@ -72,6 +72,7 @@ export const SCREENS: Screen[] = [
   { menu: '상품 그룹 관리', ver: '0.1', screen: '상세', file: 'product-group-detail.html', date: '2026-12-08', note: '상세 정보 · 변경 이력 탭. 적용 전시 수 [적용 전시 상품] 팝업' },
   { menu: '상품 그룹 관리', ver: '0.1', screen: '등록', file: 'product-group-form.html', date: '2026-12-08', note: '등록 · 수정. EPC 상품 불러오기 팝업. 적용 대상 영역은 숨김(새 그룹은 공통 적용)' },
 
+  { menu: '상품 콘텐츠 관리', ver: '0.4.1', screen: '목록·등록', file: 'product-content-v041.html', date: '2026-12-17', note: '12-17 시안 반영. 목록 · 등록 · 상세 한 파일(파라미터 없음 = 목록, ?view=new = 등록, ?id=콘텐츠 ID = 상세, 상품 전시 관리 v0.4.1과 같은 규칙). 목록: 조회 조건(콘텐츠명 / 콘텐츠 ID) · 검색어 · 분류 · 상품 유형, 조회 결과(No. · 콘텐츠 ID · 콘텐츠명 · 분류 · 상품 유형 · 적용 상품 수 · 최종 수정자 · 최종 수정 일시). 등록: 상품 콘텐츠 · 상품정보고시(TBD) 탭, 콘텐츠명 · 상품 유형(LV3) · 본문 에디터, [불러오기] 팝업(기존 콘텐츠 본문 복사, 동작은 전제 · 미확정), [취소] [저장]. 12-17 상세 추가: 목록 콘텐츠 ID를 누르면 상세(읽기 전용, 결제관리 상세 모양 : 기본 정보 · 본문 · 처리 정보, [목록]). 적용 상품 수를 상품 그룹 관리 적용 전시 수와 같은 방식으로 변경(상품 전시 중 연결 상품 LV3 = 콘텐츠 상품 유형인 전시 수, 상세 [적용 전시 상품] 팝업)' },
   { menu: '상품 콘텐츠 관리', ver: '0.2', screen: '변경이력조회', file: 'product-content-v02-history.html', date: '2026-11-18' },
   { menu: '상품 콘텐츠 관리', ver: '0.2', screen: '목록·상세', file: 'product-content-v02.html', date: '2026-11-17' },
   { menu: '상품 콘텐츠 관리', ver: '0.1', screen: '목록·상세', file: 'product-content.html', date: '2026-10-26' },
@@ -170,7 +171,7 @@ export const SCREENS: Screen[] = [
 export const POLICIES: Record<Tab, Policy[]> = {
   prod: [
     { name: 'EPC 상품분류체계 정책', ver: '0.1', file: 'epc-category-policy.html', date: '2026-12-09', note: 'LV1 · LV2 · LV3 분류 기준(Confluence NOVA_통합기획 > (1) 상품분류체계, 2026-12-08 조회), 마케팅 프로그램 · Product Spec 유형 · 종속 셀렉트 박스 규칙 · 이전 분류 대응',
-      for: [{ menu: 'EPC 상품 관리', ver: '0.4' }, ...['0.4.1', '0.4-B', '0.4-A', '0.4'].map(ver => ({ menu: '상품 전시 관리', ver }))] },
+      for: [{ menu: 'EPC 상품 관리', ver: '0.4' }, ...['0.4.1', '0.4-B', '0.4-A', '0.4'].map(ver => ({ menu: '상품 전시 관리', ver })), { menu: '상품 콘텐츠 관리', ver: '0.4.1' }] },
     { name: 'EPC 버전 정책', ver: '0.1', file: 'epc-version-policy.html', date: '2026-12-05', note: 'BO 설정(노출 ON/OFF · BO 수정값)의 항목 분류 · 버전 단위 저장 · 새 버전 승계 · EPC 변경 확인 필요 · 이전 버전 조회 규칙',
       for: [{ menu: 'EPC 상품 관리', ver: '0.4' }] },
     { name: '상품 기준·정책', ver: '0.1', file: 'policy.html', date: '2026-09-23',

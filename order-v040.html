@@ -2060,6 +2060,7 @@ html body .st31{padding:3px 8px !important;font-size:12px !important;font-weight
     <div class="sheet" id="scrList">
       <div class="crumb2"><span>홈</span><span>주문 관리</span><span>주문 프로세스 관리</span></div>
       <h1>주문 프로세스 관리</h1>
+      <div class="hr"></div>  <!-- 12-17 다른 목록과 같이 제목 아래 구분선(list-unified.css #scrList>.hr : 위 24px · 아래 28px) -->
       <div class="lfilter">
         <div class="lf-row">
           <div class="lf-i"><span class="lt">사용 여부</span><div class="rad"><label><input type="radio" name="luse" value="" checked>전체</label><label><input type="radio" name="luse" value="Y">Y</label><label><input type="radio" name="luse" value="N">N</label></div></div>
@@ -2356,7 +2357,8 @@ var mkSim=function(){return [
 // CAT_P(상품 대상 주문 유형)는 요구사항에서 빠져 삭제했다. 예전 데이터를 걸러 내는 데만 쓴다
 var CAT_P='상품 대상 주문 유형', CAT_O='주문 대상 상품 유형', CAT_T=['이동전화 요금제형','이동전화형 + 이동전화 요금제형','이동전화 요금제형 + 이동전화 서비스 기반 옵션형','이동전화형 + 이동전화 요금제형 + 이동전화 서비스 기반 옵션형','이동전화형',
   // 상품 유형 추가 (상품 전시의 LV3 조합 기준)
-  '태블릿형 + 이동전화 요금제형','Wearable형 + 이동전화 요금제형','이동전화 서비스 기반 옵션형','이동전화 기반 제휴서비스','플랫폼','로밍 요금제','태블릿형','Wearable형','IoT형','보험형','클럽형','앱 서비스','SKT기업솔루션'];
+  '태블릿형 + 이동전화 요금제형','Wearable형 + 이동전화 요금제형','이동전화 서비스 기반 옵션형','이동전화 기반 제휴서비스','플랫폼','로밍 요금제','태블릿형','Wearable형','IoT형','보험형','클럽형','앱 서비스','SKT기업솔루션',
+  '이동전화형 + 이동전화 요금제형 + 플랫폼'];   // 12-17 인덱스 18 : 상품 전시 000003(단말 + 요금제 + 구독)용 (TP-ORD-013)
 // 12-09 EPC 상품분류체계 정책(epc-category-policy.html)의 LV1 상품 LV3 중 주문 유형이 없던 7개를 단독 유형으로 추가했다. [전제] 이 유형의 샘플 프로세스는 아직 없다
 /* 프로세스 목록 (2026-11-08 전수 정리) : 주문 유형(CAT_T)마다 1개, 이름 · 코너 구성은 상품 정책(LV3 조합)에 맞춘다.
    예전 목록은 같은 이름이 20여 번씩 반복되고 이름과 유형이 맞지 않아(예 : 단말 기기변경 → 이동전화형 + 요금제형) 모두 뺐다.
@@ -2367,6 +2369,9 @@ var mkDev=function(){return [   // 이동전화형 + 이동전화 요금제형 :
    {name:'기기 가입하기',scr:'NC-ORD-031-0',corners:[cOrdInfo(),cShip(),cBill(),cPm(),cPg(),cTot()]},
    {name:'기기 최종 약관 동의',scr:'NC-PAY-021-0',corners:[cTerm()]},
    {name:'주문 완료',scr:'NC-ORD-033-0',corners:[cDone()]}];};
+// 12-17 TP-ORD-013 : 휴대폰 + 요금제(mkDev)에 구독 상품 선택 코너를 더한다. [임시] 코너 ID CN-ORD-0090은 시연용(확정 필요). src/order-process-data.ts와 같다
+function cSubs(){return C('구독 상품 선택','CN-ORD-0090','상품 연동',{opts:['YouTube Premium','Netflix 스탠다드','T우주 패스','구독 없이 주문 진행']})}
+var mkDevSub=function(){var st=mkDev();st[1].corners.unshift(cSubs());return st;};
 var mkDevOpt=function(){var st=mkDev();st[1].corners.unshift(cIns(),cAddv());return st;};   // + 이동전화 서비스 기반 옵션형 (보험 · 부가서비스)
 var mkDevKeep=function(){return [   // 이동전화형 : 기기변경 · 기존 요금제 유지 (요금제 · 할인 방법 · 가입 방식 코너 없음)
    {name:'상품상세_기기상품_메인',scr:'NC-PRD-005-0',corners:[cInfo(),cDeliv(),cPay(),cSim(),cGift(),cTda(),cCmp()]},
@@ -2396,7 +2401,9 @@ var PROC_LIST=[   // [ID, 주문 유형(CAT_T), 프로세스명, 구성, 전시�
   ['TP-ORD-010',CAT_T[9],'T우주 구독 가입 프로세스',mkAdd('구독 가입하기',function(){return [cCard(),cPg(),cTot()]}),9,'2026.10.20 11:30'],
   ['TP-ORD-011',CAT_T[10],'로밍 상품 가입 프로세스 (사용 중 회선)',mkAdd('로밍 가입하기',function(){return [cPm(),cTot()]}),6,'2026.10.19 14:00'],
   // 12-02 상품 전시 연동 시연 케이스 : 상품 전시에서 이동전화형 상품(단말)만 연결하면 상품 유형이 '이동전화형'이 되므로, 같은 주문 유형으로 휴대폰 + 요금제 가입(TP-ORD-002) 구성을 그대로 쓴다. 요금제는 요금제 선택 코너에서 고른다
-  ['TP-ORD-012',CAT_T[4],'휴대폰 + 요금제 가입 프로세스 (이동전화형)',mkDemo,0,'2026.12.02 10:00']
+  ['TP-ORD-012',CAT_T[4],'휴대폰 + 요금제 가입 프로세스 (이동전화형)',mkDemo,0,'2026.12.02 10:00'],
+  // 12-17 상품 전시 시드 000003(iPhone 18 Pro + 베스트요금제 + 구독) 연결용
+  ['TP-ORD-013',CAT_T[18],'휴대폰 + 요금제 + 구독 가입 프로세스',mkDevSub,1,'2026.12.17 10:00']
 ];
 var COPYLIST=PROC_LIST.map(function(r){return {id:r[0],n:r[2],cat:r[1],mk:r[3]}});
 var DATA=[], BY='김프로(P000200)', NOW='2026.10.11 14:30';

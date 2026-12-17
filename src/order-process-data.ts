@@ -11,7 +11,9 @@ export const PROC_KEY = 'nova.order5.processes';
 export const PROC_CATS = ['이동전화 요금제형', '이동전화형 + 이동전화 요금제형', '이동전화 요금제형 + 이동전화 서비스 기반 옵션형', '이동전화형 + 이동전화 요금제형 + 이동전화 서비스 기반 옵션형', '이동전화형',
  '태블릿형 + 이동전화 요금제형', 'Wearable형 + 이동전화 요금제형', '이동전화 서비스 기반 옵션형', '이동전화 기반 제휴서비스', '플랫폼', '로밍 요금제',
  // 12-09 EPC 상품분류체계 정책의 LV1 상품 LV3 중 주문 유형이 없던 7개(단독 유형). [전제] 샘플 프로세스 없음. 기존 인덱스(PROC_LIST)를 지키려고 뒤에 붙인다
- '태블릿형', 'Wearable형', 'IoT형', '보험형', '클럽형', '앱 서비스', 'SKT기업솔루션'];
+ '태블릿형', 'Wearable형', 'IoT형', '보험형', '클럽형', '앱 서비스', 'SKT기업솔루션',
+ // 12-17 상품 전시 000003(단말 + 요금제 + 구독)과 맞는 주문 유형. 인덱스 18 (TP-ORD-013)
+ '이동전화형 + 이동전화 요금제형 + 플랫폼'];
 export const PROC_APS = ['임시 저장', '승인 대기', '승인 완료', '반려', '요청 취소'];
 
 // ---------- 샘플 (order-v024.html PROC_LIST와 같은 목록) ----------
@@ -52,6 +54,9 @@ const mkDev = () => [
  S('상품상세_기기상품_메인', 'NC-PRD-005-0', [cInfo(), cDeliv(), cPre(), cJoin(), cPay(), cPlan(), cCont(), cSim(), cGift(), cTda(), cCmp()]),
  S('상품상세_기기상품_선택 상품 선택', 'NC-PRD-030-0', [cCard(), cDisc()]),
  S('기기 가입하기', 'NC-ORD-031-0', [cOrdInfo(), cShip(), cBill(), cPm(), cPg(), cTot()]), TERM(), DONE()];
+// 12-17 TP-ORD-013 : 휴대폰 + 요금제(mkDev)에 구독 상품 선택 코너를 더한다. [임시] 코너 ID CN-ORD-0090은 시연용으로 정한 값(확정 필요)
+const cSubs = () => C('구독 상품 선택', 'CN-ORD-0090', '상품 연동', ['YouTube Premium', 'Netflix 스탠다드', 'T우주 패스', '구독 없이 주문 진행']);
+const mkDevSub = () => { const st = mkDev(); st[1].corners.unshift(cSubs()); return st; };
 const mkDevOpt = () => { const st = mkDev(); st[1].corners.unshift(cIns(), cAddv()); return st; };
 const mkDevKeep = () => [S('상품상세_기기상품_메인', 'NC-PRD-005-0', [cInfo(), cDeliv(), cPay(), cSim(), cGift(), cTda(), cCmp()]), S('기기 가입하기', 'NC-ORD-031-0', [cOrdInfo(), cShip(), cPg(), cTot()]), TERM(), DONE()];
 const mkPlan = () => [S('요금제 가입하기', '', [cPre(), cJoin(), cPlan(), cCont(), cSim()]), S('가입 정보 입력', '', [cShip(), cBill(), cPm(), cTot()]), TERM(), DONE()];
@@ -79,7 +84,9 @@ const PROC_LIST = [
  ['TP-ORD-010', 9, 'T우주 구독 가입 프로세스', mkAdd('구독 가입하기', () => [cCard(), cPg(), cTot()]), 9, '2026.10.20 11:30'],
  ['TP-ORD-011', 10, '로밍 상품 가입 프로세스 (사용 중 회선)', mkAdd('로밍 가입하기', () => [cPm(), cTot()]), 6, '2026.10.19 14:00'],
  // 12-02 상품 전시 연동 시연 케이스 (order-v040.html PROC_LIST와 같다) : 이동전화형 상품(단말)만 연결한 전시용, 구성은 TP-ORD-002와 같다
- ['TP-ORD-012', 4, '휴대폰 + 요금제 가입 프로세스 (이동전화형)', mkDemo, 0, '2026.12.02 10:00']];
+ ['TP-ORD-012', 4, '휴대폰 + 요금제 가입 프로세스 (이동전화형)', mkDemo, 0, '2026.12.02 10:00'],
+ // 12-17 상품 전시 시드 000003(iPhone 18 Pro + 베스트요금제 + 구독) 연결용 : 주문 유형 = 이동전화형 + 이동전화 요금제형 + 플랫폼 (order-v040.html PROC_LIST와 같다)
+ ['TP-ORD-013', 18, '휴대폰 + 요금제 + 구독 가입 프로세스', mkDevSub, 1, '2026.12.17 10:00']];
 const BY = '김프로(P000200)';
 function seedProcs() {
  return PROC_LIST.map(r => ({ id: r[0], n: r[2], cat: PROC_CATS[r[1]], cnt: r[4], ap: '승인 완료', u: true, dt: r[5], by: BY, ver: 'V.1', stages: r[3]() }));
@@ -88,7 +95,7 @@ function seedProcs() {
 // ---------- 읽기 · 쓰기 ----------
 // 저장소 값이 깨졌거나 없으면 샘플을 쓴다. live = order5-create에서 남긴 값인지
 // 12-05 시드 버전 : 프로세스 구성(코드)을 바꾸면 올린다. 저장소에 예전 버전으로 남은 목록은 쓰지 않고 새 시드를 쓴다(브라우저에 남은 옛 구성 방지)
-export const PROC_SEED_VER = '2026-12-05.2';
+export const PROC_SEED_VER = '2026-12-17.1';   // 12-17 TP-ORD-013 추가
 export function loadProcs() {
  try { const o = JSON.parse(localStorage.getItem(PROC_KEY) || 'null'); if (o && o.v === PROC_SEED_VER && Array.isArray(o.rows) && o.rows.length) return { rows: o.rows, at: o.at || '', live: true }; } catch {}
  return { rows: seedProcs(), at: '', live: false };

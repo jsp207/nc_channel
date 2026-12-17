@@ -35,8 +35,8 @@ export const MENU = [
     // 상품 전시 일괄 관리는 상품 전시 목록(display-list2.html)에 합쳤다
     // 12-07 상품 전시 관리 v0.4.1(product-v041.html)을 메뉴에 연결했다. 12-15 목록 화면 추가(파라미터 없이 열면 목록). v0.4(product-v040.html)는 히스토리 > 상품 전시 관리
     { label: '상품 전시 관리', icon: 'display', href: 'product-v041.html' },
-    // 상품 콘텐츠 관리 v0.2를 다시 메뉴에 올렸다(안내 템플릿 적용 상품유형). v0.1은 히스토리 > 상품 콘텐츠 관리
-    { label: '상품 콘텐츠 관리', icon: 'content', href: 'product-content-v02.html' },
+    // 12-17 상품 콘텐츠 관리 v0.4.1(product-content-v041.html, 목록 · 등록 한 파일, 등록은 ?view=new)을 메뉴에 연결했다. v0.2 · v0.1은 히스토리 > 상품 콘텐츠 관리
+    { label: '상품 콘텐츠 관리', icon: 'content', href: 'product-content-v041.html' },
     // 12-08 상품 그룹 관리 v0.1 신설(ref/product-admin-prototype-v41.html). 상품 전시 등록 v0.4.1의 '상품 그룹 정책 사용'이 이 그룹을 쓴다
     { label: '상품 그룹 관리', icon: 'bulk', href: 'product-group.html' },
     // 상품 정책(policy.html)은 메뉴에서 빼고 히스토리 > 상품 > 정책으로 옮겼다
