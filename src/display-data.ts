@@ -4,6 +4,7 @@
 // ---------- EPC 상품 데이터 ----------
 // EPC 상품은 src/data/epc-products.json · epc-codes.json에서 관리한다(src/data/epc.ts). 기존 화면이 이 파일에서 가져다 쓰므로 그대로 다시 내보낸다.
 import { PO, poBy, selPS, hasSel, PSLIST, psBy, LV2S, LV3S, TYPES, ST_SALE, epcOf } from "./data/epc";
+import { loadProcs } from "./order-process-data";   // 12-17 샘플 전시 주문 프로세스를 현재 주문 프로세스(TP-ORD-*)로 연결
 export { PO, poBy, selPS, hasSel, PSLIST, psBy, LV2S, LV3S, TYPES, ST_SALE, epcOf };
 export const TODAY=new Date().toISOString().slice(0,10);
 // 전시 시작·종료 일시 비교용 지금 시각 (YYYY-MM-DDTHH:MM, 브라우저 시간대)
@@ -192,16 +193,27 @@ export function norm(d){
  delete d.rep; if(d.svcAuto==null) d.svcAuto=!d.svc; if(d.review==null) d.review=true; if(d.expert==null) d.expert=false; if(d.related==null) d.related=true; if(d.orderOn==null) d.orderOn=true; d.sim=Object.assign({on:true,mode:'def',t:'',s:''},d.sim); if(!d.join) d.join=JOIN_DEF();
  // 예전 저장본: 할부 한 목록(inst) · 기본 선택(joinDef · instDef) → 가입 유형별 할부(instBy · instTop)
  { const bd=INST_BY_DEF(), td=INST_TOP_DEF(); d.instBy=Object.assign(bd,d.instBy); d.instTop=Object.assign(td,typeof d.instTop==='object'?d.instTop:{}); delete d.inst; delete d.joinDef; delete d.instDef; }
- if(!d.ship) d.ship=SHIP_DEF(); d.off=Object.assign(OFF_DEF(),d.off); d.gifts=d.gifts||[]; if(d.giftBadge==null) d.giftBadge=true; d.tds=d.tds||[]; d.tdCut=d.tdCut||[]; if(d.tdBadge==null) d.tdBadge=true; return d; }
+ if(!d.ship) d.ship=SHIP_DEF(); d.off=Object.assign(OFF_DEF(),d.off); d.gifts=d.gifts||[]; if(d.giftBadge==null) d.giftBadge=true; d.tds=d.tds||[]; d.tdCut=d.tdCut||[]; if(d.tdBadge==null) d.tdBadge=true;
+ // 12-17 예전 구성안(컨테이너 · 코너 구성 없음)으로 남은 샘플 주문 프로세스를 현재 주문 프로세스로 바꾼다(LEGACY_PLAN)
+ { const p=d.orderPlan; if(p&&!Array.isArray(p.stages)&&LEGACY_PLAN[p.id]){ const n=procPlan(LEGACY_PLAN[p.id]); if(n) d.orderPlan=n; } }
+ return d;
+}
 // 샘플은 종료일이 있으면 '종료일없음'을 끈다
 export const seed=o=>norm(Object.assign(newDisplay(),{show:true,channels:['통합 APP','통합 WEB'],noEnd:!o.to},o));
 // 샘플 전시가 쓰는 주문 구성안 (주문 구성안 선택 목록 ORD_TPL과 같은 번호·버전 규칙)
 export const planOf=(i,name)=>{ const h=seedNum(name); return {id:'CTN-ORD-'+String(i).padStart(3,'0'),ver:`v${1+h%2}.${h%4}`,name,cat:'상품 유형 템플릿'}; };
+// 12-17 샘플 전시 000001~000004의 주문 프로세스를 예전 구성안(planOf, CTN-ORD-*, 컨테이너 · 코너 구성 없음)에서 현재 주문 프로세스로 바꿨다.
+//  예전 구성안은 상품 전시 상세에 '이전 구성안 · 다시 연결하세요'로 나왔다. 모양은 상품 전시 등록의 planFrom(display-create-v041.ts)과 같다
+//  주문 프로세스 저장소에 사용자가 고친 값이 있으면 그 값을, 없으면 시드(order-process-data.ts)를 쓴다
+export const procPlan=id=>{ const x=loadProcs().rows.find(r=>r.id===id); return x?{src:'order5',id:x.id,name:x.n,cat:x.cat,ap:x.ap,u:x.u,ver:x.ver||'',dt:x.dt,stages:JSON.parse(JSON.stringify(x.stages))}:null; };
+// 예전 구성안 ID → 현재 주문 프로세스 ID. 브라우저 저장소에 남은 예전 샘플도 norm에서 같은 규칙으로 바꾼다
+//  12-17 주문 유형은 상품 유형(연결 PO의 LV3 조합)과 같아야 한다 : 000002 = 이동전화형 → TP-ORD-012, 000003 = 이동전화형 + 이동전화 요금제형 + 플랫폼 → TP-ORD-013(새로 추가). 다르면 '필수 확인'이 생겨 목록 상태가 작성중 · 임시저장이 된다
+export const LEGACY_PLAN={'CTN-ORD-006':'TP-ORD-010','CTN-ORD-001':'TP-ORD-012','CTN-ORD-013':'TP-ORD-013','CTN-ORD-002':'TP-ORD-001'};
 export const SEEDS=()=>[
- seed({id:1,svc:'구독서비스',name:'YouTube Premium',from:'2026-10-01',conn:['SUB-001'],method:'fixed',areas:[Object.assign(newArea('YouTube Premium','fixed'),{pos:['SUB-001']})],images:[img('sub-001_main.png')],badges:[{t:'광고 없이',c:'#4320d4',s:'f'}],desc:'광고 없이 영상과 음악을 즐기고, 오프라인 저장도 할 수 있어요.',extras:[{id:1,t:'판매자 정보',mode:'link',src:'TPL-0004',show:true,txt:''}],search:{on:true,kw:['유튜브','YouTube','구독'],line:'광고 없는 YouTube'},orderPlan:planOf(6,'구독 기본 템플릿')}),
- seed({id:2,svc:'기기서비스',name:'갤럭시 Z 플립8',from:'2026-10-01',conn:FLIP,method:'select',areas:[devArea('모델 선택',FLIP,['블루','실버'])],images:[img('flip8_blue_front.png'),img('flip8_silver_front.png')],badges:[{t:'신규',c:'#d4612a',s:'f'}],desc:'반으로 접어 주머니에 쏙 들어가는 갤럭시 Z 플립8.',extras:[{id:1,t:'유의사항',mode:'link',src:'TPL-0002',show:true,txt:''}],search:{on:true,kw:['갤럭시','플립'],line:''},orderPlan:planOf(1,'기기서비스 / 기본')}),
- seed({id:3,svc:'기기서비스',name:'iPhone 18 Pro + 베스트요금제 + 구독',from:'2026-10-15',to:'2026-12-31',conn:[...IP18,...PLANS,'SUB-001','SUB-002','SUB-003'],method:'complex',areas:[devArea('단말',IP18,['실버','블루']),Object.assign(newArea('요금제','list'),{pos:PLANS,q:1}),Object.assign(newArea('구독 혜택','list'),{pos:['SUB-001','SUB-002','SUB-003'],q:1})],images:[img('ip18p_silver_front.png')],badges:[{t:'온라인 전용',c:'#1f8a5b',s:'l'}],desc:'iPhone 18 Pro와 베스트 요금제, 원하는 구독 하나를 함께 가입하는 온라인 전용 구성입니다.',extras:[{id:1,t:'유의사항',mode:'link',src:'TPL-0002',show:true,txt:''},{id:2,t:'이용약관',mode:'link',src:'TPL-0003',show:true,txt:''}],search:{on:true,kw:['아이폰','요금제'],line:''},orderPlan:planOf(13,'휴대폰 + 요금제 + 구독 / 통합형')}),
- seed({id:4,svc:'이동전화',name:'베스트 요금제',from:'2026-09-01',conn:PLANS,method:'select',areas:[Object.assign(newArea('요금제를 골라 주세요','list'),{pos:PLANS,q:1})],search:{on:false,kw:[],line:''},desc:'데이터 걱정 없는 5G 베스트 요금제를 비교하고 골라 보세요.',orderPlan:planOf(2,'요금제 / 기본')}),
+ seed({id:1,svc:'구독서비스',name:'YouTube Premium',from:'2026-10-01',conn:['SUB-001'],method:'fixed',areas:[Object.assign(newArea('YouTube Premium','fixed'),{pos:['SUB-001']})],images:[img('sub-001_main.png')],badges:[{t:'광고 없이',c:'#4320d4',s:'f'}],desc:'광고 없이 영상과 음악을 즐기고, 오프라인 저장도 할 수 있어요.',extras:[{id:1,t:'판매자 정보',mode:'link',src:'TPL-0004',show:true,txt:''}],search:{on:true,kw:['유튜브','YouTube','구독'],line:'광고 없는 YouTube'},orderPlan:procPlan('TP-ORD-010')}),
+ seed({id:2,svc:'기기서비스',name:'갤럭시 Z 플립8',from:'2026-10-01',conn:FLIP,method:'select',areas:[devArea('모델 선택',FLIP,['블루','실버'])],images:[img('flip8_blue_front.png'),img('flip8_silver_front.png')],badges:[{t:'신규',c:'#d4612a',s:'f'}],desc:'반으로 접어 주머니에 쏙 들어가는 갤럭시 Z 플립8.',extras:[{id:1,t:'유의사항',mode:'link',src:'TPL-0002',show:true,txt:''}],search:{on:true,kw:['갤럭시','플립'],line:''},orderPlan:procPlan('TP-ORD-012')}),
+ seed({id:3,svc:'기기서비스',name:'iPhone 18 Pro + 베스트요금제 + 구독',from:'2026-10-15',to:'2026-12-31',conn:[...IP18,...PLANS,'SUB-001','SUB-002','SUB-003'],method:'complex',areas:[devArea('단말',IP18,['실버','블루']),Object.assign(newArea('요금제','list'),{pos:PLANS,q:1}),Object.assign(newArea('구독 혜택','list'),{pos:['SUB-001','SUB-002','SUB-003'],q:1})],images:[img('ip18p_silver_front.png')],badges:[{t:'온라인 전용',c:'#1f8a5b',s:'l'}],desc:'iPhone 18 Pro와 베스트 요금제, 원하는 구독 하나를 함께 가입하는 온라인 전용 구성입니다.',extras:[{id:1,t:'유의사항',mode:'link',src:'TPL-0002',show:true,txt:''},{id:2,t:'이용약관',mode:'link',src:'TPL-0003',show:true,txt:''}],search:{on:true,kw:['아이폰','요금제'],line:''},orderPlan:procPlan('TP-ORD-013')}),
+ seed({id:4,svc:'이동전화',name:'베스트 요금제',from:'2026-09-01',conn:PLANS,method:'select',areas:[Object.assign(newArea('요금제를 골라 주세요','list'),{pos:PLANS,q:1})],search:{on:false,kw:[],line:''},desc:'데이터 걱정 없는 5G 베스트 요금제를 비교하고 골라 보세요.',orderPlan:procPlan('TP-ORD-001')}),
  seed({id:7,svc:'이동전화',name:'베스트 89 넷플릭스 혜택',from:'2026-10-01',to:'2026-12-31',kind:'mp',conn:['PLN-089'],mp:'PLN-089|MP-B89-02',method:'fixed',areas:[Object.assign(newArea('베스트 89 넷플릭스','fixed'),{pos:['PLN-089']})],desc:'베스트 89에 넷플릭스 혜택을 고정한 전시입니다.'}),
  seed({id:6,svc:'구독서비스',name:'YouTube Premium 혜택 소개',from:'2026-10-01',kind:'ps',conn:['SUB-001|PS1'],method:'fixed',areas:[],desc:'YouTube Premium에 포함된 광고 없는 재생 · 오프라인 저장 혜택을 소개합니다.'}),
 ];

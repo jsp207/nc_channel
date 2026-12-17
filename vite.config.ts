@@ -100,6 +100,7 @@ export default defineConfig({
         productContent: 'product-content.html',
         productContentV02: 'product-content-v02.html',
         productContentV02History: 'product-content-v02-history.html',
+        productContentV041: 'product-content-v041.html',
         orderV010: 'order-v010.html',
         orderV010Create: 'order-v010-create.html',
         orderV020: 'order-v020.html',

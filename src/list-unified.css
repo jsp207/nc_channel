@@ -27,7 +27,9 @@ body.ul .crumb svg{width:10px;height:10px;color:#b2b9c9}
 body.ul .crumb2 span+span::before{margin-right:8px;color:#b2b9c9}
 
 body.ul :is(.lst-title,#scrList>h1,#pList .ph h1){margin:8px 0 0;font-size:24px;font-weight:700;line-height:1.4;letter-spacing:-.4px;color:var(--ul-text)}
-body.ul .lst-title{padding:0 0 24px;border-bottom:1px solid var(--ul-line);margin-bottom:28px}
+/* 12-17 바로 위 :is(…, #pList .ph h1) 규칙이 id 우선순위를 가져 margin-bottom:28px가 0으로 덮였다(제목 구분선과 조회 조건 박스가 붙어 보임).
+   같은 :is 묶음에 .lst-title을 하나 더 붙여 이 규칙이 이기게 한다 */
+body.ul :is(.lst-title,#scrList>h1,#pList .ph h1).lst-title{padding:0 0 24px;border-bottom:1px solid var(--ul-line);margin-bottom:28px}
 body.ul .lst-title+.desc{margin:-12px 0 24px}
 body.ul #scrList>.hr{height:1px;margin:24px 0 28px;background:var(--ul-line)}
 body.ul #pList .ph{margin:8px 0 24px}

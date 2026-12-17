@@ -1414,6 +1414,12 @@
       #v-edit :is(#sb-conn,#sb-order) .cn-tbl th{white-space:normal;word-break:keep-all}  /* '공제 항목 반영' 등 긴 머리글은 2줄 */
       #v-edit :is(#sb-conn,#sb-order) .cn-tbl td{word-break:keep-all}  /* 상품명은 단어 단위로 줄바꿈(256GB / 실버가 글자 중간에서 끊기지 않게) */
       #v-edit :is(#sb-conn,#sb-order) .cn-acts{display:inline-flex;gap:4px;flex-wrap:nowrap}
+      /* 12-17 연결한 주문 프로세스 표는 값이 달라 열 폭을 따로 둔다 : 프로세스 ID(TP-ORD-000)는 한 줄, 컨테이너 · 코너는 숫자라 좁게, 주문 유형(긴 상품 유형 조합)은 넓게 */
+      #v-edit #sb-order .cn-tbl col.c-id{width:108px}
+      #v-edit #sb-order .cn-tbl col.c-a{width:80px}
+      #v-edit #sb-order .cn-tbl col.c-b{width:64px}
+      #v-edit #sb-order .cn-tbl col.c-sp{width:200px}
+      #v-edit #sb-order .cn-tbl td:first-child{white-space:nowrap}
 </style>
   </head>
   <body>
@@ -1546,6 +1552,9 @@
 <section class="view on" id="v-list">
   <div class="breadcrumb" aria-label="현재 위치">홈 <span aria-hidden="true">›</span> 상품 관리 <span aria-hidden="true">›</span> <strong>상품 전시 목록</strong></div>
   <h1 class="lst-title">상품 전시 목록</h1>
+  <!-- 12-15 판매 중단 · 퇴출 예정 상품이 연결된 전시 띠배너(src/display-list-v041.ts · src/epc-stop.ts). 대상이 없으면 비어 있다
+       12-17 조회 결과 위 → 조회 조건(검색) 위로 옮겼다. 제목 구분선 아래 28px · 조회 조건 박스 위 24px -->
+  <div id="stopBnr"></div>
 
   <!-- 12-01 SB: 조회 조건 2줄. 1줄 = 검색어 · 조회 기간 · 전시 채널, 2줄 = 고객 선택 방식 · 운영 상태 · 승인 상태 · 전시 여부 · 담당자 + 버튼. 전시 유형 · 담당팀 조건은 뺐다. [조회]를 눌러야 결과에 반영된다 -->
   <form class="lst-filter" id="lFilter" autocomplete="off">
@@ -1572,8 +1581,6 @@
     </div>
   </form>
 
-  <!-- 12-15 판매 중단 · 퇴출 예정 상품이 연결된 전시 띠배너(src/display-list-v041.ts · src/epc-stop.ts). 대상이 없으면 비어 있다 -->
-  <div id="stopBnr"></div>
   <div class="dl-rhead">
     <h2 class="lst-count">조회 결과 <span><b id="lCount">0</b>건</span></h2>
     <!-- 12-16 일괄 변경(항목 선택 상자 · [일괄 변경])은 뺐다. 하단 왼쪽에 있던 [승인 요청](구 다건 승인 요청) · [엑셀 다운로드]를 이 자리로 옮겼다 -->
